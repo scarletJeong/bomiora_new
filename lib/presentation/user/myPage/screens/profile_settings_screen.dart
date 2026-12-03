@@ -372,9 +372,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   ButtonStyle _confirmOtpButtonStyle() {
     final pink = _confirmOtpActive || _contactOtpVerifying;
     return ElevatedButton.styleFrom(
-      backgroundColor: pink ? const Color(0xFFFF5A8D) : const Color(0x7FD2D2D2),
+      backgroundColor: pink ? const Color(0xFFFF5A8D) : const Color(0xFFD2D2D2),
       disabledBackgroundColor:
-          pink ? const Color(0xFFFF5A8D) : const Color(0x7FD2D2D2),
+          pink ? const Color(0xFFFF5A8D) : const Color(0xFFD2D2D2),
       disabledForegroundColor: Colors.white,
       elevation: 0,
       padding: EdgeInsets.symmetric(horizontal: healthDp(context, 20)),
@@ -840,8 +840,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _hasProfileChanges
                       ? const Color(0xFFFF5A8D)
-                      : const Color(0x7FD2D2D2),
-                  disabledBackgroundColor: const Color(0x7FD2D2D2),
+                      : const Color(0xFFD2D2D2),
+                  disabledBackgroundColor: const Color(0xFFD2D2D2),
                   disabledForegroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
@@ -1119,7 +1119,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               child: _InputBox(
                 borderColor: _contactOtpErrorText != null
                     ? const Color(0xFFFF5A8D)
-                    : const Color(0x7FD2D2D2),
+                    : const Color(0xFFD2D2D2),
                 alignment: Alignment.centerLeft,
                 padding:
                     EdgeInsets.symmetric(horizontal: healthDp(context, 10)),
@@ -1277,7 +1277,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         _InputBox(
           borderColor: _passwordMismatch
               ? const Color(0xFFFF5A8D)
-              : const Color(0x7FD2D2D2),
+              : const Color(0xFFD2D2D2),
           padding: EdgeInsets.symmetric(horizontal: healthDp(context, 10)),
           child: Row(
             children: [
@@ -1398,7 +1398,7 @@ class _Hyphen extends StatelessWidget {
 class _InputBox extends StatefulWidget {
   const _InputBox({
     required this.child,
-    this.borderColor = const Color(0x7FD2D2D2),
+    this.borderColor = const Color(0xFFD2D2D2),
     this.padding,
     this.alignment = Alignment.centerLeft,
   });

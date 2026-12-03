@@ -74,7 +74,7 @@ class _GeneralReviewDraft {
 
 class _ReviewWriteGeneralScreenState extends State<ReviewWriteGeneralScreen> {
   static const Color _kPink = Color(0xFFFF5A8D);
-  static const Color _kBorder = Color(0x7FD2D2D2);
+  static const Color _kBorder = Color(0xFFD2D2D2);
   static const Color _kInk = Color(0xFF1A1A1A);
   static const Color _kMuted = Color(0xFF898686);
   static const String _kFont = 'Gmarket Sans TTF';
@@ -953,7 +953,7 @@ class _ReviewWriteGeneralScreenState extends State<ReviewWriteGeneralScreen> {
               onPressed: _isLoading ? null : _onNextFromReviewed,
               style: ElevatedButton.styleFrom(
                 backgroundColor: _kPink,
-                disabledBackgroundColor: const Color(0x7FD2D2D2),
+                disabledBackgroundColor: const Color(0xFFD2D2D2),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(healthDp(context, 10)),
@@ -1010,7 +1010,7 @@ class _ReviewWriteGeneralScreenState extends State<ReviewWriteGeneralScreen> {
                 style: OutlinedButton.styleFrom(
                   backgroundColor: Colors.white,
                   side: BorderSide(
-                    color: const Color(0x7FD2D2D2),
+                    color: const Color(0xFFD2D2D2),
                     width: healthDp(context, 0.5),
                   ),
                   padding: EdgeInsets.zero,
@@ -1052,7 +1052,7 @@ class _ReviewWriteGeneralScreenState extends State<ReviewWriteGeneralScreen> {
                         },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _kPink,
-                    disabledBackgroundColor: const Color(0x7FD2D2D2),
+                    disabledBackgroundColor: const Color(0xFFD2D2D2),
                     disabledForegroundColor: Colors.white,
                     elevation: 0,
                     padding: EdgeInsets.zero,
@@ -1381,7 +1381,7 @@ class _ReviewWriteGeneralScreenState extends State<ReviewWriteGeneralScreen> {
             shape: RoundedRectangleBorder(
               side: BorderSide(
                 width: healthDp(context, 1),
-                color: const Color(0x7FD2D2D2),
+                color: const Color(0xFFD2D2D2),
               ),
               borderRadius: BorderRadius.circular(healthDp(context, 12)),
             ),
@@ -1458,7 +1458,7 @@ class _ReviewWriteGeneralScreenState extends State<ReviewWriteGeneralScreen> {
           shape: RoundedRectangleBorder(
             side: BorderSide(
               width: healthDp(context, 1),
-              color: const Color(0x7FD2D2D2),
+              color: const Color(0xFFD2D2D2),
             ),
             borderRadius: BorderRadius.circular(healthDp(context, 7)),
           ),

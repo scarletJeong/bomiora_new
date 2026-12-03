@@ -216,7 +216,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
         shape: RoundedRectangleBorder(
           side: BorderSide(
             width: healthDp(context, 1),
-            color: const Color(0x7FD2D2D2),
+            color: const Color(0xFFD2D2D2),
           ),
           borderRadius: BorderRadius.circular(healthDp(context, 10)),
         ),
@@ -647,7 +647,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
                 onPressed: (_isLoading || !_canSave) ? null : _saveAddress,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFFF5A8D),
-                  disabledBackgroundColor: const Color(0x7FD2D2D2),
+                  disabledBackgroundColor: const Color(0xFFD2D2D2),
                   disabledForegroundColor: Colors.white,
                   elevation: 0,
                   visualDensity: VisualDensity.compact,
@@ -714,7 +714,7 @@ class _SubjectChip extends StatelessWidget {
             side: BorderSide(
               width: healthDp(context, 1),
               color:
-                  selected ? const Color(0xFFFF5A8D) : const Color(0x7FD2D2D2),
+                  selected ? const Color(0xFFFF5A8D) : const Color(0xFFD2D2D2),
             ),
             borderRadius: BorderRadius.circular(healthDp(context, 15)),
           ),
@@ -846,7 +846,7 @@ class _BoxFieldState extends State<_BoxField> {
         final borderColor =
             (field.hasError || widget.highlightBorder || _focused)
                 ? const Color(0xFFFF5A8D)
-                : const Color(0x7FD2D2D2);
+                : const Color(0xFFD2D2D2);
         return Container(
           width: double.infinity,
           height: fieldHeight,

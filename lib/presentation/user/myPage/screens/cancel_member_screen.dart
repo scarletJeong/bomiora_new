@@ -344,7 +344,7 @@ class _CancelMemberScreenState extends State<CancelMemberScreen> {
                               shape: RoundedRectangleBorder(
                                 side: BorderSide(
                                   width: healthDp(context, 1),
-                                  color: const Color(0x7FD2D2D2),
+                                  color: const Color(0xFFD2D2D2),
                                 ),
                                 borderRadius:
                                     BorderRadius.circular(healthDp(context, 4)),
@@ -396,7 +396,7 @@ class _CancelMemberScreenState extends State<CancelMemberScreen> {
                           onPressed: () => Navigator.of(context).maybePop(),
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(
-                              color: const Color(0x7FD2D2D2),
+                              color: const Color(0xFFD2D2D2),
                               width: healthDp(context, 0.5),
                             ),
                             shape: RoundedRectangleBorder(
@@ -427,7 +427,7 @@ class _CancelMemberScreenState extends State<CancelMemberScreen> {
                               _agreed && _statsReady ? _onNextStep : null,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFFF5A8D),
-                            disabledBackgroundColor: const Color(0x7FD2D2D2),
+                            disabledBackgroundColor: const Color(0xFFD2D2D2),
                             disabledForegroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius:

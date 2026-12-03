@@ -197,7 +197,7 @@ class _AddressManagementScreenState extends State<AddressManagementScreen> {
           shape: RoundedRectangleBorder(
             side: BorderSide(
               width: healthDp(context, 1),
-              color: const Color(0x7FD2D2D2),
+              color: const Color(0xFFD2D2D2),
             ),
             borderRadius: radius,
           ),
@@ -289,7 +289,7 @@ class _AddressManagementScreenState extends State<AddressManagementScreen> {
           shape: RoundedRectangleBorder(
             side: BorderSide(
               width: healthDp(context, 1),
-              color: const Color(0x7FD2D2D2),
+              color: const Color(0xFFD2D2D2),
             ),
             borderRadius: BorderRadius.circular(healthDp(context, 8)),
           ),
@@ -461,7 +461,7 @@ class _AddressManagementScreenState extends State<AddressManagementScreen> {
           side: BorderSide(
             width: healthDp(context, 1),
             color:
-                isDefault ? const Color(0xFFFF5A8D) : const Color(0x7FD2D2D2),
+                isDefault ? const Color(0xFFFF5A8D) : const Color(0xFFD2D2D2),
           ),
           borderRadius: BorderRadius.circular(healthDp(context, 12)),
         ),
@@ -526,7 +526,7 @@ class _AddressManagementScreenState extends State<AddressManagementScreen> {
           Container(
             width: double.infinity,
             height: healthDp(context, 1),
-            color: const Color(0x7FD2D2D2),
+            color: const Color(0xFFD2D2D2),
           ),
           SizedBox(height: healthDp(context, 10)),
           Row(

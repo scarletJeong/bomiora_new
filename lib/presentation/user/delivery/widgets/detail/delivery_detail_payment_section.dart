@@ -233,7 +233,7 @@ class _DeliveryDetailPaymentSectionState
               Container(
                 width: double.infinity,
                 height: healthDp(context, 1),
-                color: DeliveryDetailSectionStyle.border,
+                color: const Color(0xFFD2D2D2),
               ),
               SizedBox(height: healthDp(context, 10)),
             ],
@@ -468,13 +468,10 @@ class _DeliveryDetailPaymentSectionState
           if (showBreakdown) ...[
             SizedBox(height: healthDp(context, 10)),
             // 결제일시(입금정보) 아래 회색 구분선 — 신규 디자인 포함
-            // 카드 테두리 색상과 동일 (신규 디자인은 0x7FD2D2D2)
             Container(
               width: double.infinity,
               height: healthDp(context, 1),
-              color: widget.creditCardDesign
-                  ? const Color(0x7FD2D2D2)
-                  : DeliveryDetailSectionStyle.border,
+              color: const Color(0xFFD2D2D2),
             ),
             SizedBox(height: healthDp(context, 10)),
             Container(

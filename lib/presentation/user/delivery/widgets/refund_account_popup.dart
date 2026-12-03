@@ -46,7 +46,7 @@ class RefundAccountPopup extends StatefulWidget {
 class _RefundAccountPopupState extends State<RefundAccountPopup> {
   static const Color _ink = Color(0xFF1A1A1A);
   static const Color _muted = Color(0xFF898686);
-  static const Color _border = Color(0x7FD2D2D2);
+  static const Color _border = Color(0xFFD2D2D2);
   static const Color _pink = Color(0xFFFF5A8D);
 
   final _accountController = TextEditingController();

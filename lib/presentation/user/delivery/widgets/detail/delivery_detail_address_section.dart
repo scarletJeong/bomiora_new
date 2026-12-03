@@ -99,7 +99,7 @@ class DeliveryDetailAddressSection extends StatelessWidget {
                               ? DeliveryDetailSectionStyle.pink
                               : (creditCardDesign
                                   ? const Color(0xFFE5E7EB)
-                                  : const Color(0x7FD2D2D2)),
+                                  : const Color(0xFFD2D2D2)),
                         ),
                         borderRadius:
                             BorderRadius.circular(healthDp(context, 9999)),

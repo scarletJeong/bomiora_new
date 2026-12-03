@@ -40,7 +40,7 @@ class _AppBarMenuTapDrawerState extends State<AppBarMenuTapDrawer> {
 
   static const Color _inkTitle = Color(0xFF1A1A1A);
   static const Color _inkMuted = Color(0xFF898686);
-  static const Color _divider = Color(0x7FD2D2D2);
+  static const Color _divider = Color(0xFFD2D2D2);
   static const Color _brandPink = Color(0xFFFF5A8D);
 
   UserModel? _user;
@@ -865,7 +865,7 @@ class _ExpansionSubmenuWithRail extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(
           left: BorderSide(
-            color: const Color(0x7FD2D2D2),
+            color: const Color(0xFFD2D2D2),
             width: healthDp(context, 1.5),
           ),
         ),

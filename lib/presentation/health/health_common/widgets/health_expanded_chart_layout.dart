@@ -120,7 +120,7 @@ class HealthExpandedPeriodSelector extends StatelessWidget {
           Container(
             width: dividerW,
             height: dividerH,
-            color: const Color(0x7FD2D2D2),
+            color: const Color(0xFFD2D2D2),
           ),
         );
         tabs.add(SizedBox(width: tabGap));

@@ -289,7 +289,7 @@ class _StepsTodayScreenState extends State<StepsTodayScreen>
                         selectedTextColor: const Color(0xFFFF5A8D),
                         unselectedTextColor: const Color(0xFF1A1A1A),
                         iconColor: const Color(0xFF898686),
-                        dividerColor: const Color(0x7FD2D2D2),
+                        dividerColor: const Color(0xFFD2D2D2),
                       ),
                       SizedBox(height: healthDp(context, 20)),
                       _buildTotalStepsCard(),

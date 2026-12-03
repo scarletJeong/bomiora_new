@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../health_common/health_responsive_scale.dart';
 
-const _kBorderGray = Color(0x7FD2D2D2);
+const _kBorderGray = Color(0xFFD2D2D2);
 const _kShadow = Color(0x24000000);
 
 double _healthDialogMaxWidth(

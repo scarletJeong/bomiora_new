@@ -332,7 +332,7 @@ extension _PaymentSections on _PaymentScreenState {
                                           height: clearSize,
                                           alignment: Alignment.center,
                                           decoration: const BoxDecoration(
-                                            color: Color(0x7FD2D2D2),
+                                            color: Color(0xFFD2D2D2),
                                             shape: BoxShape.circle,
                                           ),
                                           child: Icon(
@@ -916,7 +916,7 @@ extension _PaymentSections on _PaymentScreenState {
                   width: healthDp(context, 35),
                   padding: EdgeInsets.all(healthDp(context, 2)),
                   decoration: ShapeDecoration(
-                    color: on ? _pink : const Color(0x7FD2D2D2),
+                    color: on ? _pink : const Color(0xFFD2D2D2),
                     shape: RoundedRectangleBorder(
                       borderRadius:
                           BorderRadius.circular(healthDp(context, 12)),

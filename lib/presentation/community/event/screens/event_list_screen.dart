@@ -22,7 +22,7 @@ class EventListScreen extends StatefulWidget {
 
 class _EventListScreenState extends State<EventListScreen> {
   static const String _font = 'Gmarket Sans TTF';
-  static const Color _kBorder = Color(0x7FD2D2D2);
+  static const Color _kBorder = Color(0xFFD2D2D2);
   static const Color _kMuted = Color(0xFF898686);
   static const Color _kPink = Color(0xFFFF5A8D);
 
@@ -367,7 +367,7 @@ class _EventListScreenState extends State<EventListScreen> {
           shape: RoundedRectangleBorder(
             side: BorderSide(
               width: healthDp(context, 1),
-              color: const Color(0x7FD2D2D2),
+              color: const Color(0xFFD2D2D2),
             ),
             borderRadius: BorderRadius.circular(radius),
           ),
@@ -406,7 +406,7 @@ class _EventListScreenState extends State<EventListScreen> {
                           shape: RoundedRectangleBorder(
                             side: const BorderSide(
                               width: 1,
-                              color: Color(0x7FD2D2D2),
+                              color: Color(0xFFD2D2D2),
                             ),
                             borderRadius: imageRadius,
                           ),

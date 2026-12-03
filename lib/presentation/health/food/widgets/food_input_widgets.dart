@@ -595,7 +595,7 @@ class _CalorieSearchBlockState extends State<CalorieSearchBlock> {
               width: healthDp(context, 1),
               color: _focusNode.hasFocus
                   ? HealthFocusOutlineBox.focusColor
-                  : const Color(0x7FD2D2D2),
+                  : const Color(0xFFD2D2D2),
             ),
             borderRadius: BorderRadius.circular(healthDp(context, 10)),
           ),
@@ -670,7 +670,7 @@ class _CalorieSearchBlockState extends State<CalorieSearchBlock> {
             padding: EdgeInsets.symmetric(vertical: healthDp(context, 12)),
             decoration: BoxDecoration(
               color: Colors.white,
-              border: Border.all(color: const Color(0x7FD2D2D2)),
+              border: Border.all(color: const Color(0xFFD2D2D2)),
               borderRadius: BorderRadius.circular(healthDp(context, 10)),
             ),
             child: const Center(
@@ -692,7 +692,7 @@ class _CalorieSearchBlockState extends State<CalorieSearchBlock> {
             padding: EdgeInsets.symmetric(vertical: healthDp(context, 12)),
             decoration: BoxDecoration(
               color: Colors.white,
-              border: Border.all(color: const Color(0x7FD2D2D2)),
+              border: Border.all(color: const Color(0xFFD2D2D2)),
               borderRadius: BorderRadius.circular(healthDp(context, 10)),
             ),
             child: const Center(
@@ -714,7 +714,7 @@ class _CalorieSearchBlockState extends State<CalorieSearchBlock> {
           Container(
             decoration: BoxDecoration(
               color: Colors.white,
-              border: Border.all(color: const Color(0x7FD2D2D2)),
+              border: Border.all(color: const Color(0xFFD2D2D2)),
               borderRadius: BorderRadius.circular(healthDp(context, 10)),
             ),
             constraints: BoxConstraints(maxHeight: healthDp(context, 220)),

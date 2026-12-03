@@ -399,7 +399,7 @@ extension _PaymentDelivery on _PaymentScreenState {
           alignment: Alignment.center,
           decoration: ShapeDecoration(
             shape: RoundedRectangleBorder(
-              side: const BorderSide(width: 1, color: Color(0x7FD2D2D2)),
+              side: const BorderSide(width: 1, color: Color(0xFFD2D2D2)),
               borderRadius: BorderRadius.circular(healthDp(context, 9999)),
             ),
           ),

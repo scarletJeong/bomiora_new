@@ -699,8 +699,8 @@ class _SignupScreenState extends State<SignupScreen> {
                               elevation: 0,
                               backgroundColor: _canCheckEmail
                                   ? const Color(0xFFFF5A8D)
-                                  : const Color(0x7FD2D2D2),
-                              disabledBackgroundColor: const Color(0x7FD2D2D2),
+                                  : const Color(0xFFD2D2D2),
+                              disabledBackgroundColor: const Color(0xFFD2D2D2),
                               padding: EdgeInsets.zero,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(
@@ -861,8 +861,8 @@ class _SignupScreenState extends State<SignupScreen> {
                   elevation: 0,
                   backgroundColor: _canInputComplete
                       ? const Color(0xFFFF5A8D)
-                      : const Color(0x7FD2D2D2),
-                  disabledBackgroundColor: const Color(0x7FD2D2D2),
+                      : const Color(0xFFD2D2D2),
+                  disabledBackgroundColor: const Color(0xFFD2D2D2),
                   disabledForegroundColor: Colors.white,
                   padding: EdgeInsets.all(healthDp(context, 10)),
                   shape: RoundedRectangleBorder(
@@ -1010,7 +1010,7 @@ class _SignupTextField extends StatelessWidget {
                         width: healthDp(context, 1),
                         color: hasError
                             ? const Color(0xFFFF5A8D)
-                            : const Color(0x7FD2D2D2),
+                            : const Color(0xFFD2D2D2),
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
@@ -1112,7 +1112,7 @@ class _ReadonlyField extends StatelessWidget {
             shape: RoundedRectangleBorder(
               side: BorderSide(
                 width: healthDp(context, 1),
-                color: const Color(0x7FD2D2D2),
+                color: const Color(0xFFD2D2D2),
               ),
               borderRadius: BorderRadius.circular(healthDp(context, 10)),
             ),
@@ -1190,7 +1190,7 @@ class _PhoneBox extends StatelessWidget {
         shape: RoundedRectangleBorder(
           side: BorderSide(
             width: healthDp(context, 1),
-            color: const Color(0x7FD2D2D2),
+            color: const Color(0xFFD2D2D2),
           ),
           borderRadius: BorderRadius.circular(healthDp(context, 10)),
         ),
@@ -1288,7 +1288,7 @@ class _GenderOption extends StatelessWidget {
         shape: RoundedRectangleBorder(
           side: BorderSide(
             width: healthDp(context, 1),
-            color: selected ? const Color(0xFFFF5A8D) : const Color(0x7FD2D2D2),
+            color: selected ? const Color(0xFFFF5A8D) : const Color(0xFFD2D2D2),
           ),
           borderRadius: BorderRadius.circular(healthDp(context, 10)),
         ),

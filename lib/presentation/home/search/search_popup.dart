@@ -280,7 +280,7 @@ class _SearchPopupDialogState extends State<_SearchPopupDialog> {
                                 border: Border(
                                   bottom: BorderSide(
                                     width: 1,
-                                    color: Color(0x7FD2D2D2),
+                                    color: Color(0xFFD2D2D2),
                                   ),
                                 ),
                               ),
@@ -311,7 +311,7 @@ class _SearchPopupDialogState extends State<_SearchPopupDialog> {
                                         height: healthDp(context, 16),
                                         fit: BoxFit.contain,
                                         colorFilter: const ColorFilter.mode(
-                                          Color(0x7FD2D2D2),
+                                          Color(0xFFD2D2D2),
                                           BlendMode.srcIn,
                                         ),
                                       ),

@@ -16,7 +16,7 @@ const _kMuted = Color(0xFF898686);
 const _kInk = Color(0xFF1A1A1A);
 const _kInkAlt = Color(0xFF1A1A1E);
 const _kOption = Color(0xFF898383);
-const _kBorder = Color(0x7FD2D2D2);
+const _kBorder = Color(0xFFD2D2D2);
 
 /// 주문 상품 → 결제/완료 UI용 CartItem
 List<CartItem> cartItemsFromOrderItems(

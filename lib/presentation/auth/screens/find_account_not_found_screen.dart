@@ -199,7 +199,7 @@ class _NotFoundActionsState extends State<_NotFoundActions> {
               style: OutlinedButton.styleFrom(
                 side: BorderSide(
                   width: healthDp(context, 0.5),
-                  color: const Color(0x7FD2D2D2),
+                  color: const Color(0xFFD2D2D2),
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(healthDp(context, 10)),
@@ -227,8 +227,8 @@ class _NotFoundActionsState extends State<_NotFoundActions> {
               style: ElevatedButton.styleFrom(
                 elevation: 0,
                 backgroundColor:
-                    _busy ? const Color(0x7FD2D2D2) : const Color(0xFFFF5A8D),
-                disabledBackgroundColor: const Color(0x7FD2D2D2),
+                    _busy ? const Color(0xFFD2D2D2) : const Color(0xFFFF5A8D),
+                disabledBackgroundColor: const Color(0xFFD2D2D2),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(healthDp(context, 10)),
                 ),

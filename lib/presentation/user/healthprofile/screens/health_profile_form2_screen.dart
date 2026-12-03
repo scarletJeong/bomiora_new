@@ -319,7 +319,7 @@ class _HealthProfileForm2State extends State<HealthProfileForm2Screen> {
                     width: healthDp(ctx, 45),
                     height: healthDp(ctx, 5),
                     decoration: BoxDecoration(
-                      color: const Color(0x7FD2D2D2),
+                      color: const Color(0xFFD2D2D2),
                       borderRadius: BorderRadius.circular(healthDp(ctx, 10)),
                     ),
                   ),

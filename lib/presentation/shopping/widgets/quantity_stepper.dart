@@ -113,7 +113,7 @@ class QuantityStepper extends StatelessWidget {
           child: Icon(
             icon,
             size: healthDp(context, iconBase),
-            color: onTap == null ? const Color(0x7FD2D2D2) : _pink,
+            color: onTap == null ? const Color(0xFFD2D2D2) : _pink,
           ),
         ),
       ),

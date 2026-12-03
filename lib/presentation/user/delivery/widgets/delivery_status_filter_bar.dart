@@ -52,7 +52,7 @@ class DeliveryStatusFilterBar extends StatefulWidget {
 class _DeliveryStatusFilterBarState extends State<DeliveryStatusFilterBar> {
   static const Color _kPink = Color(0xFFFF5A8D);
   static const Color _kMuted = Color(0xFF898686);
-  static const Color _kTabBorder = Color(0x7FD2D2D2);
+  static const Color _kTabBorder = Color(0xFFD2D2D2);
 
   late String _productType;
   late String _statusKey;

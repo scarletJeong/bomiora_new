@@ -958,7 +958,7 @@ class _CartScreenState extends State<CartScreen> {
         const SizedBox(
           width: double.infinity,
           height:  1.5,
-          child: ColoredBox(color: Color(0x7FD2D2D2)),
+          child: ColoredBox(color: Color(0xFFD2D2D2)),
         ),
         SizedBox(height: healthDp(context, 10)),
         Row(
@@ -1027,7 +1027,7 @@ class _CartScreenState extends State<CartScreen> {
             padding: EdgeInsets.zero,
             backgroundColor: const Color(0xFFFF5A8D),
             foregroundColor: Colors.white,
-            disabledBackgroundColor: const Color(0x7FD2D2D2),
+            disabledBackgroundColor: const Color(0xFFD2D2D2),
             disabledForegroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(healthDp(context, 10)),
@@ -1175,7 +1175,7 @@ class _CartScreenState extends State<CartScreen> {
   }) {
     final boxSize = healthDp(context, base);
     final scale = boxSize / 18;
-    const borderColor = Color(0x7FD2D2D2);
+    const borderColor = Color(0xFFD2D2D2);
     const checkPink = Color(0xFFFF5A8D);
 
     return SizedBox(

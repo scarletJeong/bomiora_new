@@ -528,7 +528,7 @@ class _DropdownBtnState extends State<DropdownBtn> {
     final radius = healthDp(context, 10);
     final padH = healthDp(context, 10);
     final borderW = healthDp(context, 1);
-    final borderColor = widget.borderColor ?? const Color(0x7FD2D2D2);
+    final borderColor = widget.borderColor ?? const Color(0xFFD2D2D2);
     final chevronSize = healthDp(context, 16);
     final itemFontSize = healthSp(context, widget.itemFontSizeBase);
     final itemLeadingGap = healthDp(context, widget.itemLeadingGapBase);

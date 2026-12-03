@@ -402,7 +402,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                 },
                 style: OutlinedButton.styleFrom(
                   foregroundColor: const Color(0xFF898686),
-                  side: const BorderSide(color: Color(0x7FD2D2D2)),
+                  side: const BorderSide(color: Color(0xFFD2D2D2)),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(healthDp(context, 10)),
                   ),

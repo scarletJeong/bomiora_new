@@ -55,7 +55,7 @@ class PointInfoBottomUp extends StatelessWidget {
                 width: healthDp(context, 45),
                 height: healthDp(context, 4),
                 decoration: ShapeDecoration(
-                  color: const Color(0x7FD2D2D2),
+                  color: const Color(0xFFD2D2D2),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(healthDp(context, 10)),
                   ),

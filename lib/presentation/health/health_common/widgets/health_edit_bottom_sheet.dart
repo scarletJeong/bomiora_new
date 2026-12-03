@@ -114,7 +114,7 @@ Future<T?> showHealthEditBottomSheet<T>({
                   Divider(
                     height: healthDp(sheetContext, 1),
                     thickness: healthDp(sheetContext, 0.5),
-                    color: const Color(0x7FD2D2D2),
+                    color: const Color(0xFFD2D2D2),
                   ),
                   SizedBox(height: healthEditSheetDividerToListGap(sheetContext)),
                   Expanded(
