@@ -1,4 +1,4 @@
-import 'dart:html' as html;
+﻿import 'dart:html' as html;
 
 import 'package:flutter/foundation.dart';
 
@@ -17,9 +17,10 @@ Future<void> appendFailureLogLine(String line) async {
     }
   }
   storage[_storageKey] = next;
-  debugPrint('[FailureLog] web localStorage key=$_storageKey');
+  
 }
 
 Future<String> failureLogDeviceLabel() async {
   return html.window.navigator.userAgent;
 }
+

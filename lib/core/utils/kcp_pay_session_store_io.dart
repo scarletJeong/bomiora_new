@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+﻿import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _kcpPayTokenKey = 'bomiora_kcp_pay_token';
@@ -14,7 +14,7 @@ Future<void> loadKcpPaySession() async {
     _token = (value == null || value.trim().isEmpty) ? null : value.trim();
     _prescriptionCart = prefs.getString(_kcpPayCartKey) == 'rx';
   } catch (e) {
-    debugPrint('[KcpPay] 결제 이어보기 저장을 읽지 못했습니다: $e');
+    
   }
 }
 
@@ -43,3 +43,4 @@ Future<void> clearKcpPayToken() async {
   await prefs.remove(_kcpPayTokenKey);
   await prefs.remove(_kcpPayCartKey);
 }
+

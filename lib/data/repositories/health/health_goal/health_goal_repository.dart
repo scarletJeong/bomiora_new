@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
@@ -114,7 +114,7 @@ class HealthGoalRepository {
         goal: HealthGoalRecordModel.fromJson(Map<String, dynamic>.from(data)),
       );
     } catch (e) {
-      debugPrint('[HealthGoalRepository.fetchLatest] $e');
+      
       return HealthGoalFetchResult(failed: true, reason: e.toString());
     }
   }
@@ -174,7 +174,7 @@ class HealthGoalRepository {
         weightRecordId: weightRecordId,
       );
     } catch (e) {
-      debugPrint('[HealthGoalRepository.register] $e');
+      
       return HealthGoalRegisterResult(
         success: false,
         logDetail: e.toString(),
@@ -208,3 +208,4 @@ class HealthGoalRegisterResult {
     this.weightRecordId,
   });
 }
+

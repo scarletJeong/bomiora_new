@@ -1,4 +1,4 @@
-part of 'payment_screen.dart';
+﻿part of 'payment_screen.dart';
 
 extension _PaymentPoint on _PaymentScreenState {
   int get _pointUnit {
@@ -264,23 +264,5 @@ extension _PaymentPoint on _PaymentScreenState {
     if (rate > 100) return 100;
     return rate;
   }
-
-  void _logPointUsageRates() {
-    final eligibleBase = _pointEligibleBaseAmount;
-    final nonInf = _nonInfluencerAmount;
-    debugPrint(
-      '[point-rate] base=$eligibleBase nonInf=$nonInf '
-      'byRate=$_maxPointByRate minPay=$_maxPointByMinimumPayable '
-      'mine=$_myPoint usable=$_maxUsablePoint '
-      'min=$_pointMinToUse max=$_pointMaxPerOrder unit=$_pointUnit',
-    );
-    for (final item in widget.cartItems) {
-      debugPrint(
-        '[point-rate] it=${item.itId} kind=${item.ctKind} '
-        'inf=${item.ctMbInf.trim().isNotEmpty} '
-        'field=${item.pointUsageRate} used=${_pointRateForItem(item)} '
-        'line=${item.lineAmount} name=${item.itName}',
-      );
-    }
-  }
 }
+

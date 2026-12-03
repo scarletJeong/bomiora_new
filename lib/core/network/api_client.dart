@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
@@ -49,22 +49,7 @@ class ApiClient {
     }
   }
 
-  /// API 요청 시간·응답 크기 계측 로그 켜기 (릴리즈에서 debugPrint는 자동 no-op)
-  static const bool _logTimings = true;
   static final http.Client _http = http.Client();
-
-  static void _logTiming(
-    String method,
-    String endpoint,
-    int statusCode,
-    int elapsedMs,
-    int bytes,
-  ) {
-    if (!_logTimings) return;
-    final kb = (bytes / 1024).toStringAsFixed(1);
-    debugPrint('[API] $method $endpoint '
-        '-> $statusCode ${elapsedMs}ms ${kb}KB');
-  }
 
   // GET 요청
   static Future<http.Response> get(String endpoint,
@@ -85,18 +70,9 @@ class ApiClient {
       headers.addAll(additionalHeaders);
     }
 
-    final sw = Stopwatch()..start();
     final response = await _http.get(
       Uri.parse('$baseUrl$endpoint'),
       headers: headers,
-    );
-    sw.stop();
-    _logTiming(
-      'GET',
-      endpoint,
-      response.statusCode,
-      sw.elapsedMilliseconds,
-      response.bodyBytes.length,
     );
     return response;
   }
@@ -125,7 +101,6 @@ class ApiClient {
     final body = json.encode(data);
 
     try {
-      final sw = Stopwatch()..start();
       final response = await _http
           .post(
         Uri.parse(url),
@@ -138,20 +113,8 @@ class ApiClient {
           throw TimeoutException('요청 시간이 초과되었습니다', const Duration(seconds: 30));
         },
       );
-      sw.stop();
-      _logTiming(
-        'POST',
-        endpoint,
-        response.statusCode,
-        sw.elapsedMilliseconds,
-        response.bodyBytes.length,
-      );
       return response;
-    } on TimeoutException catch (e) {
-      rethrow;
-    } on SocketException catch (e) {
-      rethrow;
-    } catch (e, stackTrace) {
+    } catch (_) {
       rethrow;
     }
   }
@@ -159,7 +122,6 @@ class ApiClient {
   // PUT 요청
   static Future<http.Response> put(
       String endpoint, Map<String, dynamic> data) async {
-    final sw = Stopwatch()..start();
     final response = await _http.put(
       Uri.parse('$baseUrl$endpoint'),
       headers: {
@@ -169,21 +131,12 @@ class ApiClient {
       },
       body: json.encode(data),
     );
-    sw.stop();
-    _logTiming(
-      'PUT',
-      endpoint,
-      response.statusCode,
-      sw.elapsedMilliseconds,
-      response.bodyBytes.length,
-    );
     return response;
   }
 
   // DELETE 요청
   static Future<http.Response> delete(String endpoint,
       {Map<String, dynamic>? data}) async {
-    final sw = Stopwatch()..start();
     final response = await _http.delete(
       Uri.parse('$baseUrl$endpoint'),
       headers: {
@@ -192,14 +145,6 @@ class ApiClient {
         'User-Agent': 'Flutter-App/1.0',
       },
       body: data != null ? json.encode(data) : null,
-    );
-    sw.stop();
-    _logTiming(
-      'DELETE',
-      endpoint,
-      response.statusCode,
-      sw.elapsedMilliseconds,
-      response.bodyBytes.length,
     );
     return response;
   }
@@ -233,20 +178,12 @@ class ApiClient {
         return http.Response('Invalid file type for upload', 400);
       }
 
-      final sw = Stopwatch()..start();
       var streamedResponse = await request.send();
       var response = await http.Response.fromStream(streamedResponse);
-      sw.stop();
-      _logTiming(
-        'POST',
-        endpoint,
-        response.statusCode,
-        sw.elapsedMilliseconds,
-        response.bodyBytes.length,
-      );
       return response;
     } catch (e) {
       return http.Response('File upload failed: $e', 500);
     }
   }
 }
+

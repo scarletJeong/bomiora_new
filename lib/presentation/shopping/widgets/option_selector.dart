@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../../data/models/product/product_model.dart';
 import '../../../data/models/product/product_option_model.dart';
@@ -541,8 +541,7 @@ class _OptionSelectorBottomSheetState extends State<OptionSelectorBottomSheet> {
 
     final source = _mainSelectableOptions;
 
-    // ignore: avoid_print
-    print('[본품] labels=${widget.stepLabel} / ${widget.monthsLabel}');
+        
 
     for (final option in source) {
       // chr(30)/개월 계층: 1축(step). 평면: 옵션 단위 키
@@ -2423,4 +2422,5 @@ class _GeneralQuantityBottomSheetState extends State<GeneralQuantityBottomSheet>
     );
   }
 }
+
 

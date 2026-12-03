@@ -419,7 +419,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
     final quote = await _loadShippingQuote(retryIfZero: true);
     if (!mounted) return;
     _syncCouponLists();
-    _logPointUsageRates();
     setState(() => _loading = false);
     if (canQuote && quote == null) {
       await _notifyShippingQuoteOnOpen();

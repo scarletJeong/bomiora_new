@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -61,7 +61,7 @@ class _SplashScreenState extends State<SplashScreen> {
     try {
       await _prepareAndRevealHome().timeout(_safetyTimeout);
     } catch (e) {
-      debugPrint('[Splash] bootstrap ended: $e');
+      
       if (!_aboveFoldReady.isCompleted) {
         _aboveFoldReady.complete();
       }
@@ -373,3 +373,4 @@ class _SplashViewState extends State<SplashView> {
     );
   }
 }
+

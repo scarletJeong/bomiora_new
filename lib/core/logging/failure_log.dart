@@ -1,7 +1,5 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
-
-import 'package:flutter/foundation.dart';
 
 import 'failure_log_remote.dart';
 import 'failure_log_store.dart';
@@ -30,12 +28,9 @@ class FailureLog {
       if (detail != null && detail.isNotEmpty) 'detail': detail,
     };
     final line = jsonEncode(entry);
-    debugPrint('[FailureLog] $line');
     try {
       await appendFailureLogLine(line);
-    } catch (e) {
-      debugPrint('[FailureLog] write failed: $e');
-    }
+    } catch (_) {}
     if (!failureLogSkipsServer(code)) {
       unawaited(sendFailureLogToServer(
         code: code,
@@ -48,3 +43,4 @@ class FailureLog {
     }
   }
 }
+

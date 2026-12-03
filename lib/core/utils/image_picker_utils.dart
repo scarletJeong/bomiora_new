@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -154,7 +154,7 @@ class ImagePickerUtils {
       }
       return null;
     } catch (e) {
-      if (kDebugMode) debugPrint('파일 이미지 선택 오류: $e');
+      if (kDebugMode) 
       return null;
     }
   }
@@ -256,3 +256,4 @@ class _PhotoSourceAnchorState extends State<PhotoSourceAnchor> {
     );
   }
 }
+

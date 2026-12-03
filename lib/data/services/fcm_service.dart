@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -53,7 +53,7 @@ class FCMService {
 
       _initialized = true;
     } catch (e) {
-      debugPrint('[FCM] initialize 실패: $e');
+      
     }
   }
 
@@ -106,7 +106,7 @@ class FCMService {
       }
       return _fcmToken;
     } catch (e) {
-      debugPrint('[FCM] getToken 실패: $e');
+      
       return null;
     }
   }
@@ -329,7 +329,7 @@ class FCMService {
     try {
       await _firebaseMessaging.subscribeToTopic(topic);
     } catch (e) {
-      debugPrint('[FCM] subscribe $topic 실패: $e');
+      
     }
   }
 
@@ -337,7 +337,7 @@ class FCMService {
     try {
       await _firebaseMessaging.unsubscribeFromTopic(topic);
     } catch (e) {
-      debugPrint('[FCM] unsubscribe $topic 실패: $e');
+      
     }
   }
 }
@@ -351,3 +351,4 @@ Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {
     body: message.notification?.body,
   );
 }
+

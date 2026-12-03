@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
@@ -148,7 +148,7 @@ class HealthAppSyncRepository {
         saved: saved is Map ? Map<String, dynamic>.from(saved) : null,
       );
     } catch (e) {
-      debugPrint('[HealthAppSyncRepository.persistToday] $e');
+      
       return const HealthAppSyncResult(
         success: false,
         message: '건강 기록을 저장하지 못했습니다.',
@@ -156,3 +156,4 @@ class HealthAppSyncRepository {
     }
   }
 }
+

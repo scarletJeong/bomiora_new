@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -297,9 +297,7 @@ class _ProductDetailGeneralScreenState extends State<ProductDetailGeneralScreen>
     if (_detailImageLogged) return;
     _detailImageLogged = true;
     _detailImageWatch.stop();
-    debugPrint(
-      '[상품이미지] 상세 첫 표시 ${_detailImageWatch.elapsedMilliseconds}ms',
-    );
+    
   }
 
   Future<void> _failProductDetail(int serial, String reason) async {
@@ -2351,3 +2349,4 @@ class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
     return child != oldDelegate.child || height != oldDelegate.height;
   }
 }
+

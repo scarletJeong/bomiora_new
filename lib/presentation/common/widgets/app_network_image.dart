@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -232,10 +232,7 @@ class _AppNetworkImageState extends State<AppNetworkImage> {
       final name = uri?.queryParameters['url']?.split('/').last ??
           (pathSegments.isNotEmpty ? pathSegments.last : null) ??
           'image';
-      debugPrint(
-        '[상품이미지] $kind ${failed ? '실패 ' : ''}'
-        '${_fetchWatch.elapsedMilliseconds}ms $name',
-      );
+      
     }
     widget.onSettled?.call();
   }
@@ -298,3 +295,4 @@ class _AppNetworkImageState extends State<AppNetworkImage> {
     );
   }
 }
+

@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 import 'dart:html' as html;
 
@@ -22,7 +22,7 @@ class KcpWebPostMessageListener {
     _focusSub = html.window.onFocus.listen((_) {
       if (!_windowLostFocus) return;
       _windowLostFocus = false;
-      debugPrint('[KCP] 브라우저 부모 창 포커스 복귀');
+      
       onWindowReturned?.call();
     });
     _sub = html.window.onMessage.listen((html.MessageEvent e) {
@@ -43,7 +43,7 @@ class KcpWebPostMessageListener {
         } catch (_) {}
       }
       if (hit) {
-        debugPrint('[KCP] postMessage: KCP_CERT_DONE (window 수신)');
+        
         onKcpDone();
       }
     });
@@ -59,3 +59,4 @@ class KcpWebPostMessageListener {
     _windowLostFocus = false;
   }
 }
+

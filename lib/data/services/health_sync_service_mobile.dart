@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:health/health.dart';
@@ -78,7 +78,7 @@ class HealthSyncService {
           ) ??
           false;
     } catch (e) {
-      debugPrint('HealthSyncService.hasReadPermission: $e');
+      
       return false;
     }
   }
@@ -99,7 +99,7 @@ class HealthSyncService {
           message: '건강 앱 연동을 해제했습니다. 앞으로 자동으로 가져오지 않습니다.',
         );
       } catch (e, st) {
-        debugPrint('HealthSyncService.disconnect: $e\n$st');
+        
         return const HealthSyncDisconnectResult(
           revoked: false,
           openedSettings: false,
@@ -180,7 +180,7 @@ class HealthSyncService {
 
       return fetchToday(authorized: true);
     } catch (e, st) {
-      debugPrint('HealthSyncService.connectAndFetchToday: $e\n$st');
+      
       return HealthSyncResult(
         success: false,
         authorized: false,
@@ -266,7 +266,7 @@ class HealthSyncService {
             : '애플 건강에서 오늘 데이터를 불러왔습니다.',
       );
     } catch (e, st) {
-      debugPrint('HealthSyncService.fetchToday: $e\n$st');
+      
       return HealthSyncResult(
         success: false,
         authorized: false,
@@ -296,7 +296,7 @@ class HealthSyncService {
     try {
       steps = await _health.getTotalStepsInInterval(midnight, now);
     } catch (e) {
-      debugPrint('getTotalStepsInInterval failed: $e');
+      
     }
 
     final heartPoints = _filterType(points, HealthDataType.HEART_RATE);
@@ -621,3 +621,4 @@ class HealthSyncService {
     return '기록';
   }
 }
+

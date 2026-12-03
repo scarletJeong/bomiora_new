@@ -176,7 +176,7 @@ void main() async {
       await Firebase.initializeApp();
       await FCMService().initialize();
     } catch (e) {
-      debugPrint('[FCM] Firebase 초기화 실패(google-services.json 확인): $e');
+      
     }
   }
 
@@ -649,3 +649,4 @@ class MobileLayoutWrapper extends StatelessWidget {
     );
   }
 }
+

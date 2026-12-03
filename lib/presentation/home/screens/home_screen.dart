@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -223,9 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted) return;
       final withImage =
           products.where((p) => p.displayImageUrl.trim().isNotEmpty).toList();
-      debugPrint(
-        '[상품썸네일] 상품 데이터 ${_productThumbWatch.elapsedMilliseconds}ms',
-      );
+      
       setState(() {
         _newProducts = products;
         _newLoading = false;
@@ -314,9 +312,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _onOneImageSettled() {
     if (!_firstProductImageLogged) {
       _firstProductImageLogged = true;
-      debugPrint(
-        '[상품썸네일] 첫 이미지 표시 ${_productThumbWatch.elapsedMilliseconds}ms',
-      );
+      
     }
     _settledImages += 1;
     if (_settledImages >= _pendingImages) {
@@ -574,9 +570,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _categoryTabWatch
       ..reset()
       ..start();
-    debugPrint(
-      '[카테고리탭] 선택 "$_categoryTabLabel" ($_categoryTabKey) #$token',
-    );
+    
   }
 
   void _logCategoryTabDataReady({
@@ -590,13 +584,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _categorySettledImages = 0;
     _categoryFirstImageLogged = false;
     _categoryAllImagesLogged = false;
-    debugPrint(
-      '[카테고리탭] 상품 데이터 '
-      '${_categoryTabWatch.elapsedMilliseconds}ms '
-      '"$_categoryTabLabel" '
-      '${fromCache ? 'cache' : 'network'} '
-      'visible=${visible.length} withImage=${withImage.length}',
-    );
+    
     if (_categoryPendingImages == 0) {
       _logCategoryTabImagesDone(empty: true);
     }
@@ -606,11 +594,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (tabToken == 0 || tabToken != _categoryTabToken) return;
     if (!_categoryFirstImageLogged) {
       _categoryFirstImageLogged = true;
-      debugPrint(
-        '[카테고리탭] 첫 이미지 표시 '
-        '${_categoryTabWatch.elapsedMilliseconds}ms '
-        '"$_categoryTabLabel"',
-      );
+      
     }
     _categorySettledImages += 1;
     if (_categorySettledImages >= _categoryPendingImages) {
@@ -621,12 +605,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _logCategoryTabImagesDone({bool empty = false}) {
     if (_categoryAllImagesLogged) return;
     _categoryAllImagesLogged = true;
-    debugPrint(
-      '[카테고리탭] ${empty ? '이미지 없음' : '이미지 전부 표시'} '
-      '${_categoryTabWatch.elapsedMilliseconds}ms '
-      '"$_categoryTabLabel" '
-      'settled=$_categorySettledImages/$_categoryPendingImages',
-    );
+    
   }
 
   Future<void> _loadProductsForCurrentTab() async {
@@ -668,11 +647,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _categoryProductFailed.add(cacheKey);
       });
       if (tabToken == _categoryTabToken) {
-        debugPrint(
-          '[카테고리탭] 상품 실패 '
-          '${_categoryTabWatch.elapsedMilliseconds}ms '
-          '"$_categoryTabLabel" $e',
-        );
+        
       }
       await _logHomeFailure(
         'home.category.products',
@@ -1294,3 +1269,4 @@ class _CategoryTabChip extends StatelessWidget {
     );
   }
 }
+

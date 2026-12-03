@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -194,7 +194,7 @@ class NotificationService {
       );
 
       if (response.statusCode == 404) {
-        debugPrint('[FCM] 토큰 API 미배포(404) — 로컬 저장만 유지');
+        
         return true;
       }
       if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -204,7 +204,7 @@ class NotificationService {
       }
       return false;
     } catch (e) {
-      debugPrint('[FCM] 토큰 등록 실패: $e');
+      
       return false;
     }
   }
@@ -216,3 +216,4 @@ class NotificationService {
     return 'unknown';
   }
 }
+
