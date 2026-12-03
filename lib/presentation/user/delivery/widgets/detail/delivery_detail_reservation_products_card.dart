@@ -62,12 +62,14 @@ class DeliveryDetailReservationProductsCard extends StatelessWidget {
             titleText: asConsultDone ? '진료 완료' : null,
             creditCardDesign: creditCardDesign,
           ),
-          SizedBox(height: healthDp(context, 20)),
-          Container(
-            width: double.infinity,
-            height: healthDp(context, 1),
-            color: const Color(0xFFD2D2D2),
-          ),
+          if (!creditCardDesign) ...[
+            SizedBox(height: healthDp(context, 20)),
+            Container(
+              width: double.infinity,
+              height: healthDp(context, 1),
+              color: const Color(0xFFD2D2D2),
+            ),
+          ],
           SizedBox(height: healthDp(context, 20)),
           DeliveryDetailProductsSection(
             order: order,

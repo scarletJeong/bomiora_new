@@ -402,14 +402,14 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
           appBar: HealthAppBar(
             title: isRx
                 ? (awaiting
-                    ? '04. 예약대기중 _ 결제대기중'
-                    : '진료예약완료 _ 04 예약완료')
+                    ? '진료 예약 중_ 04 결제대기중'
+                    : '진료 예약 완료_ 04 예약완료')
                 : '주문 완료',
             onBack: _handleBlockedBack,
             bottom: isRx
                 ? PrescriptionBookingProgressBar.asAppBarBottom(
                     currentStep: PrescriptionBookingSteps.complete,
-                    stepProgress: awaiting ? 0.5 : 1,
+                    stepProgress: awaiting ? 0.25 : 1,
                   )
                 : null,
           ),
@@ -533,7 +533,10 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
     BuildContext context,
     OrderDetailModel order,
   ) {
-    final creditCardDesign = _isCreditCardOrder(order);
+    // 신용카드 완료 + 가상계좌/무통장 입금 전은 신규 디자인
+    // 입금 전 순서: 입금카드 → 상품(예약)카드 → 배송지 (총결제 없음)
+    final creditCardDesign =
+        _isCreditCardOrder(order) || _isAwaitingDeposit(order);
     if (!order.isPrescriptionOrder) {
       return DeliveryDetailGeneralProductsSection(
         order: order,

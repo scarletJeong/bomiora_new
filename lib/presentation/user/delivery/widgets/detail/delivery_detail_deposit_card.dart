@@ -141,7 +141,7 @@ class DeliveryDetailDepositCard extends StatelessWidget {
                         if (!context.mounted) return;
                         AppToastOverlay.show(context, '계좌번호가 복사되었습니다.');
                       },
-                      borderRadius: BorderRadius.circular(healthDp(context, 8)),
+                      borderRadius: BorderRadius.circular(healthDp(context, 6)),
                       child: Container(
                         padding: EdgeInsets.symmetric(
                           horizontal: healthDp(context, 12),
@@ -151,16 +151,16 @@ class DeliveryDetailDepositCard extends StatelessWidget {
                           shape: RoundedRectangleBorder(
                             side: BorderSide(
                               width: healthDp(context, 1),
-                              color: const Color(0xFFFF5A8D),
+                              color: const Color(0xFFFF5C8D),
                             ),
                             borderRadius:
-                                BorderRadius.circular(healthDp(context, 8)),
+                                BorderRadius.circular(healthDp(context, 6)),
                           ),
                         ),
                         child: Text(
                           '복사',
                           style: TextStyle(
-                            color: const Color(0xFFFF5A8D),
+                            color: const Color(0xFFFF5C8D),
                             fontSize: healthSp(context, 12),
                             fontFamily: DeliveryDetailSectionStyle.font,
                             fontWeight: FontWeight.w500,
@@ -174,7 +174,7 @@ class DeliveryDetailDepositCard extends StatelessWidget {
                 Text(
                   bank.accountNo.isEmpty ? bank.bankLine : bank.accountNo,
                   style: TextStyle(
-                    color: const Color(0xFF1A1A1A),
+                    color: const Color(0xFF1F2937),
                     fontSize: healthSp(context, 16),
                     fontFamily: DeliveryDetailSectionStyle.font,
                     fontWeight: FontWeight.w500,
