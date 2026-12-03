@@ -25,7 +25,7 @@ class DeliveryDetailPaymentSection extends StatefulWidget {
   /// 주문취소 전용 레이아웃
   final bool cancelled;
 
-  /// 신용카드 결제완료 디자인 (금액 20·내역 구분선 없음)
+  /// 결제완료 신규 디자인 (신용카드·계좌이체): 금액 20·내역 구분선 없음·구매금액
   final bool creditCardDesign;
 
   @override
@@ -366,55 +366,59 @@ class _DeliveryDetailPaymentSectionState
           ],
           if (showDeposit && !widget.compact) ...[
             SizedBox(height: healthDp(context, 10)),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '입금정보',
-                  style: TextStyle(
-                    color: DeliveryDetailSectionStyle.muted,
-                    fontSize: healthSp(context, 12),
-                    fontFamily: DeliveryDetailSectionStyle.font,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: -1.08,
-                  ),
-                ),
-                SizedBox(width: healthDp(context, 8)),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+            widget.creditCardDesign
+                ? _depositRowCreditDesign(context, bank.bankLine, holder)
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          bank.bankLine,
-                          textAlign: TextAlign.right,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: TextStyle(
-                            color: DeliveryDetailSectionStyle.ink,
-                            fontSize: healthSp(context, 14),
-                            fontFamily: DeliveryDetailSectionStyle.font,
-                            fontWeight: FontWeight.w500,
-                          ),
+                      Text(
+                        '입금정보',
+                        style: TextStyle(
+                          color: DeliveryDetailSectionStyle.muted,
+                          fontSize: healthSp(context, 12),
+                          fontFamily: DeliveryDetailSectionStyle.font,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: -1.08,
                         ),
                       ),
-                      Text(
-                        holder.isEmpty ? '(예금주 : -)' : '(예금주 : $holder)',
-                        textAlign: TextAlign.right,
-                        style: TextStyle(
-                          color: DeliveryDetailSectionStyle.ink,
-                          fontSize: healthSp(context, 14),
-                          fontFamily: DeliveryDetailSectionStyle.font,
-                          fontWeight: FontWeight.w300,
+                      SizedBox(width: healthDp(context, 8)),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
+                              child: Text(
+                                bank.bankLine,
+                                textAlign: TextAlign.right,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: TextStyle(
+                                  color: DeliveryDetailSectionStyle.ink,
+                                  fontSize: healthSp(context, 14),
+                                  fontFamily: DeliveryDetailSectionStyle.font,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              holder.isEmpty
+                                  ? '(예금주 : -)'
+                                  : '(예금주 : $holder)',
+                              textAlign: TextAlign.right,
+                              style: TextStyle(
+                                color: DeliveryDetailSectionStyle.ink,
+                                fontSize: healthSp(context, 14),
+                                fontFamily: DeliveryDetailSectionStyle.font,
+                                fontWeight: FontWeight.w300,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
           ],
           if (showBreakdown) ...[
             SizedBox(height: healthDp(context, 10)),
@@ -435,7 +439,7 @@ class _DeliveryDetailPaymentSectionState
                 children: [
                   _breakdownRow(
                     context,
-                    label: '상품금액',
+                    label: widget.creditCardDesign ? '구매금액' : '상품금액',
                     value: '${PriceFormatter.format(order.productPrice)} 원',
                     pink: false,
                   ),
@@ -470,6 +474,64 @@ class _DeliveryDetailPaymentSectionState
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  /// 계좌이체 입금정보 (신규 디자인: 은행 12·예금주 12 muted, 패딩 10)
+  Widget _depositRowCreditDesign(
+    BuildContext context,
+    String bankLine,
+    String holder,
+  ) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: healthDp(context, 10)),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '입금정보',
+            style: TextStyle(
+              color: DeliveryDetailSectionStyle.muted,
+              fontSize: healthSp(context, 12),
+              fontFamily: DeliveryDetailSectionStyle.font,
+              fontWeight: FontWeight.w500,
+              letterSpacing: -1.08,
+            ),
+          ),
+          SizedBox(width: healthDp(context, 5)),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  bankLine,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    color: DeliveryDetailSectionStyle.ink,
+                    fontSize: healthSp(context, 12),
+                    fontFamily: DeliveryDetailSectionStyle.font,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                SizedBox(height: healthDp(context, 4)),
+                Text(
+                  holder.isEmpty ? '(예금주 : -)' : '(예금주 : $holder)',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    color: DeliveryDetailSectionStyle.muted,
+                    fontSize: healthSp(context, 12),
+                    fontFamily: DeliveryDetailSectionStyle.font,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

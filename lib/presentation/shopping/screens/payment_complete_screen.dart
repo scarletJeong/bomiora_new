@@ -232,6 +232,16 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
     return order.paymentMethod.contains('신용카드');
   }
 
+  /// 계좌이체는 총 결제비용만 신용카드와 같은 신규 디자인 (입금정보 표시)
+  bool _isBankTransferOrder(OrderDetailModel order) {
+    return order.paymentMethod.contains('계좌이체');
+  }
+
+  /// 총 결제비용 신규 디자인 대상 (신용카드·계좌이체)
+  bool _useNewPaymentDesign(OrderDetailModel order) {
+    return _isCreditCardOrder(order) || _isBankTransferOrder(order);
+  }
+
   bool _isAwaitingDeposit(OrderDetailModel order) {
     if (!_isVirtualAccountOrder(order)) return false;
     final status = '${order.displayStatus} ${order.odStatus}'.toLowerCase();
@@ -481,9 +491,9 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
                   SizedBox(height: healthDp(context, 20)),
                   DeliveryDetailPaymentSection(
                     order: order,
-                    // 신용카드: 총 결제비용 기본 닫힘, 추가상품은 기본 펼침
-                    initiallyExpanded: !_isCreditCardOrder(order),
-                    creditCardDesign: _isCreditCardOrder(order),
+                    // 신용카드·계좌이체: 총 결제비용 기본 닫힘, 추가상품은 기본 펼침
+                    initiallyExpanded: !_useNewPaymentDesign(order),
+                    creditCardDesign: _useNewPaymentDesign(order),
                   ),
                 ],
                 SizedBox(height: healthDp(context, 20)),
