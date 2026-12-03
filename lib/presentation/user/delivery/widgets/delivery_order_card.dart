@@ -397,14 +397,6 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
     for (var gi = 0; gi < groups.length; gi++) {
       if (gi > 0) {
         widgets.add(SizedBox(height: healthDp(context, 10)));
-        widgets.add(
-          Container(
-            width: double.infinity,
-            height: 0.5,
-            color: const Color(0xFFD2D2D2),
-          ),
-        );
-        widgets.add(SizedBox(height: healthDp(context, 10)));
       }
       final subject = groups[gi].key;
       final items = groups[gi].value;
@@ -413,27 +405,35 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (subject.isNotEmpty) ...[
-              Text(
-                subject,
-                style: TextStyle(
-                  color: _kMuted,
-                  fontSize: healthSp(context, 12),
-                  fontFamily: 'Gmarket Sans TTF',
-                  fontWeight: FontWeight.w500,
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(horizontal: healthDp(context, 10)),
+                child: Text(
+                  subject,
+                  style: TextStyle(
+                    color: _kMuted,
+                    fontSize: healthSp(context, 12),
+                    fontFamily: 'Gmarket Sans TTF',
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
               SizedBox(height: healthDp(context, 10)),
             ],
             for (var i = 0; i < items.length; i++) ...[
               if (i > 0) SizedBox(height: healthDp(context, 10)),
-              _buildOrderProductLineInk(
-                order,
-                image: _buildProductImageFromItem(items[i]),
-                title: orderItemDisplayTitle(items[i]),
-                qtyLine: orderItemQtyOptionLine(items[i]),
-                priceText: '${PriceFormatter.format(items[i].totalPrice)}원',
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(horizontal: healthDp(context, 10)),
+                child: _buildOrderProductLineInk(
+                  order,
+                  image: _buildProductImageFromItem(items[i]),
+                  title: orderItemDisplayTitle(items[i]),
+                  qtyLine: orderItemQtyOptionLine(items[i]),
+                  priceText: '${PriceFormatter.format(items[i].totalPrice)}원',
+                ),
               ),
             ],
           ],
@@ -591,13 +591,10 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
     }
 
     if (isOrderPreparing(order)) {
-      return _buildActionRow([
-        (
-          label: '배송지변경',
-          onTap: () => widget.onChangeAddress(order),
-          style: _CardActionStyle.primary,
-        ),
-      ]);
+      return _buildPreparingLockedBanner(
+        context,
+        withConsultPrefix: false,
+      );
     }
 
     if (isOrderCompleted(order)) {
