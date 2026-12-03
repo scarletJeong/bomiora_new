@@ -18,11 +18,15 @@ class DeliveryDetailSectionStyle {
     BuildContext context, {
     double radius = 15,
     Color? color,
+    bool creditCardDesign = false,
   }) {
     return ShapeDecoration(
       color: color ?? Colors.white,
       shape: RoundedRectangleBorder(
-        side: BorderSide(width: healthDp(context, 1), color: border),
+        side: BorderSide(
+          width: healthDp(context, 1),
+          color: creditCardDesign ? const Color(0x7FD2D2D2) : border,
+        ),
         borderRadius: BorderRadius.circular(healthDp(context, radius)),
       ),
     );

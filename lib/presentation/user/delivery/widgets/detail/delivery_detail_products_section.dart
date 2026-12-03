@@ -29,6 +29,7 @@ class DeliveryDetailProductsSection extends StatelessWidget {
     this.reportImageFailure = false,
     this.imageFailureCode,
     this.imageFailureReason,
+    this.creditCardDesign = false,
   });
 
   final OrderDetailModel order;
@@ -49,6 +50,9 @@ class DeliveryDetailProductsSection extends StatelessWidget {
   /// 결제완료 상품 사진 실패를 로그에 남긴다.
   final bool reportImageFailure;
 
+  /// 신용카드 결제완료 디자인 (제목 16·본품 가격 12·옵션 898383)
+  final bool creditCardDesign;
+
   @override
   Widget build(BuildContext context) {
     final cartItems = cartItemsFromOrderItems(
@@ -67,13 +71,22 @@ class DeliveryDetailProductsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '주문상품 ( $totalCount )',
+          creditCardDesign
+              ? '주문상품 ($totalCount)'
+              : '주문상품 ( $totalCount )',
           style: TextStyle(
-            color: DeliveryDetailSectionStyle.ink,
-            fontSize: healthSp(context, asCard ? 16 : 12),
+            color: creditCardDesign
+                ? const Color(0xFF1A1A1E)
+                : DeliveryDetailSectionStyle.ink,
+            fontSize: healthSp(
+              context,
+              creditCardDesign ? 16 : (asCard ? 16 : 12),
+            ),
             fontFamily: DeliveryDetailSectionStyle.font,
             fontWeight: FontWeight.w500,
-            letterSpacing: asCard ? -1.44 : -1.08,
+            letterSpacing: creditCardDesign
+                ? 0
+                : (asCard ? -1.44 : -1.08),
           ),
         ),
         SizedBox(height: healthDp(context, 10)),
@@ -128,7 +141,10 @@ class DeliveryDetailProductsSection extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: DeliveryDetailSectionStyle.cardPadding(context),
-      decoration: DeliveryDetailSectionStyle.cardDecoration(context),
+      decoration: DeliveryDetailSectionStyle.cardDecoration(
+        context,
+        creditCardDesign: creditCardDesign,
+      ),
       child: content,
     );
   }
@@ -172,11 +188,13 @@ class DeliveryDetailProductsSection extends StatelessWidget {
       letterSpacing: -1.26,
     );
     final optionStyle = TextStyle(
-      color: DeliveryDetailSectionStyle.mutedLabel,
+      color: creditCardDesign
+          ? const Color(0xFF898383)
+          : DeliveryDetailSectionStyle.mutedLabel,
       fontSize: healthSp(context, 10),
       fontFamily: DeliveryDetailSectionStyle.font,
       fontWeight: FontWeight.w500,
-      letterSpacing: -0.90,
+      letterSpacing: creditCardDesign ? -0.60 : -0.90,
     );
 
     return Row(
@@ -236,8 +254,10 @@ class DeliveryDetailProductsSection extends StatelessWidget {
               Text(
                 '${PriceFormatter.format(item.lineAmount)}원',
                 style: TextStyle(
-                  color: DeliveryDetailSectionStyle.ink,
-                  fontSize: healthSp(context, 14),
+                  color: creditCardDesign
+                      ? const Color(0xFF1A1A1E)
+                      : DeliveryDetailSectionStyle.ink,
+                  fontSize: healthSp(context, creditCardDesign ? 12 : 14),
                   fontFamily: DeliveryDetailSectionStyle.font,
                   fontWeight: FontWeight.w500,
                 ),

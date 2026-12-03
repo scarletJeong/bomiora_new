@@ -22,6 +22,7 @@ class DeliveryDetailReservationSection extends StatelessWidget {
     this.asCard = true,
     this.iconColor = DeliveryDetailSectionStyle.pink,
     this.titleAlign = TextAlign.center,
+    this.creditCardDesign = false,
   });
 
   final OrderDetailModel order;
@@ -37,6 +38,8 @@ class DeliveryDetailReservationSection extends StatelessWidget {
   final bool asCard;
   final Color iconColor;
   final TextAlign titleAlign;
+  /// 신용카드 결제완료 디자인 (구분선 없음·아이콘 24·라벨 12)
+  final bool creditCardDesign;
 
   static String formatDateCompact(String? raw) {
     final d = DateDisplayFormatter.tryParseYmdFlexible(raw);
@@ -88,7 +91,9 @@ class DeliveryDetailReservationSection extends StatelessWidget {
           resolvedTitle,
           textAlign: titleAlign,
           style: TextStyle(
-            color: DeliveryDetailSectionStyle.ink,
+            color: creditCardDesign
+                ? const Color(0xFF1A1A1E)
+                : DeliveryDetailSectionStyle.ink,
             fontSize: healthSp(context, 16),
             fontFamily: DeliveryDetailSectionStyle.font,
             fontWeight: FontWeight.w500,
@@ -134,12 +139,14 @@ class DeliveryDetailReservationSection extends StatelessWidget {
       children: [
         header,
         SizedBox(height: healthDp(context, 10)),
-        Container(
-          width: double.infinity,
-          height: healthDp(context, 1),
-          color: const Color(0xFFD2D2D2),
-        ),
-        SizedBox(height: healthDp(context, 20)),
+        if (!creditCardDesign) ...[
+          Container(
+            width: double.infinity,
+            height: healthDp(context, 1),
+            color: const Color(0xFFD2D2D2),
+          ),
+          SizedBox(height: healthDp(context, 20)),
+        ],
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -147,16 +154,25 @@ class DeliveryDetailReservationSection extends StatelessWidget {
               context,
               asset: AppAssets.paymentCompleteReservationDateIcon,
               label: formatDateCompact(order.reservationDate),
+              labelColor: creditCardDesign
+                  ? const Color(0xFF1A1A1E)
+                  : null,
             ),
             _meta(
               context,
               asset: AppAssets.paymentCompleteReservationTimeIcon,
               label: formatTimeRange(order),
+              labelColor: creditCardDesign
+                  ? const Color(0xFF333333)
+                  : null,
             ),
             _meta(
               context,
               asset: AppAssets.paymentCompleteReservationDoctorIcon,
               label: doctorName,
+              labelColor: creditCardDesign
+                  ? const Color(0xFF333333)
+                  : null,
             ),
           ],
         ),
@@ -199,7 +215,10 @@ class DeliveryDetailReservationSection extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: DeliveryDetailSectionStyle.cardPadding(context),
-      decoration: DeliveryDetailSectionStyle.cardDecoration(context),
+      decoration: DeliveryDetailSectionStyle.cardDecoration(
+        context,
+        creditCardDesign: creditCardDesign,
+      ),
       child: content,
     );
   }
@@ -208,8 +227,9 @@ class DeliveryDetailReservationSection extends StatelessWidget {
     BuildContext context, {
     required String asset,
     required String label,
+    Color? labelColor,
   }) {
-    final iconSize = healthDp(context, 16);
+    final iconSize = healthDp(context, creditCardDesign ? 24 : 16);
     return Expanded(
       child: Column(
         children: [
@@ -219,13 +239,13 @@ class DeliveryDetailReservationSection extends StatelessWidget {
             height: iconSize,
             colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
           ),
-          SizedBox(height: healthDp(context, 3)),
+          SizedBox(height: healthDp(context, creditCardDesign ? 4 : 3)),
           Text(
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: const Color(0xFF1A1A1A),
-              fontSize: healthSp(context, 10),
+              color: labelColor ?? const Color(0xFF1A1A1A),
+              fontSize: healthSp(context, creditCardDesign ? 12 : 10),
               fontFamily: DeliveryDetailSectionStyle.font,
               fontWeight: FontWeight.w500,
               height: 1.38,

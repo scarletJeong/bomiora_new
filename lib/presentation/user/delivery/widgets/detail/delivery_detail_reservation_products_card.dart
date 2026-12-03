@@ -18,6 +18,7 @@ class DeliveryDetailReservationProductsCard extends StatelessWidget {
     this.reportImageFailure = false,
     this.imageFailureCode,
     this.imageFailureReason,
+    this.creditCardDesign = false,
   });
 
   final OrderDetailModel order;
@@ -37,12 +38,18 @@ class DeliveryDetailReservationProductsCard extends StatelessWidget {
   final String? imageFailureCode;
   final String? imageFailureReason;
 
+  /// 신용카드 결제완료 디자인 (추가상품 기본 펼침)
+  final bool creditCardDesign;
+
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: DeliveryDetailSectionStyle.cardPadding(context),
-      decoration: DeliveryDetailSectionStyle.cardDecoration(context),
+      decoration: DeliveryDetailSectionStyle.cardDecoration(
+        context,
+        creditCardDesign: creditCardDesign,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -53,6 +60,7 @@ class DeliveryDetailReservationProductsCard extends StatelessWidget {
             asCard: false,
             iconColor: DeliveryDetailSectionStyle.muted,
             titleText: asConsultDone ? '진료 완료' : null,
+            creditCardDesign: creditCardDesign,
           ),
           SizedBox(height: healthDp(context, 20)),
           Container(
@@ -68,6 +76,7 @@ class DeliveryDetailReservationProductsCard extends StatelessWidget {
             reportImageFailure: reportImageFailure,
             imageFailureCode: imageFailureCode,
             imageFailureReason: imageFailureReason,
+            creditCardDesign: creditCardDesign,
           ),
         ],
       ),

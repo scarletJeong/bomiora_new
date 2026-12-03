@@ -227,6 +227,11 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
     return order.paymentMethod.contains('가상');
   }
 
+  /// 신용카드 결제완료만 새 디자인 (추가상품 기본 펼침·총결제 기본 닫힘)
+  bool _isCreditCardOrder(OrderDetailModel order) {
+    return order.paymentMethod.contains('신용카드');
+  }
+
   bool _isAwaitingDeposit(OrderDetailModel order) {
     if (!_isVirtualAccountOrder(order)) return false;
     final status = '${order.displayStatus} ${order.odStatus}'.toLowerCase();
@@ -476,7 +481,9 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
                   SizedBox(height: healthDp(context, 20)),
                   DeliveryDetailPaymentSection(
                     order: order,
-                    initiallyExpanded: true,
+                    // 신용카드: 총 결제비용 기본 닫힘, 추가상품은 기본 펼침
+                    initiallyExpanded: !_isCreditCardOrder(order),
+                    creditCardDesign: _isCreditCardOrder(order),
                   ),
                 ],
                 SizedBox(height: healthDp(context, 20)),
@@ -516,11 +523,13 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
     BuildContext context,
     OrderDetailModel order,
   ) {
+    final creditCardDesign = _isCreditCardOrder(order);
     if (!order.isPrescriptionOrder) {
       return DeliveryDetailGeneralProductsSection(
         order: order,
         onCancelTap: () => _cancelOrder(order),
         reportImageFailure: true,
+        creditCardDesign: creditCardDesign,
       );
     }
 
@@ -529,6 +538,7 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
       showChangeButton: !_isAwaitingDeposit(order),
       onChangeTap: () => _changeReservationTime(order),
       reportImageFailure: true,
+      creditCardDesign: creditCardDesign,
       actions: [
         (
           label: '주문취소',

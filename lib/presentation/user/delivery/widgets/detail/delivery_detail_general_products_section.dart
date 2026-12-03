@@ -20,6 +20,7 @@ class DeliveryDetailGeneralProductsSection extends StatelessWidget {
     this.reportImageFailure = false,
     this.imageFailureCode,
     this.imageFailureReason,
+    this.creditCardDesign = false,
   });
 
   final OrderDetailModel order;
@@ -37,6 +38,9 @@ class DeliveryDetailGeneralProductsSection extends StatelessWidget {
   final String? imageFailureCode;
   final String? imageFailureReason;
 
+  /// 신용카드 결제완료 디자인
+  final bool creditCardDesign;
+
   @override
   Widget build(BuildContext context) {
     final products = order.products;
@@ -45,7 +49,10 @@ class DeliveryDetailGeneralProductsSection extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: DeliveryDetailSectionStyle.cardPadding(context),
-      decoration: DeliveryDetailSectionStyle.cardDecoration(context),
+      decoration: DeliveryDetailSectionStyle.cardDecoration(
+        context,
+        creditCardDesign: creditCardDesign,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -56,11 +63,13 @@ class DeliveryDetailGeneralProductsSection extends StatelessWidget {
                 child: Text(
                   '주문상품 (${products.length})',
                   style: TextStyle(
-                    color: DeliveryDetailSectionStyle.ink,
+                    color: creditCardDesign
+                        ? const Color(0xFF1A1A1E)
+                        : DeliveryDetailSectionStyle.ink,
                     fontSize: healthSp(context, 16),
                     fontFamily: DeliveryDetailSectionStyle.font,
                     fontWeight: FontWeight.w500,
-                    letterSpacing: -1.44,
+                    letterSpacing: creditCardDesign ? 0 : -1.44,
                   ),
                 ),
               ),
@@ -219,19 +228,23 @@ class DeliveryDetailGeneralProductsSection extends StatelessWidget {
                   letterSpacing: -1.26,
                 ),
                 optionStyle: TextStyle(
-                  color: DeliveryDetailSectionStyle.mutedLabel,
+                  color: creditCardDesign
+                      ? const Color(0xFF898383)
+                      : DeliveryDetailSectionStyle.mutedLabel,
                   fontSize: healthSp(context, 10),
                   fontFamily: DeliveryDetailSectionStyle.font,
                   fontWeight: FontWeight.w500,
-                  letterSpacing: -0.90,
+                  letterSpacing: creditCardDesign ? -0.60 : -0.90,
                 ),
               ),
               SizedBox(height: healthDp(context, 5)),
               Text(
                 '${PriceFormatter.format(product.totalPrice)}원',
                 style: TextStyle(
-                  color: DeliveryDetailSectionStyle.ink,
-                  fontSize: healthSp(context, 14),
+                  color: creditCardDesign
+                      ? const Color(0xFF1A1A1E)
+                      : DeliveryDetailSectionStyle.ink,
+                  fontSize: healthSp(context, creditCardDesign ? 12 : 14),
                   fontFamily: DeliveryDetailSectionStyle.font,
                   fontWeight: FontWeight.w500,
                 ),
