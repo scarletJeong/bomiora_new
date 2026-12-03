@@ -17,6 +17,7 @@ class DeliveryDetailAddressSection extends StatelessWidget {
     this.onChangeTap,
     this.showSameDayShipNote = false,
     this.memoEditable = true,
+    this.creditCardDesign = false,
   });
 
   final OrderDetailModel order;
@@ -27,6 +28,9 @@ class DeliveryDetailAddressSection extends StatelessWidget {
   final VoidCallback? onChangeTap;
   final bool showSameDayShipNote;
   final bool memoEditable;
+
+  /// 결제완료 신규 디자인 (테두리·이름색·회색 버튼)
+  final bool creditCardDesign;
 
   static String formatPhone(String raw) {
     final digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
@@ -57,6 +61,7 @@ class DeliveryDetailAddressSection extends StatelessWidget {
       decoration: DeliveryDetailSectionStyle.cardDecoration(
         context,
         radius: 16,
+        creditCardDesign: creditCardDesign,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,7 +72,9 @@ class DeliveryDetailAddressSection extends StatelessWidget {
                 child: Text(
                   name.isEmpty ? '배송지' : name,
                   style: TextStyle(
-                    color: const Color(0xFF1A1A1A),
+                    color: creditCardDesign
+                        ? const Color(0xFF333333)
+                        : const Color(0xFF1A1A1A),
                     fontSize: healthSp(context, 16),
                     fontFamily: DeliveryDetailSectionStyle.font,
                     fontWeight: FontWeight.w500,
@@ -91,7 +98,9 @@ class DeliveryDetailAddressSection extends StatelessWidget {
                           width: healthDp(context, 1),
                           color: changeButtonPink
                               ? DeliveryDetailSectionStyle.pink
-                              : const Color(0xFFD2D2D2),
+                              : (creditCardDesign
+                                  ? const Color(0xFFE5E7EB)
+                                  : const Color(0xFFD2D2D2)),
                         ),
                         borderRadius:
                             BorderRadius.circular(healthDp(context, 9999)),

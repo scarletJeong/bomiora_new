@@ -242,6 +242,17 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
     return _isCreditCardOrder(order) || _isBankTransferOrder(order);
   }
 
+  /// 가상계좌/무통장 입금 후(05 결제완료)도 신규 디자인, 단 기본 펼침 유지
+  bool _useVirtualAfterDesign(OrderDetailModel order) {
+    return _isVirtualAccountOrder(order) && !_isAwaitingDeposit(order);
+  }
+
+  bool _useNewDesign(OrderDetailModel order) {
+    return _useNewPaymentDesign(order) ||
+        _isAwaitingDeposit(order) ||
+        _isVirtualAccountOrder(order);
+  }
+
   bool _isAwaitingDeposit(OrderDetailModel order) {
     if (!_isVirtualAccountOrder(order)) return false;
     final status = '${order.displayStatus} ${order.odStatus}'.toLowerCase();
@@ -403,7 +414,10 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
             title: isRx
                 ? (awaiting
                     ? '진료 예약 중_ 04 결제대기중'
-                    : '진료 예약 완료_ 04 예약완료')
+                    : (_order != null &&
+                            _isVirtualAccountOrder(_order!)
+                        ? '진료 예약 완료_ 05 결제완료'
+                        : '진료 예약 완료_ 04 예약완료'))
                 : '주문 완료',
             onBack: _handleBlockedBack,
             bottom: isRx
@@ -491,9 +505,10 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
                   SizedBox(height: healthDp(context, 20)),
                   DeliveryDetailPaymentSection(
                     order: order,
-                    // 신용카드·계좌이체: 총 결제비용 기본 닫힘, 추가상품은 기본 펼침
+                    // 신용카드·계좌이체: 총 결제비용 기본 닫힘
+                    // 가상 입금 후: 신규 디자인 + 기본 펼침(구매금액 노출)
                     initiallyExpanded: !_useNewPaymentDesign(order),
-                    creditCardDesign: _useNewPaymentDesign(order),
+                    creditCardDesign: _useNewDesign(order),
                   ),
                 ],
                 SizedBox(height: healthDp(context, 20)),
@@ -514,8 +529,10 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
 
   Widget _buildDeliveryAddressSection(OrderDetailModel order) {
     final awaiting = _isAwaitingDeposit(order);
-    // 일반상품 결제대기중에도 배송지 변경 노출 (핑크 아웃라인)
+    // 처방 입금 대기중만 배송지 변경 미노출 (스니펫과 동일)
     final showAddressChange = !awaiting || !order.isPrescriptionOrder;
+    // 일반상품 결제대기중만 핑크, 그 외(완료·가상 입금 후 등)는 회색 아웃라인
+    final pinkChangeButton = awaiting && !order.isPrescriptionOrder;
 
     return DeliveryDetailAddressSection(
       order: order,
@@ -523,9 +540,10 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
       onMemoChanged: _onDeliveryMemoChanged,
       memoEditable: true,
       showChangeButton: showAddressChange,
-      changeButtonPink: true,
+      changeButtonPink: pinkChangeButton,
       onChangeTap: _openDeliveryAddressChange,
       showSameDayShipNote: true,
+      creditCardDesign: _useNewDesign(order),
     );
   }
 
@@ -533,10 +551,9 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
     BuildContext context,
     OrderDetailModel order,
   ) {
-    // 신용카드 완료 + 가상계좌/무통장 입금 전은 신규 디자인
+    // 신용카드·가상계좌(입금 전/후) 신규 디자인
     // 입금 전 순서: 입금카드 → 상품(예약)카드 → 배송지 (총결제 없음)
-    final creditCardDesign =
-        _isCreditCardOrder(order) || _isAwaitingDeposit(order);
+    final creditCardDesign = _useNewDesign(order);
     if (!order.isPrescriptionOrder) {
       return DeliveryDetailGeneralProductsSection(
         order: order,
