@@ -117,11 +117,11 @@ class DeliveryDetailStatusCard extends StatelessWidget {
                 child: Text(
                   statusTitle,
                   style: TextStyle(
-                    color: DeliveryDetailSectionStyle.ink,
-                    fontSize: healthSp(context, 16),
+                    color: const Color(0xFF1A1A1E),
+                    fontSize: healthSp(context, 20),
                     fontFamily: DeliveryDetailSectionStyle.font,
-                    fontWeight: FontWeight.w700,
-                    height: 1.25,
+                    fontWeight: FontWeight.w500,
+                    height: 1,
                   ),
                 ),
               ),

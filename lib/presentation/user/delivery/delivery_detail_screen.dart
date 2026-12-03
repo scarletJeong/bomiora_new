@@ -529,12 +529,13 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                 ],
                 DeliveryDetailReservationProductsCard(
                   order: order,
-                  showChangeButton: !awaiting && !consultDone,
+                  showChangeButton: !consultDone,
                   onChangeTap: _showReservationTimeChangeDialog,
                   asConsultDone: consultDone,
                   actions: _productActions(order),
                   imageFailureCode: orderDetailProductImageCode,
                   imageFailureReason: orderDetailProductImageReason,
+                  creditCardDesign: true,
                 ),
                 gap,
                 DeliveryDetailAddressSection(
@@ -544,14 +545,16 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                       canChangeAddress ? _onDeliveryMemoChanged : null,
                   memoEditable: canChangeAddress,
                   showChangeButton: canChangeAddress,
-                  changeButtonPink: !awaiting,
+                  changeButtonPink: false,
                   onChangeTap: _changeDeliveryAddress,
-                  showSameDayShipNote: paid || preparing,
+                  showSameDayShipNote: true,
+                  creditCardDesign: true,
                 ),
                 gap,
                 DeliveryDetailPaymentSection(
                   order: order,
-                  initiallyExpanded: awaiting,
+                  initiallyExpanded: true,
+                  creditCardDesign: true,
                 ),
               ]
               // 비대면 배송중·배송완료: 주문상품 > 결제 > 주소 > 진료예약내역
@@ -563,6 +566,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                   order: order,
                   compact: completed,
                   initiallyExpanded: false,
+                  creditCardDesign: true,
                 ),
                 gap,
                 DeliveryDetailAddressSection(
@@ -570,6 +574,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                   deliveryMemo: _deliveryMemo,
                   memoEditable: false,
                   showChangeButton: false,
+                  creditCardDesign: true,
                 ),
                 gap,
                 DeliveryDetailReservationSection(
@@ -620,14 +625,16 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                       canChangeAddress ? _onDeliveryMemoChanged : null,
                   memoEditable: canChangeAddress,
                   showChangeButton: canChangeAddress,
-                  changeButtonPink: true,
+                  changeButtonPink: false,
                   onChangeTap: _changeDeliveryAddress,
                   showSameDayShipNote: false,
+                  creditCardDesign: true,
                 ),
                 gap,
                 DeliveryDetailPaymentSection(
                   order: order,
-                  initiallyExpanded: awaiting,
+                  initiallyExpanded: true,
+                  creditCardDesign: true,
                 ),
               ] else ...[
                 gap,
@@ -636,6 +643,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                 DeliveryDetailPaymentSection(
                   order: order,
                   compact: true,
+                  creditCardDesign: true,
                 ),
                 gap,
                 DeliveryDetailAddressSection(
@@ -643,6 +651,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                   deliveryMemo: _deliveryMemo,
                   memoEditable: false,
                   showChangeButton: false,
+                  creditCardDesign: true,
                 ),
               ],
               ],
@@ -730,6 +739,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
         actions: rest,
         imageFailureCode: orderDetailProductImageCode,
         imageFailureReason: orderDetailProductImageReason,
+        creditCardDesign: true,
       );
     }
     return DeliveryDetailProductsSection(
@@ -737,6 +747,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
       actions: actions,
       imageFailureCode: orderDetailProductImageCode,
       imageFailureReason: orderDetailProductImageReason,
+      creditCardDesign: true,
     );
   }
 
