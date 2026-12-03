@@ -205,7 +205,7 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
   Future<void> _toggleWish() async {
     final id = _currentContentId;
     if (id == null || _wishBusy) return;
-    final mbId = await _requireMemberId('찜하기는 로그인 후 이용할 수 있습니다.');
+    final mbId = await _requireMemberId('찜하기는 로그인 후\n이용할 수 있습니다.');
     if (mbId == null || !mounted) return;
 
     _wishLoadToken++;
@@ -234,7 +234,7 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
   Future<void> _onRecommend() async {
     final id = _currentContentId;
     if (id == null || _recommendBusy) return;
-    final mbId = await _requireMemberId('추천은 로그인 후 이용할 수 있습니다.');
+    final mbId = await _requireMemberId('추천은 로그인 후\n이용할 수 있습니다.');
     if (mbId == null || !mounted) return;
 
     final prevRecommended = _userRecommended == true;

@@ -183,7 +183,7 @@ class _BloodPressureInputScreenState extends State<BloodPressureInputScreen> {
       if (user == null) {
         await showLoginRequiredDialog(
           context,
-          message: '건강 기록 입력은 로그인 후 이용할 수 있습니다.',
+          message: '건강 기록 입력은 로그인 후\n이용할 수 있습니다.',
         );
         return;
       }

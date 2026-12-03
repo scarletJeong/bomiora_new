@@ -652,7 +652,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       if (!mounted) return;
       await showLoginRequiredDialog(
         context,
-        message: '찜하기는 로그인 후 이용할 수 있습니다.',
+        message: '찜하기는 로그인 후\n이용할 수 있습니다.',
       );
       return;
     }
@@ -2078,7 +2078,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           if (!mounted) return;
           await showLoginRequiredDialog(
             context,
-            message: '장바구니 담기는 로그인 후 이용할 수 있습니다.',
+            message: '장바구니 담기는 로그인 후\n이용할 수 있습니다.',
           );
           return;
         }
@@ -2102,7 +2102,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
         final loggedIn = await _requireLoginForCheckout(
           action: PendingProductCheckoutAction.prescriptionCart,
-          message: '진료담기는 로그인 후 이용할 수 있습니다.',
+          message: '진료담기는 로그인 후\n이용할 수 있습니다.',
         );
         if (!loggedIn || !mounted) return;
 
@@ -2125,7 +2125,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
 
         final loggedIn = await _requireLoginForCheckout(
           action: PendingProductCheckoutAction.reserve,
-          message: '처방예약은 로그인 후 이용할 수 있습니다.',
+          message: '처방예약은 로그인 후\n이용할 수 있습니다.',
         );
         if (!loggedIn || !mounted) return;
 
@@ -2403,7 +2403,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       if (!mounted) return null;
       await showLoginRequiredDialog(
         context,
-        message: '진료담기는 로그인 후 이용할 수 있습니다.',
+        message: '진료담기는 로그인 후\n이용할 수 있습니다.',
       );
       return null;
     }

@@ -4,7 +4,7 @@ import '../../health/health_common/health_responsive_scale.dart';
 
 Future<bool> showLoginRequiredDialog(
   BuildContext context, {
-  String message = '로그인 후 이용할 수 있습니다.',
+  String message = '로그인 후\n이용할 수 있습니다.',
   bool popOnSuccess = false,
   String? returnTo,
 }) async {

@@ -202,7 +202,7 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   Future<bool> _ensureLoggedIn({
-    String message = '로그인 후 이용할 수 있습니다.',
+    String message = '로그인 후\n이용할 수 있습니다.',
   }) async {
     final user = await AuthService.getUser();
     if (user != null && user.id.isNotEmpty) return true;
@@ -382,7 +382,7 @@ class _CartScreenState extends State<CartScreen> {
 
   Future<void> _updateQuantity(int ctId, int newQuantity) async {
     if (newQuantity < 1) return;
-    if (!await _ensureLoggedIn(message: '장바구니 수정은 로그인 후 이용할 수 있습니다.')) {
+    if (!await _ensureLoggedIn(message: '장바구니 수정은 로그인 후\n이용할 수 있습니다.')) {
       return;
     }
     if (!mounted) return;
@@ -520,7 +520,7 @@ class _CartScreenState extends State<CartScreen> {
 
   Future<void> _deleteCartItem(int ctId) async {
     if (_deleteBusy) return;
-    if (!await _ensureLoggedIn(message: '장바구니 수정은 로그인 후 이용할 수 있습니다.')) {
+    if (!await _ensureLoggedIn(message: '장바구니 수정은 로그인 후\n이용할 수 있습니다.')) {
       return;
     }
     final confirmed = await ConfirmDialog.show(
@@ -539,7 +539,7 @@ class _CartScreenState extends State<CartScreen> {
 
   Future<void> _deleteSelectedItems() async {
     if (_deleteBusy) return;
-    if (!await _ensureLoggedIn(message: '장바구니 수정은 로그인 후 이용할 수 있습니다.')) {
+    if (!await _ensureLoggedIn(message: '장바구니 수정은 로그인 후\n이용할 수 있습니다.')) {
       return;
     }
     final selectedDisplayedItems = _selectedDisplayedItemIds;
@@ -552,7 +552,7 @@ class _CartScreenState extends State<CartScreen> {
 
   Future<void> _deleteSoldOutItems() async {
     if (_deleteBusy) return;
-    if (!await _ensureLoggedIn(message: '장바구니 수정은 로그인 후 이용할 수 있습니다.')) {
+    if (!await _ensureLoggedIn(message: '장바구니 수정은 로그인 후\n이용할 수 있습니다.')) {
       return;
     }
     final toDelete = <int>{};
@@ -617,7 +617,7 @@ class _CartScreenState extends State<CartScreen> {
     _checkoutOpening = true;
     setState(() {});
     try {
-      if (!await _ensureLoggedIn(message: '상품 구매는 로그인 후 이용할 수 있습니다.')) {
+      if (!await _ensureLoggedIn(message: '상품 구매는 로그인 후\n이용할 수 있습니다.')) {
         return;
       }
       final purchaseDenied =

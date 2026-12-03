@@ -163,7 +163,7 @@ class _CouponScreenState extends State<CouponScreen> {
     if (_currentUser == null) {
       await showLoginRequiredDialog(
         context,
-        message: '쿠폰 등록은 로그인 후 이용할 수 있습니다.',
+        message: '쿠폰 등록은 로그인 후\n이용할 수 있습니다.',
       );
       return null;
     }

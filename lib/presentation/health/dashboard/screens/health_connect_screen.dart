@@ -108,7 +108,7 @@ class _HealthConnectScreenState extends State<HealthConnectScreen> {
     if (user == null || user.id.trim().isEmpty) {
       await showLoginRequiredDialog(
         context,
-        message: '건강앱 연동은 로그인 후 이용할 수 있습니다.',
+        message: '건강앱 연동은 로그인 후\n이용할 수 있습니다.',
       );
       return;
     }

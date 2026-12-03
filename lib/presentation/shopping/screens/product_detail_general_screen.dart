@@ -639,7 +639,7 @@ class _ProductDetailGeneralScreenState extends State<ProductDetailGeneralScreen>
       if (!mounted) return;
       await showLoginRequiredDialog(
         context,
-        message: '찜하기는 로그인 후 이용할 수 있습니다.',
+        message: '찜하기는 로그인 후\n이용할 수 있습니다.',
         popOnSuccess: true,
         returnTo: _loginReturnTo,
       );
@@ -1941,7 +1941,7 @@ class _ProductDetailGeneralScreenState extends State<ProductDetailGeneralScreen>
           if (!mounted) return;
           await showLoginRequiredDialog(
             context,
-            message: '장바구니 담기는 로그인 후 이용할 수 있습니다.',
+            message: '장바구니 담기는 로그인 후\n이용할 수 있습니다.',
             popOnSuccess: true,
             returnTo: _loginReturnTo,
           );
@@ -2005,7 +2005,7 @@ class _ProductDetailGeneralScreenState extends State<ProductDetailGeneralScreen>
       if (!mounted) return false;
       await showLoginRequiredDialog(
         context,
-        message: '장바구니 담기와 구매는 로그인 후 이용할 수 있습니다.',
+        message: '장바구니 담기와 구매는 로그인 후\n이용할 수 있습니다.',
         popOnSuccess: true,
         returnTo: _loginReturnTo,
       );

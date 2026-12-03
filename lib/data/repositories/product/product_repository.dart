@@ -406,7 +406,7 @@ class ProductRepository {
       throw Exception('상품정보가 존재하지 않습니다.');
     }
     if (memberId.isEmpty) {
-      throw Exception('로그인 후 이용할 수 있습니다.');
+      throw Exception('로그인 후\n이용할 수 있습니다.');
     }
 
     final response = await ApiClient.post(ApiEndpoints.productStockSms, {

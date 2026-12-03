@@ -1283,7 +1283,7 @@ class _HealthProfileListScreenState extends State<HealthProfileListScreen> {
     if (_currentUser == null) {
       await showLoginRequiredDialog(
         context,
-        message: '건강프로필 작성은 로그인 후 이용할 수 있습니다.',
+        message: '건강프로필 작성은 로그인 후\n이용할 수 있습니다.',
       );
       return;
     }
