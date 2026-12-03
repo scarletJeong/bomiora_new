@@ -93,9 +93,8 @@ class CartAddGroupCard extends StatelessWidget {
             imageFailureCode: imageFailureCode,
             imageFailureReason: imageFailureReason,
             imageFallbackReason: imageFallbackReason,
-            amountLabel: cartLayout
-                ? '+${PriceFormatter.format(addAmount)}원'
-                : null,
+            amountLabel:
+                cartLayout ? '+${PriceFormatter.format(addAmount)}원' : null,
             onQuantityChanged: onChildQuantityChanged,
             onDelete: onChildDelete,
             onOpenDetail: onChildOpenDetail,
@@ -180,8 +179,8 @@ bool _isGeneralCartLine(CartItem item) {
 }
 
 /// 동일 상품·옵션 라인을 수량으로 합친 표시용
-class _MergedSupplyLine {
-  const _MergedSupplyLine(this.lines);
+class MergedSupplyLine {
+  const MergedSupplyLine(this.lines);
 
   final List<CartItem> lines;
 
@@ -196,13 +195,13 @@ class _MergedSupplyLine {
     return '${item.itId.trim()}|${item.ctOption.trim()}|$io|${item.ioType}';
   }
 
-  static List<_MergedSupplyLine> merge(List<CartItem> items) {
+  static List<MergedSupplyLine> merge(List<CartItem> items) {
     final map = <String, List<CartItem>>{};
     for (final item in items) {
       map.putIfAbsent(keyOf(item), () => []).add(item);
     }
     return map.values
-        .map((list) => _MergedSupplyLine(List.unmodifiable(list)))
+        .map((list) => MergedSupplyLine(List.unmodifiable(list)))
         .toList(growable: false);
   }
 }
@@ -278,7 +277,7 @@ class _SupplyAddBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
 
-    final merged = _MergedSupplyLine.merge(items);
+    final merged = MergedSupplyLine.merge(items);
     final canEdit = interactive && onQuantityChanged != null;
 
     return SupplyAddExpandBlock(
@@ -293,7 +292,7 @@ class _SupplyAddBlock extends StatelessWidget {
       chevronGapBase: prescriptionCartLayout ? 8 : 3,
       children: [
         for (var i = 0; i < merged.length; i++) ...[
-          _SupplyAddRow(
+          SupplyAddRow(
             line: merged[i],
             canEdit: canEdit,
             prescriptionCartLayout: prescriptionCartLayout,
@@ -336,8 +335,9 @@ class _SupplyAddBlock extends StatelessWidget {
   }
 }
 
-class _SupplyAddRow extends StatelessWidget {
-  const _SupplyAddRow({
+/// 추가상품 한 줄 행. 장바구니·주문(주문내역 포함)에서 같은 행을 쓴다.
+class SupplyAddRow extends StatelessWidget {
+  const SupplyAddRow({
     required this.line,
     required this.canEdit,
     this.onDecrease,
@@ -352,7 +352,7 @@ class _SupplyAddRow extends StatelessWidget {
     this.showBottomBorder = false,
   });
 
-  final _MergedSupplyLine line;
+  final MergedSupplyLine line;
   final bool canEdit;
   final VoidCallback? onDecrease;
   final VoidCallback? onIncrease;
@@ -626,4 +626,3 @@ class _SupplyAddRow extends StatelessWidget {
     );
   }
 }
-

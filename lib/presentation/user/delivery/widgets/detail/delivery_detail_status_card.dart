@@ -116,8 +116,9 @@ class DeliveryDetailStatusCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // 스니펫 기준: 상태 타이틀 좌측, 주문일자·주문번호·예약시간 우측
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: Text(

@@ -30,6 +30,8 @@ class SupplyAddExpandBlock extends StatefulWidget {
     this.iconGapBase = 6,
     this.chevronBase = 15,
     this.chevronGapBase = 0,
+    this.expanded,
+    this.onExpandedChanged,
   });
 
   final int count;
@@ -50,6 +52,10 @@ class SupplyAddExpandBlock extends StatefulWidget {
   /// 금액과 펼치기 버튼 사이. 375 기준.
   final double chevronGapBase;
 
+  /// 외부 제어 펼침 상태(주문내역). null이면 내부 state를 쓴다.
+  final bool? expanded;
+  final ValueChanged<bool>? onExpandedChanged;
+
   @override
   State<SupplyAddExpandBlock> createState() => _SupplyAddExpandBlockState();
 }
@@ -69,6 +75,15 @@ class _SupplyAddExpandBlockState extends State<SupplyAddExpandBlock> {
     if (!oldWidget.expandWhenSelected && widget.expandWhenSelected) {
       _expanded = true;
     }
+    if (widget.expanded != null) _expanded = widget.expanded!;
+  }
+
+  bool get _isExpanded => widget.expanded ?? _expanded;
+
+  void _toggle() {
+    final next = !_isExpanded;
+    setState(() => _expanded = next);
+    widget.onExpandedChanged?.call(next);
   }
 
   @override
@@ -83,7 +98,7 @@ class _SupplyAddExpandBlockState extends State<SupplyAddExpandBlock> {
     final icon = healthDp(context, 14);
 
     final header = InkWell(
-      onTap: () => setState(() => _expanded = !_expanded),
+      onTap: _toggle,
       child: Container(
         padding: widget.headerPadding ??
             EdgeInsets.symmetric(
@@ -92,7 +107,7 @@ class _SupplyAddExpandBlockState extends State<SupplyAddExpandBlock> {
             ),
         decoration: BoxDecoration(
           color: Colors.white,
-          border: _expanded
+          border: _isExpanded
               ? Border(
                   bottom: BorderSide(width: borderW, color: _kDivider),
                 )
@@ -160,7 +175,7 @@ class _SupplyAddExpandBlockState extends State<SupplyAddExpandBlock> {
             if (widget.chevronGapBase > 0)
               SizedBox(width: healthDp(context, widget.chevronGapBase)),
             Icon(
-              _expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+              _isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
               size: healthDp(context, widget.chevronBase),
               color: _kPink,
             ),
@@ -184,7 +199,7 @@ class _SupplyAddExpandBlockState extends State<SupplyAddExpandBlock> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               header,
-              if (_expanded) ...widget.children,
+              if (_isExpanded) ...widget.children,
             ],
           ),
         ),
@@ -251,7 +266,8 @@ class SupplyAddReadOnlyRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: showDivider
             ? Border(
-                bottom: BorderSide(width: borderW, color: const Color(0x1EFF5A8D)),
+                bottom:
+                    BorderSide(width: borderW, color: const Color(0x1EFF5A8D)),
               )
             : null,
       ),

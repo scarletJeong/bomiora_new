@@ -212,9 +212,9 @@ class _NotificationSettingsScreenState
                       )
                 : ListView(
                     padding: EdgeInsets.fromLTRB(
-                      healthDp(context, 27),
                       healthDp(context, 20),
-                      healthDp(context, 27),
+                      healthDp(context, 20),
+                      healthDp(context, 20),
                       healthDp(context, 48),
                     ),
                     children: [

@@ -449,8 +449,8 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
       child: Container(
         width: double.infinity,
         padding: EdgeInsets.only(
-          left: healthDp(context, 27),
-          right: healthDp(context, 27),
+          left: healthDp(context, 20),
+          right: healthDp(context, 20),
           top: healthDp(context, 20),
           bottom: healthDp(context, 48),
         ),

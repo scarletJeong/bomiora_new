@@ -379,9 +379,9 @@ class _ProductDetailGeneralScreenState extends State<ProductDetailGeneralScreen>
     final products = _recommendedProducts;
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        healthDp(context, 27),
         healthDp(context, 20),
-        healthDp(context, 27),
+        healthDp(context, 20),
+        healthDp(context, 20),
         0,
       ),
       child: Column(
@@ -1710,7 +1710,7 @@ class _ProductDetailGeneralScreenState extends State<ProductDetailGeneralScreen>
                   html: processedHtml,
                   expanded: expanded,
                   fontFamily: _kGmarketSans,
-                  horizontalPadding: healthDp(context, 27),
+                  horizontalPadding: healthDp(context, 20),
                   margin: EdgeInsets.only(top: healthDp(context, 24)),
                   onExpand: () => _detailExpanded.value = true,
                 ),

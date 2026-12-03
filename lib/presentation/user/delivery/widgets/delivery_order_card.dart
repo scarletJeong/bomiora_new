@@ -1,19 +1,22 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../../core/constants/app_assets.dart';
 import '../../../../core/logging/failure_log.dart';
 import '../../../../core/navigation/app_action_gate.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/image_url_helper.dart';
 import '../../../../core/utils/price_formatter.dart';
+import '../../../../data/models/cart/cart_item_model.dart';
+import '../../../../data/models/cart/cart_line_group.dart';
 import '../../../../data/models/delivery/delivery_model.dart';
 import '../../../../data/services/auth_service.dart';
 import '../../../../data/models/product/product_option_model.dart';
 import '../../../common/widgets/app_network_image.dart';
 import '../../../health/health_common/health_responsive_scale.dart';
+import '../../../shopping/widgets/cart_add_group_card.dart';
+import '../../../shopping/widgets/payment_product_card.dart';
+import '../../../shopping/widgets/supply_add_expand_block.dart';
 import 'order_item_subject_groups.dart';
 import '../delivery_order_stage.dart';
 
@@ -285,7 +288,11 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
   }
 
   List<Widget> _buildPrescriptionGroupedProductBlocks(OrderListModel order) {
-    final groups = groupOrderItemsWithSupply(order.items);
+    // 주문상세와 동일하게 CartItem으로 변환해 공통 추가상품 블록(헤더·행)을 쓴다.
+    final cartItems = cartItemsFromOrderItems(order.items, odId: order.odId);
+    final groups = CartLineGroup.groupItems(cartItems)
+        .where((g) => !g.parent.isSupplyAdd)
+        .toList(growable: false);
     final widgets = <Widget>[];
     for (var i = 0; i < groups.length; i++) {
       if (i > 0) widgets.add(SizedBox(height: healthDp(context, 16)));
@@ -296,6 +303,7 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
           groups.length == 1 && children.isEmpty && order.odCartCount > 1;
       final key = '${order.odId}:${parent.ctId}';
       final expanded = widget.expandedKeys.contains(key);
+      final merged = MergedSupplyLine.merge(children);
 
       widgets.add(
         Column(
@@ -303,33 +311,33 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
           children: [
             _buildOrderProductLineInk(
               order,
-              image: _buildProductImageFromItem(parent),
-              title: orderItemDisplayTitle(parent),
-              qtyLine: orderItemQtyOptionLine(parent),
-              priceText: '${PriceFormatter.format(parent.totalPrice)}원',
+              image: _buildProductImageFromItemByCartItem(parent),
+              title: parent.itName,
+              qtyLine: '수량: ${parent.ctQty}'
+                  '${parent.displayOptionText.isNotEmpty ? ' / ${parent.displayOptionText}' : ''}',
+              priceText: '${PriceFormatter.format(parent.lineAmount)}원',
               moreHint: showMoreHint ? '외 ${order.odCartCount - 1}개 상품' : null,
             ),
             if (children.isNotEmpty) ...[
               SizedBox(height: healthDp(context, 10)),
-              _buildSupplyExpandChip(
-                count: children.length,
+              SupplyAddExpandBlock(
+                count: merged.length,
                 expanded: expanded,
-                onTap: () => widget.onToggleSupply(key),
-              ),
-              if (expanded) ...[
-                SizedBox(height: healthDp(context, 10)),
-                for (var ci = 0; ci < children.length; ci++) ...[
-                  if (ci > 0) SizedBox(height: healthDp(context, 8)),
-                  _buildOrderProductLineInk(
-                    order,
-                    image: _buildProductImageFromItem(children[ci]),
-                    title: orderItemDisplayTitle(children[ci]),
-                    qtyLine: orderItemQtyOptionLine(children[ci]),
-                    priceText:
-                        '${PriceFormatter.format(children[ci].totalPrice)}원',
-                  ),
+                onExpandedChanged: (_) => widget.onToggleSupply(key),
+                headerPadding: EdgeInsets.all(healthDp(context, 12)),
+                chevronBase: 15,
+                chevronGapBase: 8,
+                children: [
+                  for (var mi = 0; mi < merged.length; mi++)
+                    SupplyAddRow(
+                      line: merged[mi],
+                      canEdit: false,
+                      prescriptionCartLayout: true,
+                      showBottomBorder: mi < merged.length - 1,
+                      onOpenDetail: () => widget.onOpenDetail(order),
+                    ),
                 ],
-              ],
+              ),
             ],
           ],
         ),
@@ -338,62 +346,53 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
     return widgets;
   }
 
-  Widget _buildSupplyExpandChip({
-    required int count,
-    required bool expanded,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(healthDp(context, 8)),
-        child: Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(healthDp(context, 12)),
-          decoration: ShapeDecoration(
-            shape: RoundedRectangleBorder(
-              side: BorderSide(
-                width: healthDp(context, 1.11),
-                color: const Color(0x3FFF5A8D),
-              ),
-              borderRadius: BorderRadius.circular(healthDp(context, 8)),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SvgPicture.asset(
-                    AppAssets.supplyAddExpandProductIcon,
-                    width: healthDp(context, 14),
-                    height: healthDp(context, 14),
-                  ),
-                  SizedBox(width: healthDp(context, 4)),
-                  Text(
-                    '추가상품 ${count}개 포함',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: _kPink,
-                      fontSize: healthSp(context, 12),
-                      fontFamily: 'Gmarket Sans TTF',
-                      fontWeight: FontWeight.w500,
-                      height: 1.0,
-                    ),
-                  ),
-                ],
-              ),
-              Icon(
-                expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                size: healthDp(context, 11),
-                color: _kPink,
-              ),
-            ],
-          ),
-        ),
+  /// CartItem 기반 상품 이미지 (주문상세 `CartItemThumbnail`과 같은 썸네일)
+  Widget _buildProductImageFromItemByCartItem(CartItem item) {
+    final imageUrl = item.imageUrl;
+    final normalizedUrl = imageUrl != null && imageUrl.isNotEmpty
+        ? ImageUrlHelper.normalizeThumbnailUrl(imageUrl, item.itId)
+        : null;
+    final thumb = healthDp(context, 72);
+    return Container(
+      width: thumb,
+      height: thumb,
+      decoration: BoxDecoration(
+        color: Colors.grey[200],
+        borderRadius: BorderRadius.circular(healthDp(context, 4)),
       ),
+      child: normalizedUrl != null
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(healthDp(context, 4)),
+              child: AppNetworkImage(
+                url: normalizedUrl,
+                width: thumb,
+                height: thumb,
+                decodeWidthLogical: thumb,
+                decodeHeightLogical: thumb,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  _logOrderListImageFailure(
+                    url: normalizedUrl,
+                    itId: item.itId,
+                    error: error,
+                  );
+                  return _imageFallbackIcon();
+                },
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return Center(
+                    child: CircularProgressIndicator(
+                      value: loadingProgress.expectedTotalBytes != null
+                          ? loadingProgress.cumulativeBytesLoaded /
+                              loadingProgress.expectedTotalBytes!
+                          : null,
+                      strokeWidth: healthDp(context, 2),
+                    ),
+                  );
+                },
+              ),
+            )
+          : _imageFallbackIcon(),
     );
   }
 

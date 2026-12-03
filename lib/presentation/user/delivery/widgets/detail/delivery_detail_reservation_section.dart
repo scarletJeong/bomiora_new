@@ -42,7 +42,7 @@ class DeliveryDetailReservationSection extends StatelessWidget {
   final Color iconColor;
   final TextAlign titleAlign;
 
-  /// 신용카드 결제완료 디자인 (구분선 없음·아이콘 24·라벨 12)
+  /// 신용카드 결제완료 디자인 (구분선 없음·아이콘 20·라벨 12)
   final bool creditCardDesign;
 
   /// 신규 디자인에서도 제목 아래 회색 구분선을 표시 (기본 디자인은 항상 표시)
@@ -92,7 +92,7 @@ class DeliveryDetailReservationSection extends StatelessWidget {
             fontWeight: FontWeight.w500,
           ),
         ),
-        SizedBox(height: healthDp(context, 4)),
+        SizedBox(height: healthDp(context, 2)),
         Text(
           resolvedTitle,
           textAlign: titleAlign,
@@ -177,7 +177,7 @@ class DeliveryDetailReservationSection extends StatelessWidget {
           ],
         ),
         if (showChangeButton) ...[
-          SizedBox(height: healthDp(context, 20)),
+          SizedBox(height: healthDp(context, 10)),
           InkWell(
             onTap: onChangeTap,
             borderRadius: BorderRadius.circular(healthDp(context, 9999)),
@@ -228,7 +228,7 @@ class DeliveryDetailReservationSection extends StatelessWidget {
     required String label,
     Color? labelColor,
   }) {
-    final iconSize = healthDp(context, creditCardDesign ? 24 : 16);
+    final iconSize = healthDp(context, creditCardDesign ? 20 : 14);
     return Expanded(
       child: Column(
         children: [
