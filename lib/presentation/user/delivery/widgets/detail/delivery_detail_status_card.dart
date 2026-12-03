@@ -44,6 +44,13 @@ class DeliveryDetailStatusCard extends StatelessWidget {
     }
     if (isCancelled) return null;
     if (!order.isPrescriptionOrder) return null;
+    // 배송중·배송완료 순서상 예약시간 핑크 라인 없음 (스니펫)
+    if (order.displayStatus == '배송중' ||
+        order.displayStatus == '배송완료' ||
+        order.odStatus == '배송' ||
+        order.odStatus == '완료') {
+      return null;
+    }
     final reservation = _reservationLine(order);
     if (reservation == null || reservation.isEmpty) return null;
     return '예약시간: $reservation';

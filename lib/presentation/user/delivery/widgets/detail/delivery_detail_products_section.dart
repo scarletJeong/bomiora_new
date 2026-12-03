@@ -88,13 +88,13 @@ class DeliveryDetailProductsSection extends StatelessWidget {
             ),
             fontFamily: DeliveryDetailSectionStyle.font,
             fontWeight: FontWeight.w500,
-            letterSpacing: creditCardDesign
-                ? 0
-                : (asCard ? -1.44 : -1.08),
+            letterSpacing: asCard
+                ? -1.44
+                : (creditCardDesign ? 0 : -1.08),
           ),
         ),
         SizedBox(height: healthDp(context, 10)),
-        if (asCard) ...[
+        if (asCard && !creditCardDesign) ...[
           Container(
             width: double.infinity,
             height: healthDp(context, 0.5),

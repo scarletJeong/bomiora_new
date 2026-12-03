@@ -576,6 +576,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                   deliveryMemo: _deliveryMemo,
                   memoEditable: false,
                   showChangeButton: false,
+                  showSameDayShipNote: true,
                   creditCardDesign: true,
                 ),
                 gap,
@@ -585,6 +586,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                   showConsultDoneBadge: true,
                   titleAlign: TextAlign.left,
                   iconColor: DeliveryDetailSectionStyle.muted,
+                  creditCardDesign: true,
                 ),
               ]
               // 일반상품 등
