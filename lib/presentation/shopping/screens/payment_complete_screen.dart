@@ -418,7 +418,7 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
                             _isVirtualAccountOrder(_order!)
                         ? '진료 예약 완료_ 05 결제완료'
                         : '진료 예약 완료_ 04 예약완료'))
-                : '주문 완료',
+                : '주문완료',
             onBack: _handleBlockedBack,
             bottom: isRx
                 ? PrescriptionBookingProgressBar.asAppBarBottom(
@@ -542,7 +542,8 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
       showChangeButton: showAddressChange,
       changeButtonPink: pinkChangeButton,
       onChangeTap: _openDeliveryAddressChange,
-      showSameDayShipNote: true,
+      // 당일발송 안내는 비대면 전용 (일반상품 스니펫엔 없음)
+      showSameDayShipNote: order.isPrescriptionOrder,
       creditCardDesign: _useNewDesign(order),
     );
   }

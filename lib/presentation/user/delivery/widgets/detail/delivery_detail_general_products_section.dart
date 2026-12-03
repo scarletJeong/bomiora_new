@@ -69,7 +69,7 @@ class DeliveryDetailGeneralProductsSection extends StatelessWidget {
                     fontSize: healthSp(context, 16),
                     fontFamily: DeliveryDetailSectionStyle.font,
                     fontWeight: FontWeight.w500,
-                    letterSpacing: creditCardDesign ? 0 : -1.44,
+                    letterSpacing: -1.44,
                   ),
                 ),
               ),
@@ -93,21 +93,25 @@ class DeliveryDetailGeneralProductsSection extends StatelessWidget {
                 ),
             ],
           ),
-          SizedBox(height: healthDp(context, 10)),
-          Container(
-            width: double.infinity,
-            height: healthDp(context, 0.5),
-            color: const Color(0xFFD2D2D2),
-          ),
+          if (!creditCardDesign) ...[
+            SizedBox(height: healthDp(context, 10)),
+            Container(
+              width: double.infinity,
+              height: healthDp(context, 0.5),
+              color: const Color(0xFFD2D2D2),
+            ),
+          ],
           SizedBox(height: healthDp(context, 10)),
           for (var gi = 0; gi < groups.length; gi++) ...[
             if (gi > 0) ...[
-              SizedBox(height: healthDp(context, 10)),
-              Container(
-                width: double.infinity,
-                height: healthDp(context, 0.5),
-                color: const Color(0xFFD2D2D2),
-              ),
+              if (!creditCardDesign) ...[
+                SizedBox(height: healthDp(context, 10)),
+                Container(
+                  width: double.infinity,
+                  height: healthDp(context, 0.5),
+                  color: const Color(0xFFD2D2D2),
+                ),
+              ],
               SizedBox(height: healthDp(context, 10)),
             ],
             _subjectGroup(
@@ -116,14 +120,29 @@ class DeliveryDetailGeneralProductsSection extends StatelessWidget {
               items: groups[gi].value,
             ),
           ],
+          if (creditCardDesign) ...[
+            SizedBox(height: healthDp(context, 10)),
+            Text(
+              '주문자 정보로 주문 관련 정보가 문자와 이메일로 발송됩니다.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: DeliveryDetailSectionStyle.muted,
+                fontSize: healthSp(context, 10),
+                fontFamily: DeliveryDetailSectionStyle.font,
+                fontWeight: FontWeight.w300,
+              ),
+            ),
+          ],
           if (actions.isNotEmpty) ...[
             SizedBox(height: healthDp(context, 10)),
-            Container(
-              width: double.infinity,
-              height: healthDp(context, 1),
-              color: const Color(0xFFD2D2D2),
-            ),
-            SizedBox(height: healthDp(context, 10)),
+            if (!creditCardDesign) ...[
+              Container(
+                width: double.infinity,
+                height: healthDp(context, 1),
+                color: const Color(0xFFD2D2D2),
+              ),
+              SizedBox(height: healthDp(context, 10)),
+            ],
             _actionRow(context),
           ],
         ],
@@ -136,25 +155,69 @@ class DeliveryDetailGeneralProductsSection extends StatelessWidget {
     required String subject,
     required List<OrderItem> items,
   }) {
+    final showBundleBadge = creditCardDesign && items.length >= 2;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (subject.isNotEmpty)
-          Text(
-            subject,
-            style: TextStyle(
-              color: DeliveryDetailSectionStyle.muted,
-              fontSize: healthSp(context, 12),
-              fontFamily: DeliveryDetailSectionStyle.font,
-              fontWeight: FontWeight.w500,
+          Container(
+            width: double.infinity,
+            padding: creditCardDesign
+                ? EdgeInsets.symmetric(horizontal: healthDp(context, 10))
+                : EdgeInsets.zero,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    subject,
+                    style: TextStyle(
+                      color: DeliveryDetailSectionStyle.muted,
+                      fontSize: healthSp(context, 12),
+                      fontFamily: DeliveryDetailSectionStyle.font,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (showBundleBadge) ...[
+                  SizedBox(width: healthDp(context, 5)),
+                  Container(
+                    padding: EdgeInsets.all(healthDp(context, 5)),
+                    decoration: ShapeDecoration(
+                      color: const Color(0x0CFF5A8D),
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(healthDp(context, 50)),
+                      ),
+                    ),
+                    child: Text(
+                      '묶음배송',
+                      style: TextStyle(
+                        color: DeliveryDetailSectionStyle.pink,
+                        fontSize: healthSp(context, 10),
+                        fontFamily: DeliveryDetailSectionStyle.font,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         if (subject.isNotEmpty) SizedBox(height: healthDp(context, 10)),
         for (var i = 0; i < items.length; i++) ...[
           if (i > 0) SizedBox(height: healthDp(context, 10)),
-          _productRow(context, items[i]),
+          Container(
+            width: double.infinity,
+            padding: creditCardDesign
+                ? EdgeInsets.symmetric(horizontal: healthDp(context, 10))
+                : EdgeInsets.zero,
+            child: _productRow(context, items[i]),
+          ),
         ],
       ],
     );
@@ -244,7 +307,8 @@ class DeliveryDetailGeneralProductsSection extends StatelessWidget {
                   color: creditCardDesign
                       ? const Color(0xFF1A1A1E)
                       : DeliveryDetailSectionStyle.ink,
-                  fontSize: healthSp(context, creditCardDesign ? 12 : 14),
+                  // 일반 상품은 비대면(12)과 달리 14 유지
+                  fontSize: healthSp(context, 14),
                   fontFamily: DeliveryDetailSectionStyle.font,
                   fontWeight: FontWeight.w500,
                 ),
