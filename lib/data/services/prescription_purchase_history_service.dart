@@ -8,7 +8,7 @@ import '../models/delivery/delivery_model.dart';
 import 'auth_service.dart';
 import 'order_service.dart';
 
-/// 비대면(처방) 상품을 배송/완료까지 구매한 이력이 있는지 판별.
+/// 처방 이력이 있는지 판별 (웹 기준: hp_9 = 'prescription' 1건이라도 있으면 있음).
 ///
 /// 이력이 있으면 장바구니 아이콘 → 통합 장바구니,
 /// 없으면(비로그인·미구매·일반만 구매) → 기존 드롭다운 유지.
@@ -132,7 +132,7 @@ class PrescriptionPurchaseHistoryService {
           order = OrderListModel.fromJson(Map<String, dynamic>.from(raw));
         }
         if (order == null) continue;
-        if (order.isPrescriptionOrder && isShippedOrCompleted(order)) {
+        if (order.isPrescriptionOrder) {
           await markHasHistory(mbId);
           return (ok: true, useIntegrated: true);
         }
