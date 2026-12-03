@@ -96,11 +96,11 @@ class PointHistory {
   /// 적립 내역인지 확인
   bool get isEarned => point > 0;
 
-  /// 사용 내역인지 확인
-  bool get isUsed => usePoint > 0;
+  /// 사용 내역인지 확인 (주문 등은 poison을 음수로 기록한다)
+  bool get isUsed => point < 0;
 
-  /// 포인트 변동량 (적립은 +, 사용은 -)
-  int get changeAmount => point - usePoint;
+  /// 포인트 변동량 = po_point 그대로 (사용은 음수)
+  int get changeAmount => point;
 
   /// 포맷된 날짜 (YYYY.MM.DD)
   String get formattedDate {
