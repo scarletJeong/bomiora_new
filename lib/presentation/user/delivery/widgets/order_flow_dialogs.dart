@@ -240,7 +240,7 @@ class OrderFlowDialogs {
                     '주문 취소',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: const Color(0xFF1A1A1A),
+                      color: const Color(0xFF1A1A1E),
                       fontSize: titleSize,
                       fontWeight: FontWeight.w700,
                     ),
@@ -264,14 +264,22 @@ class OrderFlowDialogs {
                     ),
                   ),
                   SizedBox(height: healthDp(ctx, 20)),
-                  Material(
-                    color: _kPink,
-                    borderRadius: BorderRadius.circular(btnRadius),
-                    child: InkWell(
-                      onTap: () => Navigator.pop(ctx),
-                      borderRadius: BorderRadius.circular(btnRadius),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: btnPadV),
+                  Container(
+                    width: double.infinity,
+                    height: healthDp(ctx, 40),
+                    padding: EdgeInsets.all(btnPadV),
+                    clipBehavior: Clip.antiAlias,
+                    decoration: ShapeDecoration(
+                      color: _kPink,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(btnRadius),
+                      ),
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () => Navigator.pop(ctx),
+                        borderRadius: BorderRadius.circular(btnRadius),
                         child: Center(
                           child: Text(
                             '확인',

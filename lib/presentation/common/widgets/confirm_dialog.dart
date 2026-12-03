@@ -60,8 +60,9 @@ class ConfirmDialog extends StatelessWidget {
     final r = healthDp(context, 20);
     final theme = Theme.of(context);
     // Flutter 기본 Dialog 가로 상한(보통 560)보다 넓게 허용
+    // 디자인 폭(주문취소 272 등)을 그대로 사용
     final dialogConstraints = BoxConstraints(
-      minWidth: 280,
+      minWidth: dialogW,
       maxWidth: math.max(560.0, dialogW),
     );
     return Theme(
@@ -115,7 +116,7 @@ class ConfirmDialog extends StatelessWidget {
                           title,
                           textScaler: TextScaler.noScaling,
                           style: TextStyle(
-                            color: const Color(0xFF1A1A1A),
+                            color: const Color(0xFF1A1A1E),
                             fontSize: healthSp(context, 20),
                             fontWeight: FontWeight.w700,
                           ),
