@@ -259,7 +259,10 @@ class _DeliveryDetailPaymentSectionState
     final bank = DeliveryDetailDepositCard.parseVirtualBankAccount(order);
     final holder = _depositHolder(bank.holder);
     final showDeposit = _isCash && bank.bankLine.trim().isNotEmpty;
-    final showPaymentDate = !_isAwaitingPayment || !_isVirtual;
+    // 일반 가상 입금 전에도 결제일시 표시 (스니펫), 처방은 기존대로
+    final showPaymentDate = !order.isPrescriptionOrder ||
+        !_isAwaitingPayment ||
+        !_isVirtual;
     final showBreakdown = _expanded;
 
     return Container(

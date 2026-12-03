@@ -418,7 +418,7 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
                             _isVirtualAccountOrder(_order!)
                         ? '진료 예약 완료_ 05 결제완료'
                         : '진료 예약 완료_ 04 예약완료'))
-                : '주문완료',
+                : (awaiting ? '결제대기중' : '주문완료'),
             onBack: _handleBlockedBack,
             bottom: isRx
                 ? PrescriptionBookingProgressBar.asAppBarBottom(
@@ -498,6 +498,15 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
                   _buildOrderProductsCard(context, order),
                   SizedBox(height: healthDp(context, 20)),
                   _buildDeliveryAddressSection(order),
+                  // 일반 가상 입금 전은 처방과 달리 총 결제비용도 표시
+                  if (!order.isPrescriptionOrder) ...[
+                    SizedBox(height: healthDp(context, 20)),
+                    DeliveryDetailPaymentSection(
+                      order: order,
+                      initiallyExpanded: true,
+                      creditCardDesign: _useNewDesign(order),
+                    ),
+                  ],
                 ] else ...[
                   _buildOrderProductsCard(context, order),
                   SizedBox(height: healthDp(context, 20)),
@@ -531,8 +540,6 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
     final awaiting = _isAwaitingDeposit(order);
     // 처방 입금 대기중만 배송지 변경 미노출 (스니펫과 동일)
     final showAddressChange = !awaiting || !order.isPrescriptionOrder;
-    // 일반상품 결제대기중만 핑크, 그 외(완료·가상 입금 후 등)는 회색 아웃라인
-    final pinkChangeButton = awaiting && !order.isPrescriptionOrder;
 
     return DeliveryDetailAddressSection(
       order: order,
@@ -540,7 +547,8 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
       onMemoChanged: _onDeliveryMemoChanged,
       memoEditable: true,
       showChangeButton: showAddressChange,
-      changeButtonPink: pinkChangeButton,
+      // 결제완료 스니펫 전체 회색(일반 입금 전/후 포함)
+      changeButtonPink: false,
       onChangeTap: _openDeliveryAddressChange,
       // 당일발송 안내는 비대면 전용 (일반상품 스니펫엔 없음)
       showSameDayShipNote: order.isPrescriptionOrder,
