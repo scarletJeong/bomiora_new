@@ -29,7 +29,8 @@ class AnnouncementDetailScreen extends StatefulWidget {
   });
 
   @override
-  State<AnnouncementDetailScreen> createState() => _AnnouncementDetailScreenState();
+  State<AnnouncementDetailScreen> createState() =>
+      _AnnouncementDetailScreenState();
 }
 
 class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
@@ -62,7 +63,8 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
       final item = result['item'] as AnnouncementModel?;
       var prev = result['prev'] as Map<String, dynamic>?;
       var next = result['next'] as Map<String, dynamic>?;
-      final imageUrl = ImageUrlHelper.announcementDetailImageUrl(item?.imagePath);
+      final imageUrl =
+          ImageUrlHelper.announcementDetailImageUrl(item?.imagePath);
       if (imageUrl.isNotEmpty) {
         unawaited(
           AppNetworkImage.precacheUrl(
@@ -80,8 +82,7 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
         _loading = false;
       });
     } else {
-      final reason =
-          result['message']?.toString() ?? '공지사항을 불러오지 못했습니다.';
+      final reason = result['message']?.toString() ?? '공지사항을 불러오지 못했습니다.';
       final user = await AuthService.getUser();
       await FailureLog.record(
         code: 'announcement.detail',
@@ -103,7 +104,8 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
     return MobileAppLayoutWrapper(
       appBar: const HealthAppBar(title: '공지사항'),
       child: _loading
-          ? const Center(child: CircularProgressIndicator(color: const Color(0xFFFF5A8D)))
+          ? const Center(
+              child: CircularProgressIndicator(color: const Color(0xFFFF5A8D)))
           : _item == null
               ? CenteredEmptyState(
                   iconWidget: CenteredEmptyState.assetIcon(
@@ -117,7 +119,8 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
   }
 
   Widget _buildBody(BuildContext context, AnnouncementModel item) {
-    final hasImage = item.imagePath != null && item.imagePath!.trim().isNotEmpty;
+    final hasImage =
+        item.imagePath != null && item.imagePath!.trim().isNotEmpty;
     final formattedTitle = _normalizeTitle(item.title);
 
     final prevId = _adjacentId(_prev);
@@ -148,28 +151,32 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
               Container(height: healthDp(context, 1), color: _kBorder),
               SizedBox(height: healthDp(context, 30)),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: healthDp(context, 10)),
+                padding:
+                    EdgeInsets.symmetric(horizontal: healthDp(context, 10)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: healthDp(context, 20),
                   children: [
                     if (hasImage)
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(healthDp(context, 12)),
-                        child: AppNetworkImage(
-                          url: ImageUrlHelper.announcementDetailImageUrl(
-                            item.imagePath,
-                          ),
-                          fit: BoxFit.cover,
-                          preferHtmlElementOnWeb: false,
-                          errorBuilder: (_, __, ___) => Container(
-                            height: healthDp(context, 180),
-                            alignment: Alignment.center,
-                            color: const Color(0xFFF6F6F6),
-                            child: Icon(
-                              Icons.broken_image_outlined,
-                              color: _kMuted,
-                              size: healthDp(context, 32),
+                      Center(
+                        child: ClipRRect(
+                          borderRadius:
+                              BorderRadius.circular(healthDp(context, 12)),
+                          child: AppNetworkImage(
+                            url: ImageUrlHelper.announcementDetailImageUrl(
+                              item.imagePath,
+                            ),
+                            fit: BoxFit.cover,
+                            preferHtmlElementOnWeb: false,
+                            errorBuilder: (_, __, ___) => Container(
+                              height: healthDp(context, 180),
+                              alignment: Alignment.center,
+                              color: const Color(0xFFF6F6F6),
+                              child: Icon(
+                                Icons.broken_image_outlined,
+                                color: _kMuted,
+                                size: healthDp(context, 32),
+                              ),
                             ),
                           ),
                         ),
@@ -275,15 +282,17 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
                     .replaceAll('&amp;', '&');
                 if (rawSrc.isEmpty) return const SizedBox.shrink();
                 final url = ImageUrlHelper.toWebSafeImageUrl(rawSrc);
-                return Padding(
-                  padding: EdgeInsets.only(bottom: healthDp(context, 8)),
-                  child: AppNetworkImage(
-                    url: url,
-                    width: maxWidth,
-                    fit: BoxFit.fitWidth,
-                    alignment: Alignment.topCenter,
-                    decodeWidthLogical: maxWidth,
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                return Center(
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: healthDp(context, 8)),
+                    child: AppNetworkImage(
+                      url: url,
+                      width: maxWidth,
+                      fit: BoxFit.fitWidth,
+                      alignment: Alignment.topCenter,
+                      decodeWidthLogical: maxWidth,
+                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                    ),
                   ),
                 );
               },

@@ -124,7 +124,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
 
   Widget _buildBody(BuildContext context) {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: const Color(0xFFFF5A8D)));
+      return const Center(
+          child: CircularProgressIndicator(color: const Color(0xFFFF5A8D)));
     }
 
     if (_event == null) {
@@ -155,97 +156,101 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-        SingleChildScrollView(
-          controller: _scrollController,
-          padding: EdgeInsets.fromLTRB(
-            healthDp(context, 20),
-            healthDp(context, 20),
-            healthDp(context, 20),
-            healthDp(context, 20) + navHeight,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Text(
-                  _event!.wrSubject,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: const Color(0xFF1A1A1A),
-                    fontSize: healthSp(context, 16),
-                    fontFamily: _font,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: healthSp(context, -1.44),
-                  ),
+              SingleChildScrollView(
+                controller: _scrollController,
+                padding: EdgeInsets.fromLTRB(
+                  healthDp(context, 20),
+                  healthDp(context, 20),
+                  healthDp(context, 20),
+                  healthDp(context, 20) + navHeight,
                 ),
-              ),
-              SizedBox(height: healthDp(context, 10)),
-              Container(height: healthDp(context, 1), color: _kBorder),
-              SizedBox(height: healthDp(context, 30)),
-              if (imageUrl != null)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(healthDp(context, 10)),
-                  child: AppNetworkImage(
-                    url: imageUrl,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      width: double.infinity,
-                      height: healthDp(context, 240),
-                      color: const Color(0xFFF4F4F4),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        Icons.broken_image_outlined,
-                        size: healthDp(context, 42),
-                        color: const Color(0xFF898686),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Text(
+                        _event!.wrSubject,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: const Color(0xFF1A1A1A),
+                          fontSize: healthSp(context, 16),
+                          fontFamily: _font,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: healthSp(context, -1.44),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              if (imageUrl != null) SizedBox(height: healthDp(context, 24)),
-              _buildEventBody(context, _bodyHtml(event)),
-              SizedBox(height: healthDp(context, 30)),
-              Text(
-                '이벤트 기간',
-                style: TextStyle(
-                  color: const Color(0xFF1A1A1A),
-                  fontSize: healthSp(context, 14),
-                  fontFamily: _font,
-                  fontWeight: FontWeight.w500,
+                    SizedBox(height: healthDp(context, 10)),
+                    Container(height: healthDp(context, 1), color: _kBorder),
+                    SizedBox(height: healthDp(context, 30)),
+                    if (imageUrl != null)
+                      Center(
+                        child: ClipRRect(
+                          borderRadius:
+                              BorderRadius.circular(healthDp(context, 10)),
+                          child: AppNetworkImage(
+                            url: imageUrl,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              width: double.infinity,
+                              height: healthDp(context, 240),
+                              color: const Color(0xFFF4F4F4),
+                              alignment: Alignment.center,
+                              child: Icon(
+                                Icons.broken_image_outlined,
+                                size: healthDp(context, 42),
+                                color: const Color(0xFF898686),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (imageUrl != null)
+                      SizedBox(height: healthDp(context, 24)),
+                    _buildEventBody(context, _bodyHtml(event)),
+                    SizedBox(height: healthDp(context, 30)),
+                    Text(
+                      '이벤트 기간',
+                      style: TextStyle(
+                        color: const Color(0xFF1A1A1A),
+                        fontSize: healthSp(context, 14),
+                        fontFamily: _font,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    SizedBox(height: healthDp(context, 5)),
+                    Padding(
+                      padding: EdgeInsets.only(left: healthDp(context, 20)),
+                      child: Text(
+                        '- ${_periodText(_event!)}',
+                        style: TextStyle(
+                          color: const Color(0xFF1A1A1A),
+                          fontSize: healthSp(context, 14),
+                          fontFamily: _font,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(height: healthDp(context, 5)),
-              Padding(
-                padding: EdgeInsets.only(left: healthDp(context, 20)),
-                child: Text(
-                  '- ${_periodText(_event!)}',
-                  style: TextStyle(
-                    color: const Color(0xFF1A1A1A),
-                    fontSize: healthSp(context, 14),
-                    fontFamily: _font,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+              ArticleAdjacentNavOverlay(
+                controller: _scrollController,
+                verticalPaddingBase: 12,
+                previous: prevEvent == null
+                    ? null
+                    : ArticleAdjacentItem(
+                        title: prevEvent.wrSubject,
+                        onTap: () => _openEvent(prevEvent.wrId),
+                      ),
+                next: nextEvent == null
+                    ? null
+                    : ArticleAdjacentItem(
+                        title: nextEvent.wrSubject,
+                        onTap: () => _openEvent(nextEvent.wrId),
+                      ),
               ),
-            ],
-          ),
-        ),
-        ArticleAdjacentNavOverlay(
-          controller: _scrollController,
-          verticalPaddingBase: 12,
-          previous: prevEvent == null
-              ? null
-              : ArticleAdjacentItem(
-                  title: prevEvent.wrSubject,
-                  onTap: () => _openEvent(prevEvent.wrId),
-                ),
-          next: nextEvent == null
-              ? null
-              : ArticleAdjacentItem(
-                  title: nextEvent.wrSubject,
-                  onTap: () => _openEvent(nextEvent.wrId),
-                ),
-        ),
             ],
           ),
         ),
@@ -343,23 +348,25 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                     .replaceAll('&amp;', '&');
                 if (rawSrc.isEmpty) return const SizedBox.shrink();
                 final url = ImageUrlHelper.toWebSafeImageUrl(rawSrc);
-                return Padding(
-                  padding: EdgeInsets.only(bottom: healthDp(context, 8)),
-                  child: AppNetworkImage(
-                    url: url,
-                    width: maxWidth,
-                    fit: BoxFit.fitWidth,
-                    alignment: Alignment.topCenter,
-                    decodeWidthLogical: maxWidth,
-                    errorBuilder: (_, __, ___) => Container(
+                return Center(
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: healthDp(context, 8)),
+                    child: AppNetworkImage(
+                      url: url,
                       width: maxWidth,
-                      height: healthDp(context, 180),
-                      alignment: Alignment.center,
-                      color: const Color(0xFFF6F6F6),
-                      child: Icon(
-                        Icons.broken_image_outlined,
-                        color: const Color(0xFF898686),
-                        size: healthDp(context, 32),
+                      fit: BoxFit.fitWidth,
+                      alignment: Alignment.topCenter,
+                      decodeWidthLogical: maxWidth,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: maxWidth,
+                        height: healthDp(context, 180),
+                        alignment: Alignment.center,
+                        color: const Color(0xFFF6F6F6),
+                        child: Icon(
+                          Icons.broken_image_outlined,
+                          color: const Color(0xFF898686),
+                          size: healthDp(context, 32),
+                        ),
                       ),
                     ),
                   ),
