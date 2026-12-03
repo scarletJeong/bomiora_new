@@ -189,6 +189,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }) {
     return InkWell(
       onTap: onTap,
+      hoverColor: Colors.transparent,
+      focusColor: Colors.transparent,
       borderRadius: BorderRadius.circular(healthDp(context, 10)),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: healthDp(context, 10)),
