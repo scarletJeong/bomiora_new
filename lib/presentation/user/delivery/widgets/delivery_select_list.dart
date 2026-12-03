@@ -10,16 +10,9 @@ import '../../../common/widgets/mobile_layout_wrapper.dart';
 import '../../../health/health_common/health_responsive_scale.dart';
 import '../../../health/health_common/widgets/health_app_bar.dart';
 
-/// 리뷰 작성 대상 본품만 (추가상품 제외)
+/// 리뷰 작성 대상 (본품 + 추가상품 모두 포함)
 List<OrderItem> reviewableOrderProducts(OrderDetailModel order) {
-  return order.products.where((p) {
-    if (p.itId.trim().isEmpty) return false;
-    final parent = (p.parent ?? '').trim();
-    if (parent.isNotEmpty) return false;
-    final kind = (p.ctKind ?? '').toLowerCase().trim();
-    if (kind.startsWith('supply_add|')) return false;
-    return true;
-  }).toList();
+  return order.products.where((p) => p.itId.trim().isNotEmpty).toList();
 }
 
 /// 아직 리뷰 미작성인 본품만

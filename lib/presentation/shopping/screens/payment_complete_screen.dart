@@ -569,9 +569,10 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
                   SizedBox(height: healthDp(context, 20)),
                   DeliveryDetailPaymentSection(
                     order: order,
-                    // 신용카드·계좌이체: 총 결제비용 기본 닫힘
-                    // 가상 입금 후: 신규 디자인 + 기본 펼침(구매금액 노출)
-                    initiallyExpanded: !_useNewPaymentDesign(order),
+                    // 일반상품 주문완료: 총 결제비용 기본 펼침
+                    // 비대면 신용카드·계좌이체: 기본 닫힘
+                    initiallyExpanded: !order.isPrescriptionOrder ||
+                        !_useNewPaymentDesign(order),
                     creditCardDesign: _useNewDesign(order),
                   ),
                 ],

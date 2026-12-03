@@ -12,12 +12,7 @@ import '../review/review_write_screen.dart';
 import 'widgets/delivery_select_list.dart';
 
 bool orderListItemIsReviewable(OrderItem item) {
-  if (item.itId.trim().isEmpty) return false;
-  final parent = (item.parent ?? '').trim();
-  if (parent.isNotEmpty) return false;
-  final kind = (item.ctKind ?? '').toLowerCase().trim();
-  if (kind.startsWith('supply_add|')) return false;
-  return true;
+  return item.itId.trim().isNotEmpty;
 }
 
 /// 아직 쓸 리뷰가 남아 있으면 true.

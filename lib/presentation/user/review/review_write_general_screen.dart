@@ -108,14 +108,7 @@ class _ReviewWriteGeneralScreenState extends State<ReviewWriteGeneralScreen> {
     if (selected != null && selected.isNotEmpty) return selected;
     final od = widget.orderDetail;
     if (od == null || od.products.isEmpty) return const [];
-    return od.products.where((p) {
-      if (p.itId.trim().isEmpty) return false;
-      final parent = (p.parent ?? '').trim();
-      if (parent.isNotEmpty) return false;
-      final kind = (p.ctKind ?? '').toLowerCase().trim();
-      if (kind.startsWith('supply_add|')) return false;
-      return true;
-    }).toList();
+    return od.products.where((p) => p.itId.trim().isNotEmpty).toList();
   }
 
   bool get _isMulti => !widget._isEditMode && _targetProducts.length > 1;

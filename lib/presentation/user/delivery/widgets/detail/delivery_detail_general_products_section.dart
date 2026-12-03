@@ -94,25 +94,13 @@ class DeliveryDetailGeneralProductsSection extends StatelessWidget {
                 ),
             ],
           ),
-          if (!creditCardDesign) ...[
-            SizedBox(height: healthDp(context, 10)),
-            Container(
-              width: double.infinity,
-              height: healthDp(context, 0.5),
-              color: const Color(0xFFD2D2D2),
-            ),
-          ],
+          SizedBox(height: healthDp(context, 10)),
+          _hairline(context),
           SizedBox(height: healthDp(context, 10)),
           for (var gi = 0; gi < groups.length; gi++) ...[
             if (gi > 0) ...[
-              if (!creditCardDesign) ...[
-                SizedBox(height: healthDp(context, 10)),
-                Container(
-                  width: double.infinity,
-                  height: healthDp(context, 0.5),
-                  color: const Color(0xFFD2D2D2),
-                ),
-              ],
+              SizedBox(height: healthDp(context, 10)),
+              _hairline(context),
               SizedBox(height: healthDp(context, 10)),
             ],
             _subjectGroup(
@@ -123,14 +111,19 @@ class DeliveryDetailGeneralProductsSection extends StatelessWidget {
           ],
           if (creditCardDesign) ...[
             SizedBox(height: healthDp(context, 10)),
-            Text(
-              '주문자 정보로 주문 관련 정보가 문자와 이메일로 발송됩니다.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: DeliveryDetailSectionStyle.muted,
-                fontSize: healthSp(context, 10),
-                fontFamily: DeliveryDetailSectionStyle.font,
-                fontWeight: FontWeight.w300,
+            _hairline(context),
+            SizedBox(height: healthDp(context, 10)),
+            SizedBox(
+              width: double.infinity,
+              child: Text(
+                '주문자 정보로 주문 관련 정보가 문자와 이메일로 발송됩니다.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: DeliveryDetailSectionStyle.muted,
+                  fontSize: healthSp(context, 10),
+                  fontFamily: DeliveryDetailSectionStyle.font,
+                  fontWeight: FontWeight.w300,
+                ),
               ),
             ),
           ],
@@ -148,6 +141,18 @@ class DeliveryDetailGeneralProductsSection extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+
+  Color get _lineColor => creditCardDesign
+      ? const Color(0x7FD2D2D2)
+      : DeliveryDetailSectionStyle.border;
+
+  Widget _hairline(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      height: healthDp(context, 1),
+      color: _lineColor,
     );
   }
 
