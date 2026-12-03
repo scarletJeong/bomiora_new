@@ -17,6 +17,7 @@ class DeliveryDetailPaymentSection extends StatefulWidget {
     this.compact = false,
     this.cancelled = false,
     this.creditCardDesign = false,
+    this.hideDateWhenAwaiting = false,
   });
 
   final OrderDetailModel order;
@@ -27,6 +28,9 @@ class DeliveryDetailPaymentSection extends StatefulWidget {
 
   /// 결제완료 신규 디자인 (신용카드·계좌이체): 금액 20·내역 구분선 없음·구매금액
   final bool creditCardDesign;
+
+  /// 주문상세 입금전(결제대기중)에는 결제일시 행 숨김
+  final bool hideDateWhenAwaiting;
 
   @override
   State<DeliveryDetailPaymentSection> createState() =>
@@ -259,10 +263,11 @@ class _DeliveryDetailPaymentSectionState
     final bank = DeliveryDetailDepositCard.parseVirtualBankAccount(order);
     final holder = _depositHolder(bank.holder);
     final showDeposit = _isCash && bank.bankLine.trim().isNotEmpty;
-    // 일반 가상 입금 전에도 결제일시 표시 (스니펫), 처방은 기존대로
-    final showPaymentDate = !order.isPrescriptionOrder ||
-        !_isAwaitingPayment ||
-        !_isVirtual;
+    // 입금전(결제대기중): 결제일시는 아직 없으므로 행 숨김 (주문상세 스니펫)
+    // 결제완료화면 일반 가상 입금 전은 기존대로 표시
+    final showPaymentDate = widget.hideDateWhenAwaiting
+        ? !_isAwaitingPayment
+        : (!order.isPrescriptionOrder || !_isAwaitingPayment || !_isVirtual);
     final showBreakdown = _expanded;
 
     return Container(

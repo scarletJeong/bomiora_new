@@ -553,8 +553,9 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                 gap,
                 DeliveryDetailPaymentSection(
                   order: order,
-                  initiallyExpanded: !consultDone,
+                  initiallyExpanded: false,
                   creditCardDesign: true,
+                  hideDateWhenAwaiting: true,
                 ),
               ]
               // 비대면 배송중·배송완료: 주문상품 > 결제 > 주소 > 진료예약내역
@@ -567,6 +568,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                   compact: completed,
                   initiallyExpanded: false,
                   creditCardDesign: true,
+                  hideDateWhenAwaiting: true,
                 ),
                 gap,
                 DeliveryDetailAddressSection(
@@ -633,8 +635,9 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                 gap,
                 DeliveryDetailPaymentSection(
                   order: order,
-                  initiallyExpanded: true,
+                  initiallyExpanded: false,
                   creditCardDesign: true,
+                  hideDateWhenAwaiting: true,
                 ),
               ] else ...[
                 gap,
@@ -644,6 +647,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                   order: order,
                   compact: true,
                   creditCardDesign: true,
+                  hideDateWhenAwaiting: true,
                 ),
                 gap,
                 DeliveryDetailAddressSection(
