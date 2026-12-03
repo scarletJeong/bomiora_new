@@ -467,6 +467,8 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
               DeliveryDetailPaymentSection(
                 order: order,
                 cancelled: true,
+                initiallyExpanded: false,
+                creditCardDesign: true,
               ),
               gap,
               _buildProductsSection(order),
@@ -476,6 +478,8 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                 deliveryMemo: _deliveryMemo,
                 memoEditable: false,
                 showChangeButton: false,
+                showSameDayShipNote: true,
+                creditCardDesign: true,
               ),
               if (isRx) ...[
                 gap,
@@ -486,6 +490,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                   badgeLabel: '상담 전 취소',
                   titleAlign: TextAlign.left,
                   iconColor: DeliveryDetailSectionStyle.muted,
+                  creditCardDesign: true,
                 ),
               ],
             ] else ...[

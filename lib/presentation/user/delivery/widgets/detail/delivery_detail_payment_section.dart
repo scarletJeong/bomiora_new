@@ -113,12 +113,12 @@ class _DeliveryDetailPaymentSectionState
     if (label.isNotEmpty) return label;
     final type = (widget.order.cancelType ?? '').trim();
     if (type == '고객직접') return '고객 요청';
-    if (type == '시스템자동') return '입금기한만료';
+    if (type == '시스템자동') return '입금 기한 만료';
     if (type == '관리자') return '고객 요청(관리자)';
     if (type == '기타') return '기타';
     final reason = (widget.order.cancelReason ?? '').trim();
     if (reason.contains('입금기한') || reason.contains('입금 기한')) {
-      return '입금기한만료';
+      return '입금 기한 만료';
     }
     if (reason.contains('본인 직접') || reason.contains('고객직접')) {
       return '고객 요청';
@@ -147,7 +147,10 @@ class _DeliveryDetailPaymentSectionState
     return Container(
       width: double.infinity,
       padding: DeliveryDetailSectionStyle.cardPadding(context),
-      decoration: DeliveryDetailSectionStyle.cardDecoration(context),
+      decoration: DeliveryDetailSectionStyle.cardDecoration(
+        context,
+        creditCardDesign: widget.creditCardDesign,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -161,7 +164,9 @@ class _DeliveryDetailPaymentSectionState
                     Text(
                       '취소비용',
                       style: TextStyle(
-                        color: DeliveryDetailSectionStyle.ink,
+                        color: widget.creditCardDesign
+                            ? const Color(0xFF1A1A1E)
+                            : DeliveryDetailSectionStyle.ink,
                         fontSize: healthSp(context, 16),
                         fontFamily: DeliveryDetailSectionStyle.font,
                         fontWeight: FontWeight.w500,
@@ -185,7 +190,8 @@ class _DeliveryDetailPaymentSectionState
                   '${PriceFormatter.format(_cancelledAmount)}원',
                   style: TextStyle(
                     color: DeliveryDetailSectionStyle.pink,
-                    fontSize: healthSp(context, 16),
+                    fontSize:
+                        healthSp(context, widget.creditCardDesign ? 20 : 16),
                     fontFamily: DeliveryDetailSectionStyle.font,
                     fontWeight: FontWeight.w700,
                   ),
@@ -198,27 +204,54 @@ class _DeliveryDetailPaymentSectionState
             context,
             label: '취소일시',
             value: _cancelDateLabel,
+            valueStyle: TextStyle(
+              color: widget.creditCardDesign
+                  ? const Color(0xFF374151)
+                  : DeliveryDetailSectionStyle.ink,
+              fontSize: healthSp(context, 14),
+              fontFamily: DeliveryDetailSectionStyle.font,
+              fontWeight: FontWeight.w500,
+              height: 1.43,
+            ),
           ),
           SizedBox(height: healthDp(context, 10)),
           _infoRow(
             context,
-            label: '취소 사유',
+            label: '취소사유',
             value: _cancelReasonLabel,
+            valueStyle: TextStyle(
+              color: widget.creditCardDesign
+                  ? const Color(0xFF374151)
+                  : DeliveryDetailSectionStyle.ink,
+              fontSize: healthSp(context, 14),
+              fontFamily: DeliveryDetailSectionStyle.font,
+              fontWeight: FontWeight.w500,
+              height: 1.43,
+            ),
           ),
           if (_expanded) ...[
             SizedBox(height: healthDp(context, 10)),
+            if (!widget.creditCardDesign) ...[
+              Container(
+                width: double.infinity,
+                height: healthDp(context, 1),
+                color: const Color(0xFFD2D2D2),
+              ),
+              SizedBox(height: healthDp(context, 10)),
+            ],
             Container(
               width: double.infinity,
-              height: healthDp(context, 1),
-              color: const Color(0xFFD2D2D2),
-            ),
-            SizedBox(height: healthDp(context, 10)),
-            _breakdownRow(
-              context,
-              label: '상품금액',
-              value: '${PriceFormatter.format(order.productPrice)} 원',
-              pink: false,
-            ),
+              padding: widget.creditCardDesign
+                  ? EdgeInsets.symmetric(horizontal: healthDp(context, 10))
+                  : EdgeInsets.zero,
+              child: Column(
+                children: [
+                  _breakdownRow(
+                    context,
+                    label: widget.creditCardDesign ? '구매금액' : '상품금액',
+                    value: '${PriceFormatter.format(order.productPrice)} 원',
+                    pink: false,
+                  ),
             if (_coupon > 0) ...[
               SizedBox(height: healthDp(context, 10)),
               _breakdownRow(
@@ -249,8 +282,11 @@ class _DeliveryDetailPaymentSectionState
             SizedBox(height: healthDp(context, 10)),
             _infoRow(
               context,
-              label: '결제 방식',
+              label: '결제방식',
               value: order.paymentMethod.isEmpty ? '-' : order.paymentMethod,
+            ),
+                ],
+              ),
             ),
           ],
         ],
