@@ -34,9 +34,7 @@ class BannerService {
     String platform = 'mobile',
     bool forceRefresh = false,
   }) async {
-    final kind = placement == 'list'
-        ? _normalizeProductKind(productKind)
-        : '';
+    final kind = placement == 'list' ? _normalizeProductKind(productKind) : '';
     final caId = placement == 'list' ? normalizeCaId(categoryId) : '';
     final cacheKey = '$platform|$placement|$kind|$caId';
     if (forceRefresh) {

@@ -11,8 +11,7 @@ class CartLineGroup {
   });
 
   int get groupAmount =>
-      parent.lineAmount +
-      children.fold<int>(0, (sum, c) => sum + c.lineAmount);
+      parent.lineAmount + children.fold<int>(0, (sum, c) => sum + c.lineAmount);
 
   List<CartItem> get allItems => [parent, ...children];
 
@@ -57,9 +56,8 @@ class CartLineGroup {
       if (candidates.isEmpty) return null;
 
       if (childOdId.isNotEmpty) {
-        final sameOd = candidates
-            .where((p) => p.odId.trim() == childOdId)
-            .toList();
+        final sameOd =
+            candidates.where((p) => p.odId.trim() == childOdId).toList();
         if (sameOd.isNotEmpty) {
           if (preferPrescription) {
             final rx = sameOd.where((p) => p.isPrescription).toList();

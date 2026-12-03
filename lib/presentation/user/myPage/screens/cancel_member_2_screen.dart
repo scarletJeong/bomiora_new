@@ -4,6 +4,7 @@ import '../../../common/widgets/mobile_layout_wrapper.dart';
 import '../../../common/widgets/app_toast_overlay.dart';
 import '../../../health/health_common/health_responsive_scale.dart';
 import '../../../health/health_common/widgets/health_app_bar.dart';
+
 class Cancel2MemberScreen extends StatefulWidget {
   const Cancel2MemberScreen({super.key});
 
@@ -114,80 +115,80 @@ class _Cancel2MemberScreenState extends State<Cancel2MemberScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                Text(
-                  '탈퇴하시는 이유가 궁금해요',
-                  textAlign: TextAlign.left,
-                  style: TextStyle(
-                    color: const Color(0xFF1A1A1A),
-                    fontSize: healthSp(context, 18),
-                    fontFamily: 'Gmarket Sans TTF',
-                    fontWeight: FontWeight.w500,
-                    height: 1,
-                  ),
-                ),
-                SizedBox(height: healthDp(context, 10)),
-                Text(
-                  '보미오라를 떠나시는 이유를 알려주시면 \n더 나은 서비스로 보답하겠습니다',
-                  textAlign: TextAlign.left,
-                  style: TextStyle(
-                    color: const Color(0xFF898686),
-                    fontSize: healthSp(context, 12),
-                    fontFamily: 'Gmarket Sans TTF',
-                    fontWeight: FontWeight.w500,
-                    height: 1.2,
-                  ),
-                ),
-                SizedBox(height: healthDp(context, 14)),
-                ...List.generate(_reasons.length, (index) {
-                  final selected = _selectedIndex == index;
-                  return Padding(
-                    padding: EdgeInsets.only(bottom: healthDp(context,14)),
-                    child: _ReasonTile(
-                      title: _reasons[index],
-                      selected: selected,
-                      onTap: () => setState(() => _selectedIndex = index),
-                    ),
-                  );
-                }),
-                if (_isEtcSelected) ...[
-                  Container(
-                    height: healthDp(context, 120),
-                    padding: EdgeInsets.all(healthDp(context, 14)),
-                    decoration: ShapeDecoration(
-                      color: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        side: BorderSide(
-                          width: healthDp(context, 1),
-                          color: const Color(0xFFD2D2D2),
-                        ),
-                        borderRadius:
-                            BorderRadius.circular(healthDp(context, 10)),
-                      ),
-                    ),
-                    child: TextField(
-                      controller: _etcController,
-                      maxLines: null,
-                      expands: true,
-                      decoration: InputDecoration(
-                        isCollapsed: true,
-                        border: InputBorder.none,
-                        hintText: '기타 의견을 입력해주세요.',
-                        hintStyle: TextStyle(
-                          color: const Color(0xFF898686),
-                          fontSize: healthSp(context, 12),
-                          fontFamily: 'Gmarket Sans TTF',
-                          fontWeight: FontWeight.w300,
-                        ),
-                      ),
+                    Text(
+                      '탈퇴하시는 이유가 궁금해요',
+                      textAlign: TextAlign.left,
                       style: TextStyle(
                         color: const Color(0xFF1A1A1A),
-                        fontSize: healthSp(context, 12),
+                        fontSize: healthSp(context, 18),
                         fontFamily: 'Gmarket Sans TTF',
-                        fontWeight: FontWeight.w300,
+                        fontWeight: FontWeight.w500,
+                        height: 1,
                       ),
                     ),
-                  ),
-                ],
+                    SizedBox(height: healthDp(context, 10)),
+                    Text(
+                      '보미오라를 떠나시는 이유를 알려주시면 \n더 나은 서비스로 보답하겠습니다',
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        color: const Color(0xFF898686),
+                        fontSize: healthSp(context, 12),
+                        fontFamily: 'Gmarket Sans TTF',
+                        fontWeight: FontWeight.w500,
+                        height: 1.2,
+                      ),
+                    ),
+                    SizedBox(height: healthDp(context, 14)),
+                    ...List.generate(_reasons.length, (index) {
+                      final selected = _selectedIndex == index;
+                      return Padding(
+                        padding: EdgeInsets.only(bottom: healthDp(context, 14)),
+                        child: _ReasonTile(
+                          title: _reasons[index],
+                          selected: selected,
+                          onTap: () => setState(() => _selectedIndex = index),
+                        ),
+                      );
+                    }),
+                    if (_isEtcSelected) ...[
+                      Container(
+                        height: healthDp(context, 120),
+                        padding: EdgeInsets.all(healthDp(context, 14)),
+                        decoration: ShapeDecoration(
+                          color: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            side: BorderSide(
+                              width: healthDp(context, 1),
+                              color: const Color(0xFFD2D2D2),
+                            ),
+                            borderRadius:
+                                BorderRadius.circular(healthDp(context, 10)),
+                          ),
+                        ),
+                        child: TextField(
+                          controller: _etcController,
+                          maxLines: null,
+                          expands: true,
+                          decoration: InputDecoration(
+                            isCollapsed: true,
+                            border: InputBorder.none,
+                            hintText: '기타 의견을 입력해주세요.',
+                            hintStyle: TextStyle(
+                              color: const Color(0xFF898686),
+                              fontSize: healthSp(context, 12),
+                              fontFamily: 'Gmarket Sans TTF',
+                              fontWeight: FontWeight.w300,
+                            ),
+                          ),
+                          style: TextStyle(
+                            color: const Color(0xFF1A1A1A),
+                            fontSize: healthSp(context, 12),
+                            fontFamily: 'Gmarket Sans TTF',
+                            fontWeight: FontWeight.w300,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -296,9 +297,8 @@ class _ReasonTile extends StatelessWidget {
           shape: RoundedRectangleBorder(
             side: BorderSide(
               width: healthDp(context, 1),
-              color: selected
-                  ? const Color(0xFFFF5A8D)
-                  : const Color(0xFFD2D2D2),
+              color:
+                  selected ? const Color(0xFFFF5A8D) : const Color(0xFFD2D2D2),
             ),
             borderRadius: BorderRadius.circular(healthDp(context, 10)),
           ),

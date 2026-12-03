@@ -220,7 +220,8 @@ class _AcknowledgeAlertDialogState extends State<AcknowledgeAlertDialog> {
                                 ? const Color(0xFFF23F78)
                                 : const Color(0xFF767676),
                           ),
-                          borderRadius: BorderRadius.circular(healthDp(context, 2)),
+                          borderRadius:
+                              BorderRadius.circular(healthDp(context, 2)),
                         ),
                       ),
                       child: _checked

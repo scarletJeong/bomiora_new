@@ -370,9 +370,7 @@ class _MyReviewsScreenState extends State<MyReviewsScreen> {
       await _recordReviewLoadFailure(
         serial,
         mbId,
-        (message != null && message.isNotEmpty)
-            ? message
-            : '리뷰 목록 조회에 실패했습니다',
+        (message != null && message.isNotEmpty) ? message : '리뷰 목록 조회에 실패했습니다',
         more: !refresh,
       );
       return false;
@@ -1332,115 +1330,131 @@ class _MyReviewsScreenState extends State<MyReviewsScreen> {
                           )
                         : _reviews.isEmpty && !searching
                             ? _buildEmpty()
-                        : RefreshIndicator(
-                            color: _kPink,
-                            onRefresh: () => _loadReviews(refresh: true),
-                            child: CustomScrollView(
-                              controller: _scrollController,
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              slivers: [
-                                SliverPadding(
-                                  padding: EdgeInsets.fromLTRB(
-                                    pageH,
-                                    healthDp(context, 5),
-                                    pageH,
-                                    0,
-                                  ),
-                                  sliver: SliverList(
-                                    delegate: SliverChildListDelegate([
-                                      _buildCountAndFilterRow(_totalCount),
-                                      SizedBox(height: healthDp(context, 20)),
-                                      if (_activeReview != null)
-                                        _isPrescriptionStyle(_activeReview!)
-                                            ? _expandedPrescriptionCard(
-                                                _activeReview!)
-                                            : _expandedGeneralCard(
-                                                _activeReview!),
-                                      SizedBox(height: healthDp(context, 20)),
-                                      prescriptionPage
-                                          ? Row(
-                                              children: [
-                                                Container(
-                                                  width: healthDp(context, 2),
-                                                  height: healthDp(context, 14),
-                                                  decoration: BoxDecoration(
-                                                    color: _kInk,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                      healthDp(context, 10),
+                            : RefreshIndicator(
+                                color: _kPink,
+                                onRefresh: () => _loadReviews(refresh: true),
+                                child: CustomScrollView(
+                                  controller: _scrollController,
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  slivers: [
+                                    SliverPadding(
+                                      padding: EdgeInsets.fromLTRB(
+                                        pageH,
+                                        healthDp(context, 5),
+                                        pageH,
+                                        0,
+                                      ),
+                                      sliver: SliverList(
+                                        delegate: SliverChildListDelegate([
+                                          _buildCountAndFilterRow(_totalCount),
+                                          SizedBox(
+                                              height: healthDp(context, 20)),
+                                          if (_activeReview != null)
+                                            _isPrescriptionStyle(_activeReview!)
+                                                ? _expandedPrescriptionCard(
+                                                    _activeReview!)
+                                                : _expandedGeneralCard(
+                                                    _activeReview!),
+                                          SizedBox(
+                                              height: healthDp(context, 20)),
+                                          prescriptionPage
+                                              ? Row(
+                                                  children: [
+                                                    Container(
+                                                      width:
+                                                          healthDp(context, 2),
+                                                      height:
+                                                          healthDp(context, 14),
+                                                      decoration: BoxDecoration(
+                                                        color: _kInk,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(
+                                                          healthDp(context, 10),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    SizedBox(
+                                                        width: healthDp(
+                                                            context, 10)),
+                                                    Text(
+                                                      '이전 리뷰 내역',
+                                                      style: TextStyle(
+                                                        color: _kInk,
+                                                        fontSize: healthSp(
+                                                            context, 14),
+                                                        fontFamily:
+                                                            'Gmarket Sans TTF',
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                        letterSpacing: -1.26,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
+                                              : Padding(
+                                                  padding: EdgeInsets.symmetric(
+                                                    horizontal:
+                                                        healthDp(context, 8),
+                                                  ),
+                                                  child: Text(
+                                                    '이전 리뷰 내역',
+                                                    style: TextStyle(
+                                                      color: _kMuted,
+                                                      fontSize:
+                                                          healthSp(context, 12),
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      height: 1.67,
                                                     ),
                                                   ),
                                                 ),
-                                                SizedBox(
-                                                    width: healthDp(context, 10)),
-                                                Text(
-                                                  '이전 리뷰 내역',
-                                                  style: TextStyle(
-                                                    color: _kInk,
-                                                    fontSize: healthSp(context, 14),
-                                                    fontFamily: 'Gmarket Sans TTF',
-                                                    fontWeight: FontWeight.w500,
-                                                    letterSpacing: -1.26,
-                                                  ),
-                                                ),
-                                              ],
-                                            )
-                                          : Padding(
-                                              padding: EdgeInsets.symmetric(
-                                                horizontal: healthDp(context, 8),
-                                              ),
-                                              child: Text(
-                                                '이전 리뷰 내역',
-                                                style: TextStyle(
-                                                  color: _kMuted,
-                                                  fontSize: healthSp(context, 12),
-                                                  fontWeight: FontWeight.w500,
-                                                  height: 1.67,
-                                                ),
-                                              ),
-                                            ),
-                                      SizedBox(height: healthDp(context, 12)),
-                                    ]),
-                                  ),
-                                ),
-                                SliverPadding(
-                                  padding: EdgeInsets.fromLTRB(
-                                    pageH,
-                                    0,
-                                    pageH,
-                                    healthDp(context, 48),
-                                  ),
-                                  sliver: SliverList(
-                                    delegate: SliverChildBuilderDelegate(
-                                      (context, index) {
-                                        if (index == shownHistory.length) {
-                                          if (!canLoadMoreHistory) {
-                                            return SizedBox(
-                                                height: healthDp(context, 24));
-                                          }
-                                          return Padding(
-                                            padding: EdgeInsets.only(
-                                              top: healthDp(context, 8),
-                                              bottom: healthDp(context, 24),
-                                            ),
-                                            child:
-                                                _buildHistoryLoadMoreButton(),
-                                          );
-                                        }
-                                        return Padding(
-                                          padding: EdgeInsets.only(
-                                              bottom: healthDp(context, 12)),
-                                          child: _collapsedTile(
-                                              shownHistory[index]),
-                                        );
-                                      },
-                                      childCount: shownHistory.length + 1,
+                                          SizedBox(
+                                              height: healthDp(context, 12)),
+                                        ]),
+                                      ),
                                     ),
-                                  ),
+                                    SliverPadding(
+                                      padding: EdgeInsets.fromLTRB(
+                                        pageH,
+                                        0,
+                                        pageH,
+                                        healthDp(context, 48),
+                                      ),
+                                      sliver: SliverList(
+                                        delegate: SliverChildBuilderDelegate(
+                                          (context, index) {
+                                            if (index == shownHistory.length) {
+                                              if (!canLoadMoreHistory) {
+                                                return SizedBox(
+                                                    height:
+                                                        healthDp(context, 24));
+                                              }
+                                              return Padding(
+                                                padding: EdgeInsets.only(
+                                                  top: healthDp(context, 8),
+                                                  bottom: healthDp(context, 24),
+                                                ),
+                                                child:
+                                                    _buildHistoryLoadMoreButton(),
+                                              );
+                                            }
+                                            return Padding(
+                                              padding: EdgeInsets.only(
+                                                  bottom:
+                                                      healthDp(context, 12)),
+                                              child: _collapsedTile(
+                                                  shownHistory[index]),
+                                            );
+                                          },
+                                          childCount: shownHistory.length + 1,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                          ),
+                              ),
           ),
         ),
       ),

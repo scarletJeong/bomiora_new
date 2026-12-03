@@ -159,7 +159,8 @@ class ReviewService {
         };
       } else {
         final errorData = json.decode(response.body);
-        final rawMessage = (errorData['message'] ?? '리뷰 작성에 실패했습니다.').toString();
+        final rawMessage =
+            (errorData['message'] ?? '리뷰 작성에 실패했습니다.').toString();
         await _logReviewFailure(
           code: 'review.create',
           mbId: reviewData.mbId,
@@ -238,9 +239,8 @@ class ReviewService {
     bool locateOnly = false,
     bool forceRefresh = false,
   }) async {
-    final key = locateOnly
-        ? 'locate|$size|${mrNo ?? 0}'
-        : '$page|$size|${mrNo ?? 0}';
+    final key =
+        locateOnly ? 'locate|$size|${mrNo ?? 0}' : '$page|$size|${mrNo ?? 0}';
     if (!forceRefresh) {
       final cachedAt = _bestCacheAt[key];
       if (cachedAt != null &&
@@ -455,8 +455,9 @@ class ReviewService {
         if (data is Map && data['success'] == false) {
           return {
             'success': false,
-            'message': (data['message'] ?? data['error'] ?? '리뷰 목록을 불러올 수 없습니다.')
-                .toString(),
+            'message':
+                (data['message'] ?? data['error'] ?? '리뷰 목록을 불러올 수 없습니다.')
+                    .toString(),
             'reviews': <ReviewModel>[],
           };
         }
@@ -705,7 +706,8 @@ class ReviewService {
         };
       } else {
         final errorData = json.decode(response.body);
-        final rawMessage = (errorData['message'] ?? '리뷰 수정에 실패했습니다.').toString();
+        final rawMessage =
+            (errorData['message'] ?? '리뷰 수정에 실패했습니다.').toString();
         await _logReviewFailure(
           code: 'review.update',
           mbId: reviewData.mbId,

@@ -15,9 +15,7 @@ class HeartRateRecord {
 
   /// API/입력값 표기 차이 흡수 (공백, zero-width, 영문 등)
   static bool statusMeansExercise(String status) {
-    final s = status
-        .replaceAll(RegExp(r'[\u200B-\u200D\uFEFF]'), '')
-        .trim();
+    final s = status.replaceAll(RegExp(r'[\u200B-\u200D\uFEFF]'), '').trim();
     if (s == '운동') return true;
     final lower = s.toLowerCase();
     return lower == 'exercise' || lower == 'workout' || lower == 'active';
@@ -55,10 +53,10 @@ class HeartRateRecord {
           ApiDateTime.parseInstant(json['measured_at'] ?? json['measuredAt']) ??
               DateTime.now(),
       status: _statusFromJson(json),
-      sourceType:
-          _parseString(json['source_type'] ?? json['sourceType']) ??
+      sourceType: _parseString(json['source_type'] ?? json['sourceType']) ??
           'health_sync',
-      sourceRecordId: _parseInt(json['source_record_id'] ?? json['sourceRecordId']),
+      sourceRecordId:
+          _parseInt(json['source_record_id'] ?? json['sourceRecordId']),
       createdAt: (json['created_at'] != null || json['createdAt'] != null)
           ? ApiDateTime.parseInstant(json['created_at'] ?? json['createdAt'])
           : null,

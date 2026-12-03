@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
- 
+
 /// 입력 화면 본문.
 /// [pinBottom]이 켜지면 취소·등록 버튼은 스크롤 밖에 두고 화면 하단에 고정한다.
 class KeyboardAwareFormBody extends StatelessWidget {

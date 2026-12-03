@@ -36,9 +36,9 @@ class FCMService {
         sound: true,
       );
 
-      final allowed = settings.authorizationStatus ==
-              AuthorizationStatus.authorized ||
-          settings.authorizationStatus == AuthorizationStatus.provisional;
+      final allowed =
+          settings.authorizationStatus == AuthorizationStatus.authorized ||
+              settings.authorizationStatus == AuthorizationStatus.provisional;
       if (!allowed) return;
 
       await _initializeLocalNotifications();
@@ -58,9 +58,8 @@ class FCMService {
   }
 
   Future<void> _requestAndroidNotificationPermission() async {
-    final android = _localNotifications
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+    final android = _localNotifications.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
     await android?.requestNotificationsPermission();
   }
 
@@ -158,9 +157,8 @@ class FCMService {
       ),
     ];
 
-    final android = _localNotifications
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+    final android = _localNotifications.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
     for (final channel in channels) {
       await android?.createNotificationChannel(channel);
     }
@@ -205,8 +203,7 @@ class FCMService {
       presentSound: true,
     );
 
-    final localTitle =
-        notification?.title ?? data['title']?.toString() ?? '알림';
+    final localTitle = notification?.title ?? data['title']?.toString() ?? '알림';
     var localBody = notification?.body ?? data['body']?.toString() ?? '';
     if (localBody.trim().isEmpty || localBody.trim() == localTitle.trim()) {
       localBody = '';

@@ -110,7 +110,7 @@ class OrderService {
   }
 
   /// 주문 목록 조회
-  /// 
+  ///
   /// [mbId] 회원 ID
   /// [period] 기간 (개월 수: 1, 3, 6, 0=전체)
   /// [status] 상태 (all, cancel, preparing, delivering, finish)
@@ -178,11 +178,10 @@ class OrderService {
     bool countsOnly = false,
   }) async {
     try {
-
       // 쿼리 파라미터를 URL에 직접 추가
       final queryString =
           'mbId=$mbId&mb_id=$mbId&period=$period&status=$status&page=$page&size=$size${lite ? '&lite=1' : ''}${countsOnly ? '&countsOnly=1' : ''}';
-      
+
       final response = await _getOrderListResponse(queryString);
 
       if (response.statusCode == 200) {
@@ -190,8 +189,9 @@ class OrderService {
         if (data is Map && data['success'] == false) {
           return {
             'success': false,
-            'message': (data['message'] ?? data['error'] ?? '주문 목록을 불러올 수 없습니다.')
-                .toString(),
+            'message':
+                (data['message'] ?? data['error'] ?? '주문 목록을 불러올 수 없습니다.')
+                    .toString(),
           };
         }
 
@@ -200,10 +200,11 @@ class OrderService {
         if (data is Map && data['orders'] != null) {
           orders = (data['orders'] as List)
               .whereType<Map>()
-              .map((order) => OrderListModel.fromJson(Map<String, dynamic>.from(order)))
+              .map((order) =>
+                  OrderListModel.fromJson(Map<String, dynamic>.from(order)))
               .toList();
         }
-      
+
         return {
           'success': true,
           'orders': orders,
@@ -234,7 +235,7 @@ class OrderService {
   }
 
   /// 주문 상세 조회
-  /// 
+  ///
   /// [odId] 주문 ID
   /// [mbId] 회원 ID
   static Future<Map<String, dynamic>> getOrderDetail({
@@ -282,7 +283,7 @@ class OrderService {
   }
 
   /// 주문 취소
-  /// 
+  ///
   /// [odId] 주문 ID (String - 큰 숫자 정밀도 손실 방지)
   /// [mbId] 회원 ID
   static Future<Map<String, dynamic>> cancelOrder({
@@ -309,9 +310,8 @@ class OrderService {
       } catch (_) {
         data = <String, dynamic>{};
       }
-      final ok = response.statusCode == 200 &&
-          data is Map &&
-          data['success'] == true;
+      final ok =
+          response.statusCode == 200 && data is Map && data['success'] == true;
       if (ok) {
         invalidateOrderList(mbId);
         CouponService.clearMemberCache(mbId);
@@ -345,7 +345,7 @@ class OrderService {
   }
 
   /// 구매 확정
-  /// 
+  ///
   /// [odId] 주문 ID (String - 큰 숫자 정밀도 손실 방지)
   /// [mbId] 회원 ID
   static Future<Map<String, dynamic>> confirmPurchase({
@@ -369,9 +369,8 @@ class OrderService {
         final errorData = _decodeBody(response);
         return {
           'success': false,
-          'message': errorData['message'] ??
-              errorData['error'] ??
-              '수령확인에 실패했습니다.',
+          'message':
+              errorData['message'] ?? errorData['error'] ?? '수령확인에 실패했습니다.',
         };
       }
     } catch (e) {
@@ -383,7 +382,7 @@ class OrderService {
   }
 
   /// 예약 시간 변경
-  /// 
+  ///
   /// [odId] 주문 ID (String - 큰 숫자 정밀도 손실 방지)
   /// [mbId] 회원 ID
   /// [reservationDate] 예약 날짜 (yyyy-MM-dd 형식)
@@ -417,7 +416,8 @@ class OrderService {
         final errorData = _decodeBody(response);
         return {
           'success': false,
-          'message': errorData['error'] ?? errorData['message'] ?? '예약 시간 변경에 실패했습니다.',
+          'message':
+              errorData['error'] ?? errorData['message'] ?? '예약 시간 변경에 실패했습니다.',
         };
       }
     } catch (e) {
@@ -445,15 +445,19 @@ class OrderService {
         'adId': addressId, // 서버 키 호환
       };
 
-      http.Response response = await ApiClient.put('/api/orders/$odId/address', payload);
+      http.Response response =
+          await ApiClient.put('/api/orders/$odId/address', payload);
       if (response.statusCode == 404) {
-        response = await ApiClient.put('/api/orders/$odId/delivery-address', payload);
+        response =
+            await ApiClient.put('/api/orders/$odId/delivery-address', payload);
       }
       if (response.statusCode == 404) {
-        response = await ApiClient.put('/api/user/orders/$odId/address', payload);
+        response =
+            await ApiClient.put('/api/user/orders/$odId/address', payload);
       }
       if (response.statusCode == 404) {
-        response = await ApiClient.put('/api/user/orders/$odId/delivery-address', payload);
+        response = await ApiClient.put(
+            '/api/user/orders/$odId/delivery-address', payload);
       }
 
       if (response.statusCode == 200) {
@@ -467,7 +471,8 @@ class OrderService {
       final errorData = _decodeBody(response);
       return {
         'success': false,
-        'message': errorData['error'] ?? errorData['message'] ?? '배송지 변경에 실패했습니다.',
+        'message':
+            errorData['error'] ?? errorData['message'] ?? '배송지 변경에 실패했습니다.',
       };
     } catch (e) {
       return {
@@ -497,8 +502,7 @@ class OrderService {
             await ApiClient.put('/api/orders/$odId/delivery-memo', payload);
       }
       if (response.statusCode == 404) {
-        response =
-            await ApiClient.put('/api/user/orders/$odId/memo', payload);
+        response = await ApiClient.put('/api/user/orders/$odId/memo', payload);
       }
       if (response.statusCode == 404) {
         response = await ApiClient.put(
@@ -519,9 +523,8 @@ class OrderService {
       final errorData = _decodeBody(response);
       return {
         'success': false,
-        'message': errorData['error'] ??
-            errorData['message'] ??
-            '배송요청사항 변경에 실패했습니다.',
+        'message':
+            errorData['error'] ?? errorData['message'] ?? '배송요청사항 변경에 실패했습니다.',
       };
     } catch (e) {
       return {
@@ -531,4 +534,3 @@ class OrderService {
     }
   }
 }
-

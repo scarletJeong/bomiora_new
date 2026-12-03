@@ -272,8 +272,7 @@ class _AppBarMenuTapDrawerState extends State<AppBarMenuTapDrawer> {
       AppToastOverlay.show(context, '관리자 페이지를 열 수 없습니다.');
       return;
     }
-    final message =
-        result['message']?.toString() ?? '관리자 페이지를 열 수 없습니다.';
+    final message = result['message']?.toString() ?? '관리자 페이지를 열 수 없습니다.';
     await _logAdminOpenFailure(message);
     if (!mounted) return;
     AppToastOverlay.show(context, message);
@@ -447,7 +446,8 @@ class _AppBarMenuTapDrawerState extends State<AppBarMenuTapDrawer> {
                           children: [
                             Expanded(
                               child: InkWell(
-                                onTap: () => _openPrescriptionTopCategory(context),
+                                onTap: () =>
+                                    _openPrescriptionTopCategory(context),
                                 hoverColor: Colors.transparent,
                                 splashColor: Colors.transparent,
                                 highlightColor: Colors.transparent,
@@ -1111,124 +1111,126 @@ class _DrawerShortcutState extends State<_DrawerShortcut> {
     return SizedBox(
       width: tileSize,
       child: Material(
-      color: Colors.transparent,
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: Listener(
-          behavior: HitTestBehavior.translucent,
-          onPointerDown: (_) => setState(() => _pressed = true),
-          onPointerUp: (_) => setState(() => _pressed = false),
-          onPointerCancel: (_) => setState(() => _pressed = false),
-          child: InkWell(
-            onTap: _onShortcutTap,
-            borderRadius: BorderRadius.circular(healthDp(context, 12)),
-            splashColor: _DrawerShortcut._hoverPink.withValues(alpha: 0.18),
-            highlightColor: _DrawerShortcut._hoverPink.withValues(alpha: 0.08),
-            hoverColor: Colors.transparent,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                SizedBox(
-                  key: _cartAnchorKey,
-                  width: tileSize,
-                  height: tileSize,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        width: tileSize,
-                        height: tileSize,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(
-                            healthDp(context, 15),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0x19000000),
-                              blurRadius: healthDp(context, 4),
-                              offset: Offset.zero,
-                              spreadRadius: 0,
+        color: Colors.transparent,
+        child: MouseRegion(
+          onEnter: (_) => setState(() => _hover = true),
+          onExit: (_) => setState(() => _hover = false),
+          child: Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (_) => setState(() => _pressed = true),
+            onPointerUp: (_) => setState(() => _pressed = false),
+            onPointerCancel: (_) => setState(() => _pressed = false),
+            child: InkWell(
+              onTap: _onShortcutTap,
+              borderRadius: BorderRadius.circular(healthDp(context, 12)),
+              splashColor: _DrawerShortcut._hoverPink.withValues(alpha: 0.18),
+              highlightColor:
+                  _DrawerShortcut._hoverPink.withValues(alpha: 0.08),
+              hoverColor: Colors.transparent,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    key: _cartAnchorKey,
+                    width: tileSize,
+                    height: tileSize,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          width: tileSize,
+                          height: tileSize,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(
+                              healthDp(context, 15),
                             ),
-                          ],
-                        ),
-                        alignment: Alignment.center,
-                        child: SvgPicture.asset(
-                          widget.iconAsset,
-                          width: healthDp(context, _shortcutIconSize),
-                          height: healthDp(context, _shortcutIconSize),
-                          fit: BoxFit.contain,
-                          colorFilter: ColorFilter.mode(
-                            color,
-                            BlendMode.srcIn,
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0x19000000),
+                                blurRadius: healthDp(context, 4),
+                                offset: Offset.zero,
+                                spreadRadius: 0,
+                              ),
+                            ],
+                          ),
+                          alignment: Alignment.center,
+                          child: SvgPicture.asset(
+                            widget.iconAsset,
+                            width: healthDp(context, _shortcutIconSize),
+                            height: healthDp(context, _shortcutIconSize),
+                            fit: BoxFit.contain,
+                            colorFilter: ColorFilter.mode(
+                              color,
+                              BlendMode.srcIn,
+                            ),
                           ),
                         ),
-                      ),
-                      if (_showCartDropdownButton)
-                        Positioned(
-                          right: -healthDp(context, 2),
-                          bottom: -healthDp(context, 4),
-                          child: GestureDetector(
-                            onTap: _toggleCartDropdown,
-                            behavior: HitTestBehavior.opaque,
-                            child: Container(
-                              width: healthDp(context, 16),
-                              height: healthDp(context, 16),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: const Color(0xFFFF5A8D),
-                                  width: healthDp(context, 1),
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0x19000000),
-                                    blurRadius: healthDp(context, 4),
-                                    offset: Offset.zero,
+                        if (_showCartDropdownButton)
+                          Positioned(
+                            right: -healthDp(context, 2),
+                            bottom: -healthDp(context, 4),
+                            child: GestureDetector(
+                              onTap: _toggleCartDropdown,
+                              behavior: HitTestBehavior.opaque,
+                              child: Container(
+                                width: healthDp(context, 16),
+                                height: healthDp(context, 16),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: const Color(0xFFFF5A8D),
+                                    width: healthDp(context, 1),
                                   ),
-                                ],
-                              ),
-                              child: Icon(
-                                _showCartDropdown
-                                    ? Icons.keyboard_arrow_up
-                                    : Icons.keyboard_arrow_down,
-                                size: healthDp(context, 11),
-                                color: const Color(0xFFFF5A8D),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0x19000000),
+                                      blurRadius: healthDp(context, 4),
+                                      offset: Offset.zero,
+                                    ),
+                                  ],
+                                ),
+                                child: Icon(
+                                  _showCartDropdown
+                                      ? Icons.keyboard_arrow_up
+                                      : Icons.keyboard_arrow_down,
+                                  size: healthDp(context, 11),
+                                  color: const Color(0xFFFF5A8D),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: healthDp(context, _DrawerShortcut._labelGap)),
-                SizedBox(
-                  width: tileSize,
-                  height: labelH,
-                  child: OverflowBox(
-                    alignment: Alignment.topCenter,
-                    maxWidth: healthDp(context, 72),
-                    child: Text(
-                      widget.label,
-                      style: labelStyle,
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.visible,
+                      ],
                     ),
                   ),
-                ),
-              ],
+                  SizedBox(
+                      height: healthDp(context, _DrawerShortcut._labelGap)),
+                  SizedBox(
+                    width: tileSize,
+                    height: labelH,
+                    child: OverflowBox(
+                      alignment: Alignment.topCenter,
+                      maxWidth: healthDp(context, 72),
+                      child: Text(
+                        widget.label,
+                        style: labelStyle,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.visible,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 }
@@ -1387,10 +1389,7 @@ class _RecentProductsGrid extends StatelessWidget {
       return _buildEmptyMessage(context, '최근 본 상품을 불러오지 못했습니다.');
     }
 
-    final display = items
-        .where((item) => item.isDisplayable)
-        .take(4)
-        .toList();
+    final display = items.where((item) => item.isDisplayable).take(4).toList();
     if (display.isEmpty) {
       return _buildEmptyMessage(context, '최근에 본 상품이 없습니다.');
     }

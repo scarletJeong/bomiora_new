@@ -140,8 +140,10 @@ class _CouponScreenState extends State<CouponScreen> {
       _loadFailed.value = false;
       _couponLists.value = _CouponTabLists(
         available: _issuedOldestFirst(tabs['available'] ?? const <Coupon>[]),
-        used: _recentFirst(tabs['used'] ?? const <Coupon>[], (coupon) => coupon.datetime),
-        expired: _recentFirst(tabs['expired'] ?? const <Coupon>[], (coupon) => coupon.endDate),
+        used: _recentFirst(
+            tabs['used'] ?? const <Coupon>[], (coupon) => coupon.datetime),
+        expired: _recentFirst(
+            tabs['expired'] ?? const <Coupon>[], (coupon) => coupon.endDate),
       );
     } catch (e) {
       if (!mounted) return;
@@ -252,26 +254,26 @@ class _CouponScreenState extends State<CouponScreen> {
                 );
               }
               return Stack(
-            children: [
-              Positioned.fill(child: _buildPageCenteredEmpty()),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  _pagePadH(context),
-                  healthDp(context, 10),
-                  _pagePadH(context),
-                  0,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildCouponFilterTabs(),
-                    SizedBox(height: healthDp(context, 10)),
-                    Expanded(child: _buildCouponBody()),
-                  ],
-                ),
-              ),
-            ],
-          );
+                children: [
+                  Positioned.fill(child: _buildPageCenteredEmpty()),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      _pagePadH(context),
+                      healthDp(context, 10),
+                      _pagePadH(context),
+                      0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildCouponFilterTabs(),
+                        SizedBox(height: healthDp(context, 10)),
+                        Expanded(child: _buildCouponBody()),
+                      ],
+                    ),
+                  ),
+                ],
+              );
             },
           ),
         ),
@@ -289,30 +291,30 @@ class _CouponScreenState extends State<CouponScreen> {
           builder: (context, failed, _) {
             if (failed) return const SizedBox.shrink();
             return ValueListenableBuilder<int>(
-          valueListenable: _selectedCouponTab,
-          builder: (context, tab, _) {
-            return ValueListenableBuilder<_CouponTabLists>(
-              valueListenable: _couponLists,
-              builder: (context, lists, _) {
-                if (lists.forTab(tab).isNotEmpty) {
-                  return const SizedBox.shrink();
-                }
-                return IgnorePointer(
-                  child: CenteredEmptyState(
-                    fillAvailable: false,
-                    iconWidget: CenteredEmptyState.assetIcon(
-                      context,
-                      AppAssets.emptyCouponIcon,
-                    ),
-                    message: _currentUser == null
-                        ? '로그인 후 이용 가능합니다.'
-                        : _emptyMessage(tab),
-                  ),
+              valueListenable: _selectedCouponTab,
+              builder: (context, tab, _) {
+                return ValueListenableBuilder<_CouponTabLists>(
+                  valueListenable: _couponLists,
+                  builder: (context, lists, _) {
+                    if (lists.forTab(tab).isNotEmpty) {
+                      return const SizedBox.shrink();
+                    }
+                    return IgnorePointer(
+                      child: CenteredEmptyState(
+                        fillAvailable: false,
+                        iconWidget: CenteredEmptyState.assetIcon(
+                          context,
+                          AppAssets.emptyCouponIcon,
+                        ),
+                        message: _currentUser == null
+                            ? '로그인 후 이용 가능합니다.'
+                            : _emptyMessage(tab),
+                      ),
+                    );
+                  },
                 );
               },
             );
-          },
-        );
           },
         );
       },
@@ -431,43 +433,43 @@ class _CouponScreenState extends State<CouponScreen> {
           valueListenable: _loadFailed,
           builder: (context, failed, _) {
             return ValueListenableBuilder<_CouponTabLists>(
-          valueListenable: _couponLists,
-          builder: (context, lists, _) {
-            final availableCount = failed ? null : lists.available.length;
-            return SizedBox(
-              width: double.infinity,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: _buildTabChip(
-                      0,
-                      '사용가능한 쿠폰',
-                      availableCount,
-                      selected,
-                    ),
+              valueListenable: _couponLists,
+              builder: (context, lists, _) {
+                final availableCount = failed ? null : lists.available.length;
+                return SizedBox(
+                  width: double.infinity,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: _buildTabChip(
+                          0,
+                          '사용가능한 쿠폰',
+                          availableCount,
+                          selected,
+                        ),
+                      ),
+                      Expanded(
+                        child: _buildTabChip(
+                          1,
+                          '사용한 쿠폰',
+                          lists.used.length,
+                          selected,
+                        ),
+                      ),
+                      Expanded(
+                        child: _buildTabChip(
+                          2,
+                          '지난 쿠폰',
+                          lists.expired.length,
+                          selected,
+                        ),
+                      ),
+                    ],
                   ),
-                  Expanded(
-                    child: _buildTabChip(
-                      1,
-                      '사용한 쿠폰',
-                      lists.used.length,
-                      selected,
-                    ),
-                  ),
-                  Expanded(
-                    child: _buildTabChip(
-                      2,
-                      '지난 쿠폰',
-                      lists.expired.length,
-                      selected,
-                    ),
-                  ),
-                ],
-              ),
+                );
+              },
             );
-          },
-        );
           },
         );
       },
@@ -811,12 +813,10 @@ class _CouponRegistrationCardState extends State<_CouponRegistrationCard> {
                       return ValueListenableBuilder<bool>(
                         valueListenable: _registering,
                         builder: (context, registering, _) {
-                          final enabled = value.text
-                                  .replaceAll('-', '')
-                                  .trim()
-                                  .length ==
-                              16 &&
-                              !registering;
+                          final enabled =
+                              value.text.replaceAll('-', '').trim().length ==
+                                      16 &&
+                                  !registering;
                           return GestureDetector(
                             onTap: enabled ? _onRegisterTap : null,
                             child: SizedBox(
@@ -889,9 +889,8 @@ class _CouponCodeFormatter extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    final raw = newValue.text
-        .toUpperCase()
-        .replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    final raw =
+        newValue.text.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
     final clipped = raw.length > 16 ? raw.substring(0, 16) : raw;
     final buf = StringBuffer();
     for (var i = 0; i < clipped.length; i++) {
@@ -899,8 +898,7 @@ class _CouponCodeFormatter extends TextInputFormatter {
       buf.write(clipped[i]);
     }
     final text = buf.toString();
-    if (text == oldValue.text &&
-        oldValue.selection.baseOffset == text.length) {
+    if (text == oldValue.text && oldValue.selection.baseOffset == text.length) {
       return oldValue;
     }
     return TextEditingValue(

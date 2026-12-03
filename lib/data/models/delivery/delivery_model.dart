@@ -49,6 +49,7 @@ class OrderItem {
   /// 추가상품이면 부모 상품 it_id, 본품이면 null/빈값
   final String? parent;
   final int ioType;
+
   /// 장바구니 적립 점수(웹은 개당, 앱 저장은 줄 합일 수 있음)
   final int ctPoint;
 
@@ -590,6 +591,61 @@ class OrderDetailModel {
       reservationTime: order.reservationTime,
       reservationEndTime: order.reservationEndTime,
       odBankAccount: order.odBankAccount,
+    );
+  }
+
+  /// 배송지·예약 일정만 바꾼 복사본 — 변경 직후 화면을 즉시 갱신할 때 사용
+  OrderDetailModel copyWith({
+    String? recipientName,
+    String? recipientPhone,
+    String? recipientAddress,
+    String? recipientAddressDetail,
+    String? reservationDate,
+    String? reservationTime,
+    String? reservationEndTime,
+  }) {
+    return OrderDetailModel(
+      odId: odId,
+      orderDate: orderDate,
+      displayStatus: displayStatus,
+      odStatus: odStatus,
+      recipientName: recipientName ?? this.recipientName,
+      recipientPhone: recipientPhone ?? this.recipientPhone,
+      recipientAddress: recipientAddress ?? this.recipientAddress,
+      recipientAddressDetail:
+          recipientAddressDetail ?? this.recipientAddressDetail,
+      deliveryMessage: deliveryMessage,
+      deliveryCompany: deliveryCompany,
+      trackingNumber: trackingNumber,
+      products: products,
+      productPrice: productPrice,
+      deliveryFee: deliveryFee,
+      discountAmount: discountAmount,
+      couponDiscount: couponDiscount,
+      sendCoupon: sendCoupon,
+      pointDiscount: pointDiscount,
+      totalPrice: totalPrice,
+      cancelPrice: cancelPrice,
+      cancelPriceMissing: cancelPriceMissing,
+      isPrescriptionOrder: isPrescriptionOrder,
+      isConsultationDone: isConsultationDone,
+      paymentMethod: paymentMethod,
+      paymentMethodDetail: paymentMethodDetail,
+      odTno: odTno,
+      odAppNo: odAppNo,
+      odBankAccount: odBankAccount,
+      odDepositName: odDepositName,
+      cardReceiptUrl: cardReceiptUrl,
+      ordererName: ordererName,
+      ordererPhone: ordererPhone,
+      ordererEmail: ordererEmail,
+      cancelReason: cancelReason,
+      cancelType: cancelType,
+      cancelDate: cancelDate,
+      cancelReasonLabel: cancelReasonLabel,
+      reservationDate: reservationDate ?? this.reservationDate,
+      reservationTime: reservationTime ?? this.reservationTime,
+      reservationEndTime: reservationEndTime ?? this.reservationEndTime,
     );
   }
 

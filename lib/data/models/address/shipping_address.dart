@@ -51,7 +51,8 @@ class ShippingAddress {
       return '';
     }
 
-    final defaultRaw = item['isDefault'] ?? item['adDefault'] ?? item['ad_default'];
+    final defaultRaw =
+        item['isDefault'] ?? item['adDefault'] ?? item['ad_default'];
     final defaultInt = NodeValueParser.asInt(defaultRaw);
     final defaultString = NodeValueParser.asString(defaultRaw)?.toLowerCase();
     final isDefault = defaultRaw == true ||

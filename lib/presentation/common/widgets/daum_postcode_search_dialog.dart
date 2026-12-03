@@ -275,7 +275,9 @@ class _DaumPostcodeDialogState extends State<_DaumPostcodeDialog> {
             ),
             Expanded(
               child: _closing
-                  ? const Center(child: CircularProgressIndicator(color: const Color(0xFFFF5A8D)))
+                  ? const Center(
+                      child: CircularProgressIndicator(
+                          color: const Color(0xFFFF5A8D)))
                   : _errorMessage != null
                       ? Center(
                           child: Padding(
@@ -359,7 +361,9 @@ class _DaumPostcodeDialogState extends State<_DaumPostcodeDialog> {
                             } catch (_) {}
                           },
                           onReceivedError: (_, __, error) {
-                            if (!mounted || _completed || _errorMessage != null) {
+                            if (!mounted ||
+                                _completed ||
+                                _errorMessage != null) {
                               return;
                             }
                             FailureLog.record(

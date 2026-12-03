@@ -31,7 +31,11 @@ class DeliveryDetailProductsSection extends StatelessWidget {
     this.imageFailureReason,
     this.creditCardDesign = false,
     this.smallTitle = false,
+    this.supplyInitiallyExpanded = true,
   });
+
+  /// 추가상품 묶음 기본 펼침 여부 (결제완료: 펼침, 주문상세: 닫힘)
+  final bool supplyInitiallyExpanded;
 
   final OrderDetailModel order;
   final List<
@@ -75,9 +79,7 @@ class DeliveryDetailProductsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          creditCardDesign
-              ? '주문상품 ($totalCount)'
-              : '주문상품 ( $totalCount )',
+          creditCardDesign ? '주문상품 ($totalCount)' : '주문상품 ( $totalCount )',
           style: TextStyle(
             color: creditCardDesign
                 ? const Color(0xFF1A1A1E)
@@ -88,9 +90,7 @@ class DeliveryDetailProductsSection extends StatelessWidget {
             ),
             fontFamily: DeliveryDetailSectionStyle.font,
             fontWeight: FontWeight.w500,
-            letterSpacing: asCard
-                ? -1.44
-                : (creditCardDesign ? 0 : -1.08),
+            letterSpacing: asCard ? -1.44 : (creditCardDesign ? 0 : -1.08),
           ),
         ),
         SizedBox(height: healthDp(context, 10)),
@@ -107,16 +107,14 @@ class DeliveryDetailProductsSection extends StatelessWidget {
           CartAddGroupCard(
             group: displayGroups[i],
             selectedItems: const {},
-            supplyInitiallyExpanded: true,
+            supplyInitiallyExpanded: supplyInitiallyExpanded,
             supplyInteractive: false,
             showBundleTotal: false,
             reportImageFailure: reportImageFailure,
-            imageFailureCode: reportImageFailure
-                ? paymentCompleteProductImageCode
-                : null,
-            imageFailureReason: reportImageFailure
-                ? paymentCompleteProductImageReason
-                : null,
+            imageFailureCode:
+                reportImageFailure ? paymentCompleteProductImageCode : null,
+            imageFailureReason:
+                reportImageFailure ? paymentCompleteProductImageReason : null,
             imageFallbackReason: reportImageFailure
                 ? paymentCompleteProductImageFallbackReason
                 : null,
@@ -346,7 +344,8 @@ class DeliveryDetailProductsSection extends StatelessWidget {
     }
 
     return InkWell(
-      onTap: spec.onTap == null ? null : () => AppActionGate.protect(spec.onTap!),
+      onTap:
+          spec.onTap == null ? null : () => AppActionGate.protect(spec.onTap!),
       borderRadius: BorderRadius.circular(healthDp(context, 50)),
       child: Container(
         padding: EdgeInsets.symmetric(vertical: healthDp(context, 10)),
@@ -379,8 +378,7 @@ const orderDetailProductImageReason = '주문상세 상품 사진을 불러오�
 
 const paymentCompleteProductImageCode = 'payment.complete.image';
 const paymentCompleteProductImageReason = '결제완료 상품 사진을 불러오지 못했습니다.';
-const paymentCompleteProductImageFallbackReason =
-    '결제완료 상품 사진을 다시 불러오지 못했습니다.';
+const paymentCompleteProductImageFallbackReason = '결제완료 상품 사진을 다시 불러오지 못했습니다.';
 
 final Set<String> _loggedProductImageFailures = {};
 

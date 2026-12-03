@@ -66,7 +66,8 @@ class _AppFooterState extends State<AppFooter> {
   static const _text = Color(0xFF898686);
   static const _font = 'Gmarket Sans TTF';
 
-  TextStyle _rowStyle(BuildContext context, {double fontBase = 10, double height = 1.73, double letterBase = -0.50}) {
+  TextStyle _rowStyle(BuildContext context,
+      {double fontBase = 10, double height = 1.73, double letterBase = -0.50}) {
     return TextStyle(
       color: _text,
       fontSize: healthSp(context, fontBase),
@@ -168,13 +169,20 @@ class _AppFooterState extends State<AppFooter> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _pair(context, '상호명', _companyText(_company?.companyName, '주식회사 보미오라')),
+                _pair(context, '상호명',
+                    _companyText(_company?.companyName, '주식회사 보미오라')),
                 SizedBox(height: healthDp(context, 5.77)),
-                _pair(context, '대표이사', _companyText(_company?.ownerName, '정대진')),
+                _pair(
+                    context, '대표이사', _companyText(_company?.ownerName, '정대진')),
                 SizedBox(height: healthDp(context, 5.77)),
-                _pair(context, '사업자번호', _companyText(_company?.businessNumber, '356-87-02862')),
+                _pair(context, '사업자번호',
+                    _companyText(_company?.businessNumber, '356-87-02862')),
                 SizedBox(height: healthDp(context, 5.77)),
-                _pair(context, '통신판매업신고', _companyText(_company?.mailOrderNumber, '제2023-서울강남-02582호')),
+                _pair(
+                    context,
+                    '통신판매업신고',
+                    _companyText(
+                        _company?.mailOrderNumber, '제2023-서울강남-02582호')),
                 SizedBox(height: healthDp(context, 5.77)),
                 _pair(context, '건강기능식품판매업신고', '제2023-0138695호'),
                 SizedBox(height: healthDp(context, 5.77)),
@@ -203,7 +211,8 @@ class _AppFooterState extends State<AppFooter> {
                   ],
                 ),
                 SizedBox(height: healthDp(context, 5.77)),
-                _pair(context, '이메일', _companyText(_company?.email, 'official@bomiora.kr')),
+                _pair(context, '이메일',
+                    _companyText(_company?.email, 'official@bomiora.kr')),
                 SizedBox(height: healthDp(context, 5.77)),
                 _pair(
                   context,

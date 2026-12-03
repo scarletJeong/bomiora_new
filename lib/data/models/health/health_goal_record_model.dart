@@ -37,12 +37,15 @@ class HealthGoalRecordModel {
     return HealthGoalRecordModel(
       goalRecordId: _parseInt(json['goalRecordId'] ?? json['goal_record_id']),
       mbId: (json['mbId'] ?? json['mb_id'])?.toString(),
-      currentWeight: _parseDouble(json['currentWeight'] ?? json['current_weight']),
+      currentWeight:
+          _parseDouble(json['currentWeight'] ?? json['current_weight']),
       targetWeight: _parseDouble(json['targetWeight'] ?? json['target_weight']),
-      dailyStepGoal: _parseInt(json['dailyStepGoal'] ?? json['daily_step_goal']),
-      weightRecordId: _parseInt(
-          json['weightRecordId'] ?? json['weight_record_id']),
-      createdAt: ApiDateTime.parseInstant(json['createdAt'] ?? json['created_at']),
+      dailyStepGoal:
+          _parseInt(json['dailyStepGoal'] ?? json['daily_step_goal']),
+      weightRecordId:
+          _parseInt(json['weightRecordId'] ?? json['weight_record_id']),
+      createdAt:
+          ApiDateTime.parseInstant(json['createdAt'] ?? json['created_at']),
     );
   }
 }

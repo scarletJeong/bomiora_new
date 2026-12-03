@@ -37,5 +37,4 @@ class MenstrualCycleCalculator {
     final ovulation = ovulationDay(cycleLength);
     return (ovulation + 1).clamp(1, cycleLength).toInt();
   }
-
 }

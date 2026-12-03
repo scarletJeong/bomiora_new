@@ -61,8 +61,8 @@ class BloodSugarRepository {
 
   static Future<List<BloodSugarRecord>> _fetchBloodSugarRecords(
       String userId) async {
-    final response = await ApiClient.get(
-        '${ApiEndpoints.bloodSugarRecords}?mb_id=$userId');
+    final response =
+        await ApiClient.get('${ApiEndpoints.bloodSugarRecords}?mb_id=$userId');
     if (response.statusCode != 200) {
       throw Exception('혈당 기록 조회 실패 (${response.statusCode})');
     }

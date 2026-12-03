@@ -23,6 +23,7 @@ class DeliveryDetailPaymentSection extends StatefulWidget {
   final OrderDetailModel order;
   final bool initiallyExpanded;
   final bool compact;
+
   /// 주문취소 전용 레이아웃
   final bool cancelled;
 
@@ -56,17 +57,14 @@ class _DeliveryDetailPaymentSectionState
   }
 
   bool get _isVirtual => widget.order.paymentMethod.contains('가상');
-  bool get _isCash =>
-      _isVirtual || widget.order.paymentMethod.contains('계좌이체');
+  bool get _isCash => _isVirtual || widget.order.paymentMethod.contains('계좌이체');
 
   bool get _isAwaitingPayment =>
-      widget.order.displayStatus == '결제대기중' ||
-      widget.order.odStatus == '주문';
+      widget.order.displayStatus == '결제대기중' || widget.order.odStatus == '주문';
 
   int get _coupon {
     if (widget.order.couponDiscount > 0) return widget.order.couponDiscount;
-    final leftover =
-        widget.order.discountAmount - widget.order.pointDiscount;
+    final leftover = widget.order.discountAmount - widget.order.pointDiscount;
     return leftover > 0 ? leftover : 0;
   }
 
@@ -252,39 +250,40 @@ class _DeliveryDetailPaymentSectionState
                     value: '${PriceFormatter.format(order.productPrice)} 원',
                     pink: false,
                   ),
-            if (_coupon > 0) ...[
-              SizedBox(height: healthDp(context, 10)),
-              _breakdownRow(
-                context,
-                label: '쿠폰할인',
-                value: '-${PriceFormatter.format(_coupon)} 원',
-                pink: true,
-              ),
-            ],
-            if (_point > 0) ...[
-              SizedBox(height: healthDp(context, 10)),
-              _breakdownRow(
-                context,
-                label: '포인트할인',
-                value: '-${PriceFormatter.format(_point)} 원',
-                pink: true,
-              ),
-            ],
-            if (order.deliveryFee > 0) ...[
-              SizedBox(height: healthDp(context, 10)),
-              _breakdownRow(
-                context,
-                label: '배송비',
-                value: '${PriceFormatter.format(order.deliveryFee)} 원',
-                pink: false,
-              ),
-            ],
-            SizedBox(height: healthDp(context, 10)),
-            _infoRow(
-              context,
-              label: '결제방식',
-              value: order.paymentMethod.isEmpty ? '-' : order.paymentMethod,
-            ),
+                  if (_coupon > 0) ...[
+                    SizedBox(height: healthDp(context, 10)),
+                    _breakdownRow(
+                      context,
+                      label: '쿠폰할인',
+                      value: '-${PriceFormatter.format(_coupon)} 원',
+                      pink: true,
+                    ),
+                  ],
+                  if (_point > 0) ...[
+                    SizedBox(height: healthDp(context, 10)),
+                    _breakdownRow(
+                      context,
+                      label: '포인트할인',
+                      value: '-${PriceFormatter.format(_point)} 원',
+                      pink: true,
+                    ),
+                  ],
+                  if (order.deliveryFee > 0) ...[
+                    SizedBox(height: healthDp(context, 10)),
+                    _breakdownRow(
+                      context,
+                      label: '배송비',
+                      value: '${PriceFormatter.format(order.deliveryFee)} 원',
+                      pink: false,
+                    ),
+                  ],
+                  SizedBox(height: healthDp(context, 10)),
+                  _infoRow(
+                    context,
+                    label: '결제방식',
+                    value:
+                        order.paymentMethod.isEmpty ? '-' : order.paymentMethod,
+                  ),
                 ],
               ),
             ),
@@ -355,8 +354,8 @@ class _DeliveryDetailPaymentSectionState
                       '${PriceFormatter.format(order.totalPrice)}원',
                       style: TextStyle(
                         color: DeliveryDetailSectionStyle.pink,
-                        fontSize:
-                            healthSp(context, widget.creditCardDesign ? 20 : 16),
+                        fontSize: healthSp(
+                            context, widget.creditCardDesign ? 20 : 16),
                         fontFamily: DeliveryDetailSectionStyle.font,
                         fontWeight: FontWeight.w700,
                       ),
@@ -375,8 +374,7 @@ class _DeliveryDetailPaymentSectionState
                             healthSp(context, widget.creditCardDesign ? 10 : 8),
                         fontFamily: DeliveryDetailSectionStyle.font,
                         fontWeight: FontWeight.w300,
-                        letterSpacing:
-                            widget.creditCardDesign ? 0 : -0.32,
+                        letterSpacing: widget.creditCardDesign ? 0 : -0.32,
                         height: 1,
                       ),
                     ),
@@ -452,9 +450,7 @@ class _DeliveryDetailPaymentSectionState
                               ),
                             ),
                             Text(
-                              holder.isEmpty
-                                  ? '(예금주 : -)'
-                                  : '(예금주 : $holder)',
+                              holder.isEmpty ? '(예금주 : -)' : '(예금주 : $holder)',
                               textAlign: TextAlign.right,
                               style: TextStyle(
                                 color: DeliveryDetailSectionStyle.ink,
@@ -471,14 +467,13 @@ class _DeliveryDetailPaymentSectionState
           ],
           if (showBreakdown) ...[
             SizedBox(height: healthDp(context, 10)),
-            if (!widget.creditCardDesign) ...[
-              Container(
-                width: double.infinity,
-                height: healthDp(context, 1),
-                color: const Color(0xFFD2D2D2),
-              ),
-              SizedBox(height: healthDp(context, 10)),
-            ],
+            // 결제일시(입금정보) 아래 회색 구분선 — 신규 디자인 포함
+            Container(
+              width: double.infinity,
+              height: healthDp(context, 1),
+              color: const Color(0xFFD2D2D2),
+            ),
+            SizedBox(height: healthDp(context, 10)),
             Container(
               width: double.infinity,
               padding: widget.creditCardDesign
@@ -643,8 +638,9 @@ class _DeliveryDetailPaymentSectionState
         : (mutedValue
             ? DeliveryDetailSectionStyle.muted
             : DeliveryDetailSectionStyle.ink);
-    final labelColor =
-        pink ? DeliveryDetailSectionStyle.pink : DeliveryDetailSectionStyle.muted;
+    final labelColor = pink
+        ? DeliveryDetailSectionStyle.pink
+        : DeliveryDetailSectionStyle.muted;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [

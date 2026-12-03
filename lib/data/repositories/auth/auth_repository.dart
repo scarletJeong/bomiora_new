@@ -5,7 +5,8 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 
 class AuthRepository {
-  static String _asErrorMessage(dynamic value, {String fallback = '요청 처리 중 오류가 발생했습니다'}) {
+  static String _asErrorMessage(dynamic value,
+      {String fallback = '요청 처리 중 오류가 발생했습니다'}) {
     if (value == null) return fallback;
     if (value is String && value.isNotEmpty) return value;
     return value.toString();
@@ -26,9 +27,8 @@ class AuthRepository {
 
       if (response.statusCode == 200) {
         final decoded = json.decode(response.body);
-        final data = decoded is Map<String, dynamic>
-            ? decoded
-            : <String, dynamic>{};
+        final data =
+            decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
         final exists = data['exists'] == true ||
             data['duplicate'] == true ||
             data['registered'] == true;
@@ -61,15 +61,16 @@ class AuthRepository {
 
       if (response.statusCode == 200) {
         final decoded = json.decode(response.body);
-        final data = decoded is Map<String, dynamic>
-            ? decoded
-            : <String, dynamic>{};
+        final data =
+            decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
         final exists = data['exists'] == true;
         return {
           'success': true,
           'exists': exists,
           'data': data,
-          'error': exists ? _asErrorMessage(data['message'], fallback: '이미 존재하는 이메일입니다.') : null,
+          'error': exists
+              ? _asErrorMessage(data['message'], fallback: '이미 존재하는 이메일입니다.')
+              : null,
         };
       }
 
@@ -84,8 +85,7 @@ class AuthRepository {
         }
       } catch (_) {}
 
-      if (!errorMessage.contains('이미 존재') &&
-          !errorMessage.contains('이미 있는')) {
+      if (!errorMessage.contains('이미 존재') && !errorMessage.contains('이미 있는')) {
         await FailureLog.record(
           code: 'auth.checkEmail',
           mbId: '',
@@ -134,17 +134,18 @@ class AuthRepository {
 
       if (response.statusCode == 200) {
         final decoded = json.decode(response.body);
-        final data = decoded is Map<String, dynamic>
-            ? decoded
-            : <String, dynamic>{};
-        
+        final data =
+            decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
+
         // success 필드가 없으면 기본값으로 true 설정
         final success = data['success'] ?? true;
-        
+
         return {
           'success': success,
           'data': data,
-          'error': success ? null : _asErrorMessage(data['message'], fallback: '로그인에 실패했습니다'),
+          'error': success
+              ? null
+              : _asErrorMessage(data['message'], fallback: '로그인에 실패했습니다'),
         };
       } else if (response.statusCode == 405) {
         // Method Not Allowed - 서버가 POST를 허용하지 않음
@@ -165,7 +166,7 @@ class AuthRepository {
         } catch (e) {
           // JSON 파싱 실패 시 기본 메시지 사용
         }
-        
+
         return {
           'success': false,
           'error': errorMessage,
@@ -364,7 +365,8 @@ class AuthRepository {
     }
 
     final decoded = json.decode(response.body);
-    final data = decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
+    final data =
+        decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
     final success = data['success'] == true;
     final needRegister = data['needRegister'] == true;
 
@@ -401,23 +403,26 @@ class AuthRepository {
       final body = <String, dynamic>{
         'name': name,
         'phone': phone,
-        if (otpToken != null && otpToken.trim().isNotEmpty) 'otpToken': otpToken.trim(),
+        if (otpToken != null && otpToken.trim().isNotEmpty)
+          'otpToken': otpToken.trim(),
         if (fromKcp) 'from_kcp': true,
-        if (mbDupinfo != null && mbDupinfo.trim().isNotEmpty) 'mb_dupinfo': mbDupinfo.trim(),
+        if (mbDupinfo != null && mbDupinfo.trim().isNotEmpty)
+          'mb_dupinfo': mbDupinfo.trim(),
       };
       final response = await ApiClient.post(ApiEndpoints.findId, body);
 
       if (response.statusCode == 200) {
         final decoded = json.decode(response.body);
-        final data = decoded is Map<String, dynamic>
-            ? decoded
-            : <String, dynamic>{};
+        final data =
+            decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
         final success = data['success'] ?? true;
         return {
           'success': success,
           'data': data,
           'accounts': data['accounts'],
-          'error': success ? null : _asErrorMessage(data['message'], fallback: '아이디 찾기에 실패했습니다'),
+          'error': success
+              ? null
+              : _asErrorMessage(data['message'], fallback: '아이디 찾기에 실패했습니다'),
         };
       }
 
@@ -470,10 +475,13 @@ class AuthRepository {
         'name': name,
         'phone': phone,
         if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
-        if (identifier != null && identifier.trim().isNotEmpty) 'identifier': identifier.trim(),
-        if (otpToken != null && otpToken.trim().isNotEmpty) 'otpToken': otpToken.trim(),
+        if (identifier != null && identifier.trim().isNotEmpty)
+          'identifier': identifier.trim(),
+        if (otpToken != null && otpToken.trim().isNotEmpty)
+          'otpToken': otpToken.trim(),
         if (fromKcp) 'from_kcp': true,
-        if (mbDupinfo != null && mbDupinfo.trim().isNotEmpty) 'mb_dupinfo': mbDupinfo.trim(),
+        if (mbDupinfo != null && mbDupinfo.trim().isNotEmpty)
+          'mb_dupinfo': mbDupinfo.trim(),
       };
 
       final response = await ApiClient.post(ApiEndpoints.forgotPassword, body);
@@ -682,10 +690,13 @@ class AuthRepository {
         'phone': phone,
         'password': password,
         if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
-        if (identifier != null && identifier.trim().isNotEmpty) 'identifier': identifier.trim(),
-        if (otpToken != null && otpToken.trim().isNotEmpty) 'otpToken': otpToken.trim(),
+        if (identifier != null && identifier.trim().isNotEmpty)
+          'identifier': identifier.trim(),
+        if (otpToken != null && otpToken.trim().isNotEmpty)
+          'otpToken': otpToken.trim(),
         if (fromKcp) 'from_kcp': true,
-        if (mbDupinfo != null && mbDupinfo.trim().isNotEmpty) 'mb_dupinfo': mbDupinfo.trim(),
+        if (mbDupinfo != null && mbDupinfo.trim().isNotEmpty)
+          'mb_dupinfo': mbDupinfo.trim(),
       };
 
       final response = await ApiClient.post(ApiEndpoints.resetPassword, body);
@@ -746,9 +757,8 @@ class AuthRepository {
 
       if (response.statusCode == 200) {
         final decoded = json.decode(response.body);
-        final data = decoded is Map<String, dynamic>
-            ? decoded
-            : <String, dynamic>{};
+        final data =
+            decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
         final message = data['message']?.toString().trim() ?? '';
         return {
           'success': data['success'],

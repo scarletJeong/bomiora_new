@@ -52,8 +52,7 @@ class PointService {
     final id = userId.trim();
     if (!forceRefresh) {
       final cachedAt = _pointCacheAt[id];
-      if (cachedAt != null &&
-          DateTime.now().difference(cachedAt) < _cacheTtl) {
+      if (cachedAt != null && DateTime.now().difference(cachedAt) < _cacheTtl) {
         return _pointCache[id];
       }
     }
@@ -88,11 +87,15 @@ class PointService {
           final pointData = data['data'];
           // po_mb_point 값 추출
           final point = pointData['po_mb_point'] ?? pointData['point'];
-          return point is int ? point : (point != null ? int.tryParse(point.toString()) : null);
+          return point is int
+              ? point
+              : (point != null ? int.tryParse(point.toString()) : null);
         } else if (data['point'] != null) {
           // 직접 point 필드가 있는 경우
           final point = data['point'];
-          return point is int ? point : (point != null ? int.tryParse(point.toString()) : null);
+          return point is int
+              ? point
+              : (point != null ? int.tryParse(point.toString()) : null);
         }
       }
 
@@ -125,8 +128,7 @@ class PointService {
     final key = _historyKey(id, safeSize, safeOffset);
     if (!forceRefresh) {
       final cachedAt = _historyCacheAt[key];
-      if (cachedAt != null &&
-          DateTime.now().difference(cachedAt) < _cacheTtl) {
+      if (cachedAt != null && DateTime.now().difference(cachedAt) < _cacheTtl) {
         final cached = _historyCache[key];
         if (cached != null) {
           return PointHistoryPage(
@@ -195,13 +197,13 @@ class PointService {
 
     throw Exception('point history failed');
   }
-  
+
   /// 포인트 포맷팅 (콤마 추가)
   static String formatPoint(int? point) {
     if (point == null) return '0';
     return point.toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]},',
-    );
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (Match m) => '${m[1]},',
+        );
   }
 }

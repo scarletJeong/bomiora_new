@@ -16,6 +16,7 @@ class SupplyCartLine {
   final int basePrice;
   final ProductOption? option;
   final int quantity;
+
   /// 이 추가상품이 묶인 본상품 선택 라인 id
   final String? attachedMainLineId;
 
@@ -49,7 +50,10 @@ class CartService {
     if (raw is! List) return [];
     return [
       for (final id in raw)
-        if (id is int) id else if (int.tryParse('$id') != null) int.parse('$id'),
+        if (id is int)
+          id
+        else if (int.tryParse('$id') != null)
+          int.parse('$id'),
     ];
   }
 
@@ -337,8 +341,8 @@ class CartService {
               return {
                 'success': false,
                 'error_code': 'PURCHASE_FORBIDDEN',
-                'message': (data['message'] ?? '상품을 구입할 수 있는 권한이 없습니다.')
-                    .toString(),
+                'message':
+                    (data['message'] ?? '상품을 구입할 수 있는 권한이 없습니다.').toString(),
               };
             }
           } catch (_) {}
@@ -534,7 +538,9 @@ class CartService {
       if (data is! Map || data['success'] != true) {
         await _logRecommendFailure(
           id,
-          data is Map ? (data['message']?.toString() ?? 'success != true') : '응답 형식이 아닙니다.',
+          data is Map
+              ? (data['message']?.toString() ?? 'success != true')
+              : '응답 형식이 아닙니다.',
         );
         return (items: const <Product>[], failed: true);
       }
@@ -557,7 +563,8 @@ class CartService {
     }
   }
 
-  static Future<void> _logRecommendFailure(String productId, String reason) async {
+  static Future<void> _logRecommendFailure(
+      String productId, String reason) async {
     await FailureLog.record(
       code: 'product.recommend',
       mbId: AuthService.currentUser?.id ?? '',
@@ -886,8 +893,8 @@ class CartService {
 
       return {
         'success': false,
-        'message': body['message']?.toString() ??
-            '결제할 수 없는 상품이 있습니다. 장바구니를 확인해 주세요.',
+        'message':
+            body['message']?.toString() ?? '결제할 수 없는 상품이 있습니다. 장바구니를 확인해 주세요.',
       };
     } catch (e) {
       return {
@@ -1079,7 +1086,8 @@ class CartService {
           if (decoded is Map<String, dynamic>) data = decoded;
         } catch (_) {}
         return {
-          'success': data?['success'] == false ? false : (data?['success'] ?? true),
+          'success':
+              data?['success'] == false ? false : (data?['success'] ?? true),
           'message': data?['success'] == false
               ? '삭제하지 못했습니다.'
               : (data?['message'] ?? '장바구니에서 삭제되었습니다.'),
@@ -1157,7 +1165,8 @@ class CartService {
           if (decoded is Map<String, dynamic>) data = decoded;
         } catch (_) {}
         return {
-          'success': data?['success'] == false ? false : (data?['success'] ?? true),
+          'success':
+              data?['success'] == false ? false : (data?['success'] ?? true),
           'message': data?['success'] == false
               ? '삭제하지 못했습니다.'
               : (data?['message'] ?? '장바구니에서 삭제되었습니다.'),
@@ -1208,7 +1217,10 @@ class ShippingPayItem {
 
   static List<ShippingPayItem> listFrom(dynamic raw) {
     if (raw is! List) return const [];
-    return raw.map(ShippingPayItem.fromJson).whereType<ShippingPayItem>().toList();
+    return raw
+        .map(ShippingPayItem.fromJson)
+        .whereType<ShippingPayItem>()
+        .toList();
   }
 
   static ShippingPayItem? fromJson(dynamic raw) {

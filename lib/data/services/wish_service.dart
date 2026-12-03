@@ -33,8 +33,9 @@ class WishService {
     final itKindRaw = NodeValueParser.asString(item['it_kind']) ??
         NodeValueParser.asString(item['itKind']) ??
         '';
-    final wiKindRaw =
-        NodeValueParser.asString(item['wi_it_kind']) ?? NodeValueParser.asString(item['wiItKind']) ?? '';
+    final wiKindRaw = NodeValueParser.asString(item['wi_it_kind']) ??
+        NodeValueParser.asString(item['wiItKind']) ??
+        '';
     final wishKind = wiKindRaw.trim().toLowerCase();
     final productKind = itKindRaw.isNotEmpty ? itKindRaw : productKindRaw;
     final kind = wishKind == 'content'
@@ -43,12 +44,10 @@ class WishService {
 
     return {
       ...item,
-      'it_id':
-          NodeValueParser.asString(item['it_id']) ??
+      'it_id': NodeValueParser.asString(item['it_id']) ??
           NodeValueParser.asString(item['itId']) ??
           '',
-      'mb_id':
-          NodeValueParser.asString(item['mb_id']) ??
+      'mb_id': NodeValueParser.asString(item['mb_id']) ??
           NodeValueParser.asString(item['mbId']) ??
           '',
       if (kind.isNotEmpty) 'it_kind': kind,
@@ -92,7 +91,9 @@ class WishService {
 
   static void restoreLocalListItem(int index, Map<String, dynamic> item) {
     if (_listCache == null) return;
-    final i = index < 0 ? 0 : (index > _listCache!.length ? _listCache!.length : index);
+    final i = index < 0
+        ? 0
+        : (index > _listCache!.length ? _listCache!.length : index);
     _listCache!.insert(i, Map<String, dynamic>.from(item));
   }
 
@@ -326,4 +327,3 @@ class WishService {
     }
   }
 }
-

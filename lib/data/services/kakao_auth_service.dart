@@ -71,7 +71,8 @@ class KakaoAuthService {
   static Future<Map<String, dynamic>> fetchWebAuthResult(String token) async {
     try {
       final response = await http.get(
-        Uri.parse('${ApiClient.baseUrl}${ApiEndpoints.kakaoOAuthResult(token)}'),
+        Uri.parse(
+            '${ApiClient.baseUrl}${ApiEndpoints.kakaoOAuthResult(token)}'),
         headers: const {
           'Accept': 'application/json',
           'Cache-Control': 'no-cache',
@@ -89,8 +90,7 @@ class KakaoAuthService {
       if (response.statusCode != 200 || body['success'] != true) {
         return {
           'success': false,
-          'error': body['message']?.toString() ??
-              '카카오 로그인 결과를 가져오지 못했습니다.',
+          'error': body['message']?.toString() ?? '카카오 로그인 결과를 가져오지 못했습니다.',
         };
       }
 
@@ -115,7 +115,8 @@ class KakaoAuthService {
     }
   }
 
-  static Future<Map<String, dynamic>> login({String? returnToAfterLogin}) async {
+  static Future<Map<String, dynamic>> login(
+      {String? returnToAfterLogin}) async {
     if (kIsWeb) {
       return _loginWeb(returnToAfterLogin: returnToAfterLogin);
     }
@@ -163,7 +164,8 @@ class KakaoAuthService {
     }
   }
 
-  static Future<Map<String, dynamic>> _loginWeb({String? returnToAfterLogin}) async {
+  static Future<Map<String, dynamic>> _loginWeb(
+      {String? returnToAfterLogin}) async {
     final url = buildWebAuthorizeUrl(returnToAfterLogin: returnToAfterLogin);
     return {
       'success': false,
@@ -197,7 +199,8 @@ class KakaoAuthService {
     } else if (errorMessage.contains('authentication') ||
         errorMessage.contains('인증')) {
       return '카카오 인증에 실패했습니다.';
-    } else if (errorMessage.contains('invalid') || errorMessage.contains('잘못')) {
+    } else if (errorMessage.contains('invalid') ||
+        errorMessage.contains('잘못')) {
       return '잘못된 요청입니다.';
     } else if (errorMessage.contains('misconfigured') ||
         errorMessage.contains('설정')) {

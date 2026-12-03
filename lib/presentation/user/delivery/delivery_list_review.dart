@@ -58,7 +58,8 @@ Future<void> _reportOrderProductsFailure(
     reason: _orderProductsFailMessage,
     detail: {
       'odId': odId,
-      if (cause.isNotEmpty && cause != _orderProductsFailMessage) 'cause': cause,
+      if (cause.isNotEmpty && cause != _orderProductsFailMessage)
+        'cause': cause,
     },
   );
   if (!context.mounted) return;
@@ -362,7 +363,10 @@ List<OrderItem> _orderItems(dynamic raw) {
 List<String> _stringList(dynamic raw) {
   if (raw is List<String>) return raw;
   if (raw is! List) return const [];
-  return raw.map((item) => item.toString().trim()).where((item) => item.isNotEmpty).toList();
+  return raw
+      .map((item) => item.toString().trim())
+      .where((item) => item.isNotEmpty)
+      .toList();
 }
 
 List<ReviewModel> _reviewList(dynamic raw) {

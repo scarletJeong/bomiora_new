@@ -142,7 +142,11 @@ abstract final class HealthProfilePayload {
       setTypes(
         rest.isEmpty
             ? <String>[]
-            : rest.split('|').map((e) => e.trim()).where((e) => e.isNotEmpty).toList(),
+            : rest
+                .split('|')
+                .map((e) => e.trim())
+                .where((e) => e.isNotEmpty)
+                .toList(),
       );
     } else {
       var freq = raw;
@@ -190,11 +194,8 @@ abstract final class HealthProfilePayload {
     map['mealsPerDay'] = p.answer7.isEmpty ? null : p.answer7;
     map['mealTimes'] = p.answer71;
 
-    List<String> splitPipe(String raw) => raw
-        .split('|')
-        .map((e) => e.trim())
-        .where((e) => e.isNotEmpty)
-        .toList();
+    List<String> splitPipe(String raw) =>
+        raw.split('|').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
 
     map['eatingHabits'] = splitPipe(p.answer8);
     map['foodPreference'] = splitPipe(p.answer9);

@@ -41,7 +41,8 @@ class StepsRepository {
   }
 
   /// 특정 날짜 일별 총 걸음 — `/api/steps/daily-total` (mb_id: VARCHAR 지원)
-  static Future<StepsRecord?> getStepsRecordByMbId(String mbId, DateTime date) async {
+  static Future<StepsRecord?> getStepsRecordByMbId(
+      String mbId, DateTime date) async {
     try {
       final dateStr = ApiDateTime.kstDateYmd(date);
       final response = await ApiClient.get(
@@ -96,7 +97,8 @@ class StepsRepository {
       final ss = ApiDateTime.kstDateYmd(s);
       final ee = ApiDateTime.kstDateYmd(e);
       final response = await ApiClient.get(
-        ApiEndpoints.stepsDailyRange(mbId: mbId, startYyyyMmDd: ss, endYyyyMmDd: ee),
+        ApiEndpoints.stepsDailyRange(
+            mbId: mbId, startYyyyMmDd: ss, endYyyyMmDd: ee),
       );
       if (response.statusCode != 200) {
         throw Exception('걸음 기록 조회 실패 (${response.statusCode})');
@@ -119,7 +121,9 @@ class StepsRepository {
         if (d == null || d.isEmpty) continue;
         final key = d.length >= 10 ? d.substring(0, 10) : d;
         final steps = m['total_steps'] ?? m['totalSteps'];
-        out[key] = steps is num ? steps.round() : int.tryParse(steps?.toString() ?? '') ?? 0;
+        out[key] = steps is num
+            ? steps.round()
+            : int.tryParse(steps?.toString() ?? '') ?? 0;
       }
       return out;
     } catch (e) {
@@ -128,7 +132,8 @@ class StepsRepository {
   }
 
   /// 연도별 월 합계 12개 (`GET /api/steps/monthly-totals`)
-  static Future<List<int>> getStepsMonthlyTotalsForYear(String mbId, int year) async {
+  static Future<List<int>> getStepsMonthlyTotalsForYear(
+      String mbId, int year) async {
     try {
       final response = await ApiClient.get(
         ApiEndpoints.stepsMonthlyTotals(mbId: mbId, year: year),
@@ -151,10 +156,12 @@ class StepsRepository {
           if (item is! Map) continue;
           final m = Map<String, dynamic>.from(item);
           final mi = m['month'];
-          final month = mi is num ? mi.round() : int.tryParse(mi?.toString() ?? '') ?? 0;
+          final month =
+              mi is num ? mi.round() : int.tryParse(mi?.toString() ?? '') ?? 0;
           if (month < 1 || month > 12) continue;
           final ts = m['total_steps'] ?? m['totalSteps'];
-          out[month - 1] = ts is num ? ts.round() : int.tryParse(ts?.toString() ?? '') ?? 0;
+          out[month - 1] =
+              ts is num ? ts.round() : int.tryParse(ts?.toString() ?? '') ?? 0;
         }
       }
       return out;
@@ -183,7 +190,8 @@ class StepsRepository {
   // 걸음수 통계 가져오기 (기존 숫자 userId)
   static Future<StepsStatistics?> getStepsStatistics(int userId) async {
     try {
-      final response = await ApiClient.get(ApiEndpoints.stepsStatistics(userId));
+      final response =
+          await ApiClient.get(ApiEndpoints.stepsStatistics(userId));
 
       if (response.statusCode != 200) {
         return null;
@@ -199,7 +207,8 @@ class StepsRepository {
   }
 
   // 주간 걸음수 데이터 가져오기
-  static Future<List<StepsRecord>> getWeeklyStepsRecords(int userId, DateTime startDate) async {
+  static Future<List<StepsRecord>> getWeeklyStepsRecords(
+      int userId, DateTime startDate) async {
     try {
       final startDateStr = ApiDateTime.kstDateYmd(startDate);
 
@@ -212,7 +221,8 @@ class StepsRepository {
         final decoded = json.decode(response.body);
         if (decoded is List<dynamic>) {
           return decoded
-              .map((item) => StepsRecord.fromJson(Map<String, dynamic>.from(item as Map)))
+              .map((item) =>
+                  StepsRecord.fromJson(Map<String, dynamic>.from(item as Map)))
               .toList();
         }
       }
@@ -223,13 +233,15 @@ class StepsRepository {
   }
 
   // 월간 걸음수 데이터 가져오기
-  static Future<List<StepsRecord>> getMonthlyStepsRecords(int userId, DateTime month) async {
+  static Future<List<StepsRecord>> getMonthlyStepsRecords(
+      int userId, DateTime month) async {
     try {
       final year = month.year;
       final monthNum = month.month;
 
       final response = await http.get(
-        Uri.parse('$_baseUrl/api/steps/monthly/$userId?year=$year&month=$monthNum'),
+        Uri.parse(
+            '$_baseUrl/api/steps/monthly/$userId?year=$year&month=$monthNum'),
         headers: {'Content-Type': 'application/json'},
       );
 
@@ -237,7 +249,8 @@ class StepsRepository {
         final decoded = json.decode(response.body);
         if (decoded is List<dynamic>) {
           return decoded
-              .map((item) => StepsRecord.fromJson(Map<String, dynamic>.from(item as Map)))
+              .map((item) =>
+                  StepsRecord.fromJson(Map<String, dynamic>.from(item as Map)))
               .toList();
         }
       }

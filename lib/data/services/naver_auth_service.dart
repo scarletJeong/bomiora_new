@@ -27,12 +27,14 @@ class NaverAuthService {
     if (returnToAfterLogin != null && returnToAfterLogin.trim().isNotEmpty) {
       params['returnTo'] = returnToAfterLogin.trim();
     }
-    final loginUri = Uri(path: '/login', queryParameters: params.isEmpty ? null : params);
+    final loginUri =
+        Uri(path: '/login', queryParameters: params.isEmpty ? null : params);
     return origin + loginUri.toString();
   }
 
   static String buildWebAuthorizeUrl({String? returnToAfterLogin}) {
-    final returnTo = buildWebOAuthReturnUrl(returnToAfterLogin: returnToAfterLogin);
+    final returnTo =
+        buildWebOAuthReturnUrl(returnToAfterLogin: returnToAfterLogin);
     return '${ApiClient.baseUrl}${ApiEndpoints.naverOAuthAuthorize(returnTo)}';
   }
 
@@ -69,7 +71,8 @@ class NaverAuthService {
   static Future<Map<String, dynamic>> fetchWebAuthResult(String token) async {
     try {
       final response = await http.get(
-        Uri.parse('${ApiClient.baseUrl}${ApiEndpoints.naverOAuthResult(token)}'),
+        Uri.parse(
+            '${ApiClient.baseUrl}${ApiEndpoints.naverOAuthResult(token)}'),
         headers: const {
           'Accept': 'application/json',
           'Cache-Control': 'no-cache',
@@ -87,8 +90,7 @@ class NaverAuthService {
       if (response.statusCode != 200 || body['success'] != true) {
         return {
           'success': false,
-          'error': body['message']?.toString() ??
-              '네이버 로그인 결과를 가져오지 못했습니다.',
+          'error': body['message']?.toString() ?? '네이버 로그인 결과를 가져오지 못했습니다.',
         };
       }
 
@@ -113,7 +115,8 @@ class NaverAuthService {
     }
   }
 
-  static Future<Map<String, dynamic>> login({String? returnToAfterLogin}) async {
+  static Future<Map<String, dynamic>> login(
+      {String? returnToAfterLogin}) async {
     if (kIsWeb) {
       return _loginWeb(returnToAfterLogin: returnToAfterLogin);
     }
@@ -126,13 +129,12 @@ class NaverAuthService {
         return {
           'success': false,
           'cancelled': cancelled,
-          if (!cancelled)
-            'error': res.errorMessage ?? '네이버 로그인에 실패했습니다.',
+          if (!cancelled) 'error': res.errorMessage ?? '네이버 로그인에 실패했습니다.',
         };
       }
 
-      NaverAccountResult account = res.account ??
-          await FlutterNaverLogin.getCurrentAccount();
+      NaverAccountResult account =
+          res.account ?? await FlutterNaverLogin.getCurrentAccount();
 
       if ((account.id ?? '').isEmpty) {
         return {
@@ -177,7 +179,8 @@ class NaverAuthService {
     }
   }
 
-  static Future<Map<String, dynamic>> _loginWeb({String? returnToAfterLogin}) async {
+  static Future<Map<String, dynamic>> _loginWeb(
+      {String? returnToAfterLogin}) async {
     final url = buildWebAuthorizeUrl(returnToAfterLogin: returnToAfterLogin);
     return {
       'success': false,

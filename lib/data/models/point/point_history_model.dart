@@ -36,37 +36,39 @@ class PointHistory {
     final normalized = NodeValueParser.normalizeMap(json);
     return PointHistory(
       id: NodeValueParser.asInt(normalized['po_id'] ?? normalized['id']) ?? 0,
-      userId:
-          NodeValueParser.asString(normalized['mb_id']) ??
+      userId: NodeValueParser.asString(normalized['mb_id']) ??
           NodeValueParser.asString(normalized['userId']) ??
           '',
-      dateTime: _parseDateTime(normalized['po_datetime'] ?? normalized['dateTime']) ?? DateTime.now(),
-      content:
-          NodeValueParser.asString(normalized['po_content']) ??
+      dateTime:
+          _parseDateTime(normalized['po_datetime'] ?? normalized['dateTime']) ??
+              DateTime.now(),
+      content: NodeValueParser.asString(normalized['po_content']) ??
           NodeValueParser.asString(normalized['content']) ??
           '',
-      point: NodeValueParser.asInt(normalized['po_point'] ?? normalized['point']) ?? 0,
-      usePoint:
-          NodeValueParser.asInt(normalized['po_use_point'] ?? normalized['usePoint']) ??
+      point: NodeValueParser.asInt(
+              normalized['po_point'] ?? normalized['point']) ??
           0,
-      expired: NodeValueParser.asInt(normalized['po_expired'] ?? normalized['expired']) ?? 0,
-      expireDate:
-          _parseDateTime(normalized['po_expire_date'] ?? normalized['expireDate']) ??
+      usePoint: NodeValueParser.asInt(
+              normalized['po_use_point'] ?? normalized['usePoint']) ??
+          0,
+      expired: NodeValueParser.asInt(
+              normalized['po_expired'] ?? normalized['expired']) ??
+          0,
+      expireDate: _parseDateTime(
+              normalized['po_expire_date'] ?? normalized['expireDate']) ??
           DateTime.now(),
-      useDate: normalized['po_use_date'] != null || normalized['useDate'] != null
+      useDate: normalized['po_use_date'] != null ||
+              normalized['useDate'] != null
           ? _parseDateTime(normalized['po_use_date'] ?? normalized['useDate'])
           : null,
-      finalPoint:
-          NodeValueParser.asInt(normalized['po_mb_point'] ?? normalized['finalPoint']) ??
+      finalPoint: NodeValueParser.asInt(
+              normalized['po_mb_point'] ?? normalized['finalPoint']) ??
           0,
-      relTable:
-          NodeValueParser.asString(normalized['po_rel_table']) ??
+      relTable: NodeValueParser.asString(normalized['po_rel_table']) ??
           NodeValueParser.asString(normalized['relTable']),
-      relId:
-          NodeValueParser.asString(normalized['po_rel_id']) ??
+      relId: NodeValueParser.asString(normalized['po_rel_id']) ??
           NodeValueParser.asString(normalized['relId']),
-      relAction:
-          NodeValueParser.asString(normalized['po_rel_action']) ??
+      relAction: NodeValueParser.asString(normalized['po_rel_action']) ??
           NodeValueParser.asString(normalized['relAction']),
     );
   }
@@ -74,16 +76,16 @@ class PointHistory {
   static DateTime? _parseDateTime(dynamic dateValue) {
     try {
       if (dateValue == null) return null;
-      
+
       String dateStr = dateValue.toString();
-      
-      if (dateStr.contains('0000-00-00') || 
+
+      if (dateStr.contains('0000-00-00') ||
           dateStr.contains('1900-01-01') ||
           dateStr.contains('9999-12-31') ||
           dateStr.isEmpty) {
         return null;
       }
-      
+
       // `...Z`는 UTC라서 .year/.day가 한국 날짜보다 하루 전으로 나온다.
       return ApiDateTime.parseInstant(dateStr);
     } catch (_) {
@@ -93,21 +95,20 @@ class PointHistory {
 
   /// 적립 내역인지 확인
   bool get isEarned => point > 0;
-  
+
   /// 사용 내역인지 확인
   bool get isUsed => usePoint > 0;
-  
+
   /// 포인트 변동량 (적립은 +, 사용은 -)
   int get changeAmount => point - usePoint;
-  
+
   /// 포맷된 날짜 (YYYY.MM.DD)
   String get formattedDate {
     return '${dateTime.year}.${dateTime.month.toString().padLeft(2, '0')}.${dateTime.day.toString().padLeft(2, '0')}';
   }
-  
+
   /// 포맷된 만료일 (YYYY.MM.DD)
   String get formattedExpireDate {
     return '${expireDate.year}.${expireDate.month.toString().padLeft(2, '0')}.${expireDate.day.toString().padLeft(2, '0')}';
   }
 }
-

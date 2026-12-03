@@ -61,7 +61,8 @@ class ProductCategoryCatalog {
     required List<ProductCategoryItem>? Function() readCache,
     required void Function(List<ProductCategoryItem>?) writeCache,
     required Future<({List<ProductCategoryItem> items, bool failed})>?
-        Function() readInFlight,
+            Function()
+        readInFlight,
     required void Function(
       Future<({List<ProductCategoryItem> items, bool failed})>?,
     ) writeInFlight,

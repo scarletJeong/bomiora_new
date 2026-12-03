@@ -350,7 +350,8 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
                           ),
                           child: KeyboardLiftOnFocus(
                             child: TextFormField(
-                              key: ValueKey<int>(session.wizardBirthFieldKeySeed),
+                              key: ValueKey<int>(
+                                  session.wizardBirthFieldKeySeed),
                               initialValue: session.birthYyyymmddDisplay(),
                               keyboardType: TextInputType.number,
                               inputFormatters: [
@@ -876,52 +877,52 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
                               Expanded(
                                 child: KeyboardLiftOnFocus(
                                   child: TextFormField(
-                                  initialValue: state.value,
-                                  textAlignVertical: TextAlignVertical.center,
-                                  keyboardType: allowDecimal
-                                      ? const TextInputType.numberWithOptions(
-                                          decimal: true,
+                                    initialValue: state.value,
+                                    textAlignVertical: TextAlignVertical.center,
+                                    keyboardType: allowDecimal
+                                        ? const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          )
+                                        : TextInputType.number,
+                                    inputFormatters: [
+                                      if (allowDecimal)
+                                        FilteringTextInputFormatter.allow(
+                                          RegExp(r'[0-9.]'),
                                         )
-                                      : TextInputType.number,
-                                  inputFormatters: [
-                                    if (allowDecimal)
-                                      FilteringTextInputFormatter.allow(
-                                        RegExp(r'[0-9.]'),
-                                      )
-                                    else
-                                      FilteringTextInputFormatter.digitsOnly,
-                                  ],
-                                  style: _figmaFieldTextStyle(context),
-                                  decoration: InputDecoration(
-                                    isDense: true,
-                                    isCollapsed: true,
-                                    border: InputBorder.none,
-                                    enabledBorder: InputBorder.none,
-                                    focusedBorder: InputBorder.none,
-                                    hintText: hint.isEmpty ? null : hint,
-                                    hintStyle: TextStyle(
-                                      color: const Color(0xFF898686),
-                                      fontSize: healthSp(context, 14),
-                                      fontFamily: 'Gmarket Sans TTF',
-                                      fontWeight: FontWeight.w300,
-                                      height: 1.2,
+                                      else
+                                        FilteringTextInputFormatter.digitsOnly,
+                                    ],
+                                    style: _figmaFieldTextStyle(context),
+                                    decoration: InputDecoration(
+                                      isDense: true,
+                                      isCollapsed: true,
+                                      border: InputBorder.none,
+                                      enabledBorder: InputBorder.none,
+                                      focusedBorder: InputBorder.none,
+                                      hintText: hint.isEmpty ? null : hint,
+                                      hintStyle: TextStyle(
+                                        color: const Color(0xFF898686),
+                                        fontSize: healthSp(context, 14),
+                                        fontFamily: 'Gmarket Sans TTF',
+                                        fontWeight: FontWeight.w300,
+                                        height: 1.2,
+                                      ),
+                                      errorStyle: const TextStyle(
+                                        height: 0,
+                                        fontSize: 0,
+                                      ),
                                     ),
-                                    errorStyle: const TextStyle(
-                                      height: 0,
-                                      fontSize: 0,
-                                    ),
+                                    onChanged: (v) {
+                                      state.didChange(v);
+                                      if (!mounted) return;
+                                      setState(() {
+                                        session.formData[questionId] = v.trim();
+                                      });
+                                      onAfterChanged?.call();
+                                    },
+                                    validator: (_) => null,
+                                    onSaved: (_) {},
                                   ),
-                                  onChanged: (v) {
-                                    state.didChange(v);
-                                    if (!mounted) return;
-                                    setState(() {
-                                      session.formData[questionId] = v.trim();
-                                    });
-                                    onAfterChanged?.call();
-                                  },
-                                  validator: (_) => null,
-                                  onSaved: (_) {},
-                                ),
                                 ),
                               ),
                               SizedBox(width: healthDp(context, 8)),
@@ -1150,7 +1151,6 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
       },
     );
   }
-
 }
 
 class _Answer6OptionTile extends StatefulWidget {

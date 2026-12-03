@@ -22,6 +22,7 @@ class Coupon {
   final DateTime? datetime; // cp_datetime
   /// API `applied_product` — `적용상품: …` 문구 (카테고리·상품명 조회 결과)
   final String? appliedProduct;
+
   /// 주문 취소로 사용이 풀려 다시 돌아온 쿠폰
   final bool restoredByCancel;
 
@@ -50,31 +51,44 @@ class Coupon {
     final normalized = NodeValueParser.normalizeMap(json);
     return Coupon(
       no: NodeValueParser.asInt(normalized['cp_no'] ?? normalized['no']) ?? 0,
-      id:
-          NodeValueParser.asString(normalized['cp_id']) ??
+      id: NodeValueParser.asString(normalized['cp_id']) ??
           NodeValueParser.asString(normalized['id']) ??
           '',
-      subject:
-          NodeValueParser.asString(normalized['cp_subject']) ??
+      subject: NodeValueParser.asString(normalized['cp_subject']) ??
           NodeValueParser.asString(normalized['subject']) ??
           '',
-      method: NodeValueParser.asInt(normalized['cp_method'] ?? normalized['method']) ?? 0,
-      target:
-          NodeValueParser.asString(normalized['cp_target']) ??
+      method: NodeValueParser.asInt(
+              normalized['cp_method'] ?? normalized['method']) ??
+          0,
+      target: NodeValueParser.asString(normalized['cp_target']) ??
           NodeValueParser.asString(normalized['target']) ??
           '',
-      userId:
-          NodeValueParser.asString(normalized['mb_id']) ??
+      userId: NodeValueParser.asString(normalized['mb_id']) ??
           NodeValueParser.asString(normalized['userId']) ??
           '',
-      zoneId: NodeValueParser.asInt(normalized['cz_id'] ?? normalized['zoneId']) ?? 0,
-      startDate: _parseDate(normalized['cp_start'] ?? normalized['startDate']) ?? DateTime.now(),
-      endDate: _parseDate(normalized['cp_end'] ?? normalized['endDate']) ?? DateTime.now(),
-      price: NodeValueParser.asInt(normalized['cp_price'] ?? normalized['price']) ?? 0,
-      type: NodeValueParser.asInt(normalized['cp_type'] ?? normalized['type']) ?? 0,
-      trunc: NodeValueParser.asInt(normalized['cp_trunc'] ?? normalized['trunc']) ?? 0,
-      minimum: NodeValueParser.asInt(normalized['cp_minimum'] ?? normalized['minimum']) ?? 0,
-      maximum: NodeValueParser.asInt(normalized['cp_maximum'] ?? normalized['maximum']) ?? 0,
+      zoneId:
+          NodeValueParser.asInt(normalized['cz_id'] ?? normalized['zoneId']) ??
+              0,
+      startDate:
+          _parseDate(normalized['cp_start'] ?? normalized['startDate']) ??
+              DateTime.now(),
+      endDate: _parseDate(normalized['cp_end'] ?? normalized['endDate']) ??
+          DateTime.now(),
+      price: NodeValueParser.asInt(
+              normalized['cp_price'] ?? normalized['price']) ??
+          0,
+      type:
+          NodeValueParser.asInt(normalized['cp_type'] ?? normalized['type']) ??
+              0,
+      trunc: NodeValueParser.asInt(
+              normalized['cp_trunc'] ?? normalized['trunc']) ??
+          0,
+      minimum: NodeValueParser.asInt(
+              normalized['cp_minimum'] ?? normalized['minimum']) ??
+          0,
+      maximum: NodeValueParser.asInt(
+              normalized['cp_maximum'] ?? normalized['maximum']) ??
+          0,
       orderId: _readOrderId(normalized['od_id'] ?? normalized['orderId']),
       // 사용일시: 백엔드에 따라 cp_datetime / cl_datetime / datetime 등으로 내려올 수 있음
       datetime: normalized['cp_datetime'] != null ||
@@ -109,20 +123,20 @@ class Coupon {
   static DateTime? _parseDate(dynamic dateValue) {
     try {
       if (dateValue == null) return null;
-      
+
       String dateStr = dateValue.toString();
-      
-      if (dateStr.contains('0000-00-00') || 
+
+      if (dateStr.contains('0000-00-00') ||
           dateStr.contains('1900-01-01') ||
           dateStr.isEmpty) {
         return null;
       }
-      
+
       // 날짜만 있는 경우 (시간 없음)
       if (dateStr.length == 10) {
         return DateTime.parse(dateStr);
       }
-      
+
       return DateTime.parse(dateStr);
     } catch (_) {
       return null;
@@ -132,10 +146,10 @@ class Coupon {
   static DateTime? _parseDateTime(dynamic dateValue) {
     try {
       if (dateValue == null) return null;
-      
+
       String dateStr = dateValue.toString();
-      
-      if (dateStr.contains('0000-00-00') || 
+
+      if (dateStr.contains('0000-00-00') ||
           dateStr.contains('1900-01-01') ||
           dateStr.isEmpty) {
         return null;
@@ -158,12 +172,12 @@ class Coupon {
     final today = DateTime(now.year, now.month, now.day);
     final start = DateTime(startDate.year, startDate.month, startDate.day);
     final end = DateTime(endDate.year, endDate.month, endDate.day);
-    
+
     // 날짜 유효성: 시작일 <= 오늘 <= 종료일
     final dateValid = !today.isBefore(start) && !today.isAfter(end);
-    
+
     final notUsed = !hasOrderId;
-    
+
     return dateValid && notUsed;
   }
 
@@ -181,7 +195,7 @@ class Coupon {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final end = DateTime(endDate.year, endDate.month, endDate.day);
-    
+
     // 종료일이 오늘보다 이전이고, 사용하지 않은 쿠폰
     return today.isAfter(end) && !isUsed;
   }
@@ -209,16 +223,18 @@ class Coupon {
 
   /// 포맷된 날짜 범위
   String get formattedDateRange {
-    final start = '${startDate.year}.${startDate.month.toString().padLeft(2, '0')}.${startDate.day.toString().padLeft(2, '0')}';
-    final end = '${endDate.year}.${endDate.month.toString().padLeft(2, '0')}.${endDate.day.toString().padLeft(2, '0')}';
+    final start =
+        '${startDate.year}.${startDate.month.toString().padLeft(2, '0')}.${startDate.day.toString().padLeft(2, '0')}';
+    final end =
+        '${endDate.year}.${endDate.month.toString().padLeft(2, '0')}.${endDate.day.toString().padLeft(2, '0')}';
     return '$start – $end';
   }
 
   static String _commaWon(int n) {
     return n.toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]},',
-    );
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (Match m) => '${m[1]},',
+        );
   }
 
   /// 화면에 그릴 `적용상품:` 한 줄 (API 없을 때 `cp_method` 기준 폴백)
@@ -259,4 +275,3 @@ class Coupon {
     return null;
   }
 }
-

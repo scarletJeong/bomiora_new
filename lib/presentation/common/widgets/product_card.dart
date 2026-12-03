@@ -168,7 +168,8 @@ class ProductCatalogCard extends StatelessWidget {
     final title = stripProductCatalogHtml(product.name);
     final category = _categoryLabel();
 
-    final imageUrl = ImageUrlHelper.productGridThumbUrl(product.displayImageUrl);
+    final imageUrl =
+        ImageUrlHelper.productGridThumbUrl(product.displayImageUrl);
     final imageRadius = healthDp(context, 10);
     final imageGap = healthDp(context, 10);
     final catTitleGap = healthDp(context, 4);

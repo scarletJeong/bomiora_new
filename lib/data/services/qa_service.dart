@@ -28,6 +28,7 @@ class QaDetailPayload {
   final int? rootWrId;
   final String fallbackReplyText;
   final String fallbackReplyDatetime;
+
   /// 상세 응답에 `replies`가 포함되면 별도 replies API를 호출하지 않는다.
   final bool repliesIncluded;
 }
@@ -307,7 +308,8 @@ class QaService {
       final thread = threadRaw is List
           ? threadRaw
               .whereType<Map>()
-              .map((json) => QaInquiry.fromJson(Map<String, dynamic>.from(json)))
+              .map(
+                  (json) => QaInquiry.fromJson(Map<String, dynamic>.from(json)))
               .toList()
           : const <QaInquiry>[];
       final rootWrId = NodeValueParser.asInt(responseData['root_wr_id']);
@@ -372,8 +374,8 @@ class QaService {
         if (data is List) {
           return data
               .whereType<Map>()
-              .map((json) =>
-                  QaInquiry.fromJson(Map<String, dynamic>.from(json)))
+              .map(
+                  (json) => QaInquiry.fromJson(Map<String, dynamic>.from(json)))
               .toList();
         }
         return _repliesFromListApiData(data);

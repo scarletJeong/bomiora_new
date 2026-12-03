@@ -33,7 +33,8 @@ class EventModel {
   });
 
   factory EventModel.fromJson(Map<dynamic, dynamic> json) {
-    final normalized = NodeValueParser.normalizeMap(Map<String, dynamic>.from(json));
+    final normalized =
+        NodeValueParser.normalizeMap(Map<String, dynamic>.from(json));
     return EventModel(
       wrId: NodeValueParser.asInt(normalized['wr_id']) ?? 0,
       wrNum: NodeValueParser.asInt(normalized['wr_num']) ?? 0,
@@ -126,4 +127,3 @@ class EventModel {
     return text;
   }
 }
-

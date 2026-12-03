@@ -60,7 +60,8 @@ class HealthProfileModel {
   });
 
   factory HealthProfileModel.fromJson(Map<dynamic, dynamic> json) {
-    final normalized = NodeValueParser.normalizeMap(Map<String, dynamic>.from(json));
+    final normalized =
+        NodeValueParser.normalizeMap(Map<String, dynamic>.from(json));
     // camelCase와 snake_case 모두 지원
 
     // pfNo 파싱 (camelCase 또는 snake_case)
@@ -84,86 +85,69 @@ class HealthProfileModel {
       ));
       return null;
     }
-    
+
     final result = HealthProfileModel(
       pfNo: NodeValueParser.asInt(pfNo),
       mbId: mbId,
-      answer1:
-          NodeValueParser.asString(normalized['answer1']) ??
+      answer1: NodeValueParser.asString(normalized['answer1']) ??
           NodeValueParser.asString(normalized['answer_1']) ??
           '',
-      answer2:
-          NodeValueParser.asString(normalized['answer2']) ??
+      answer2: NodeValueParser.asString(normalized['answer2']) ??
           NodeValueParser.asString(normalized['answer_2']) ??
           '',
-      answer3:
-          NodeValueParser.asString(normalized['answer3']) ??
+      answer3: NodeValueParser.asString(normalized['answer3']) ??
           NodeValueParser.asString(normalized['answer_3']) ??
           '',
-      answer4:
-          NodeValueParser.asString(normalized['answer4']) ??
+      answer4: NodeValueParser.asString(normalized['answer4']) ??
           NodeValueParser.asString(normalized['answer_4']) ??
           '',
-      answer5:
-          NodeValueParser.asString(normalized['answer5']) ??
+      answer5: NodeValueParser.asString(normalized['answer5']) ??
           NodeValueParser.asString(normalized['answer_5']) ??
           '',
-      answer6:
-          NodeValueParser.asString(normalized['answer6']) ??
+      answer6: NodeValueParser.asString(normalized['answer6']) ??
           NodeValueParser.asString(normalized['answer_6']) ??
           '',
-      answer7:
-          NodeValueParser.asString(normalized['answer7']) ??
+      answer7: NodeValueParser.asString(normalized['answer7']) ??
           NodeValueParser.asString(normalized['answer_7']) ??
           '',
-      answer8:
-          NodeValueParser.asString(normalized['answer8']) ??
+      answer8: NodeValueParser.asString(normalized['answer8']) ??
           NodeValueParser.asString(normalized['answer_8']) ??
           '',
-      answer9:
-          NodeValueParser.asString(normalized['answer9']) ??
+      answer9: NodeValueParser.asString(normalized['answer9']) ??
           NodeValueParser.asString(normalized['answer_9']) ??
           '',
-      answer10:
-          NodeValueParser.asString(normalized['answer10']) ??
+      answer10: NodeValueParser.asString(normalized['answer10']) ??
           NodeValueParser.asString(normalized['answer_10']) ??
           '',
-      answer102:
-          NodeValueParser.asString(normalized['answer102']) ??
+      answer102: NodeValueParser.asString(normalized['answer102']) ??
           NodeValueParser.asString(normalized['answer_10_2']) ??
           '',
-      answer11:
-          NodeValueParser.asString(normalized['answer11']) ??
+      answer11: NodeValueParser.asString(normalized['answer11']) ??
           NodeValueParser.asString(normalized['answer_11']) ??
           '',
-      answer12:
-          NodeValueParser.asString(normalized['answer12']) ??
+      answer12: NodeValueParser.asString(normalized['answer12']) ??
           NodeValueParser.asString(normalized['answer_12']) ??
           '',
-      answer13:
-          NodeValueParser.asString(normalized['answer13']) ??
+      answer13: NodeValueParser.asString(normalized['answer13']) ??
           NodeValueParser.asString(normalized['answer_13']) ??
           '',
-      answer13Period:
-          NodeValueParser.asString(normalized['answer13Period']) ??
+      answer13Period: NodeValueParser.asString(normalized['answer13Period']) ??
           NodeValueParser.asString(normalized['answer_13_period']) ??
           '',
-      answer13Dosage:
-          NodeValueParser.asString(normalized['answer13Dosage']) ??
+      answer13Dosage: NodeValueParser.asString(normalized['answer13Dosage']) ??
           NodeValueParser.asString(normalized['answer_13_dosage']) ??
           '',
       answer13Medicine:
           NodeValueParser.asString(normalized['answer13Medicine']) ??
-          NodeValueParser.asString(normalized['answer_13_medicine']) ??
-          '',
-      answer71:
-          NodeValueParser.asString(normalized['answer71']) ??
+              NodeValueParser.asString(normalized['answer_13_medicine']) ??
+              '',
+      answer71: NodeValueParser.asString(normalized['answer71']) ??
           NodeValueParser.asString(normalized['answer_7_1']) ??
           '',
       answer13Sideeffect:
           NodeValueParser.asString(normalized['answer13Sideeffect']) ??
-          NodeValueParser.asString(normalized['answer_13_sideeffect']) ??
-          '',
+              NodeValueParser.asString(normalized['answer_13_sideeffect']) ??
+              '',
       pfWdatetime: parseDateTime(
             normalized['pfWdatetime'] ?? normalized['pf_wdatetime'],
             'pfWdatetime',
@@ -174,12 +158,10 @@ class HealthProfileModel {
             'pfMdatetime',
           ) ??
           DateTime.now(),
-      pfIp:
-          NodeValueParser.asString(normalized['pfIp']) ??
+      pfIp: NodeValueParser.asString(normalized['pfIp']) ??
           NodeValueParser.asString(normalized['pf_ip']) ??
           '',
-      pfMemo:
-          NodeValueParser.asString(normalized['pfMemo']) ??
+      pfMemo: NodeValueParser.asString(normalized['pfMemo']) ??
           NodeValueParser.asString(normalized['pf_memo']) ??
           '',
     );
@@ -289,7 +271,8 @@ class HealthProfileModel {
 class HealthProfileQuestion {
   final String id;
   final String question;
-  final String type; // 'text', 'radio', 'checkbox', 'number', 'date', 'grid', 'birthdate', 'mealtime'
+  final String
+      type; // 'text', 'radio', 'checkbox', 'number', 'date', 'grid', 'birthdate', 'mealtime'
   final List<String>? options;
   final bool isRequired;
   final String? placeholder;
@@ -322,4 +305,3 @@ class HealthProfileSection {
     required this.questions,
   });
 }
-

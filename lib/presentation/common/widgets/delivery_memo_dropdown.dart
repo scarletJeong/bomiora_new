@@ -190,6 +190,10 @@ class _DeliveryMemoDropdownState extends State<DeliveryMemoDropdown> {
             borderColor: DeliveryMemoDropdown._border,
             itemFontSizeBase: 12,
             itemTextAlign: TextAlign.left,
+            // 드롭다운 칸 바로 아래로 열고, 목록 높이만큼만 공간 확보
+            preferBelow: true,
+            scrollWhenItemCountExceeds: memoItems.length,
+            maxVisibleItemsWhenScrolling: memoItems.length.toDouble(),
             onChanged: _onPresetChanged,
           ),
           if (_isCustom) ...[

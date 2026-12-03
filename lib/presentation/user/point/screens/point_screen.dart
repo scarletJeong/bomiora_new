@@ -184,8 +184,7 @@ class _PointScreenState extends State<PointScreen> {
       primaryTextTheme:
           baseTheme.primaryTextTheme.apply(fontFamily: 'Gmarket Sans TTF'),
     );
-    final textScale =
-        healthTextScaleByWidth(MediaQuery.sizeOf(context).width);
+    final textScale = healthTextScaleByWidth(MediaQuery.sizeOf(context).width);
 
     return Theme(
       data: gmarketTheme,
@@ -239,56 +238,58 @@ class _PointScreenState extends State<PointScreen> {
       fit: StackFit.expand,
       children: [
         Padding(
-      //padding: EdgeInsets.all(healthDp(context, 20)),
-      padding: EdgeInsets.symmetric(horizontal: healthDp(context, 20), vertical: healthDp(context, 10)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _buildAvailablePointSection(),
-          SizedBox(height: healthDp(context, 20)),
-          _buildHistoryTabs(),
-          if (_historyFailed)
-            Expanded(
-              child: _historyReloading
-                  ? const Center(
-                      child: CircularProgressIndicator(color: _pink),
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SizedBox(height: healthDp(context, 28)),
-                        Text(
-                          '포인트 내역을 불러오지 못했습니다.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: _textSub,
-                            fontSize: healthSp(context, 14),
-                            fontWeight: FontWeight.w500,
-                            height: 1.5,
-                          ),
+          //padding: EdgeInsets.all(healthDp(context, 20)),
+          padding: EdgeInsets.symmetric(
+              horizontal: healthDp(context, 20),
+              vertical: healthDp(context, 10)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildAvailablePointSection(),
+              SizedBox(height: healthDp(context, 20)),
+              _buildHistoryTabs(),
+              if (_historyFailed)
+                Expanded(
+                  child: _historyReloading
+                      ? const Center(
+                          child: CircularProgressIndicator(color: _pink),
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SizedBox(height: healthDp(context, 28)),
+                            Text(
+                              '포인트 내역을 불러오지 못했습니다.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: _textSub,
+                                fontSize: healthSp(context, 14),
+                                fontWeight: FontWeight.w500,
+                                height: 1.5,
+                              ),
+                            ),
+                            SizedBox(height: healthDp(context, 16)),
+                            _buildReloadButton(),
+                          ],
                         ),
-                        SizedBox(height: healthDp(context, 16)),
-                        _buildReloadButton(),
+                )
+              else if (showEmpty)
+                const Expanded(child: SizedBox.shrink())
+              else
+                Expanded(
+                  child: ListView(
+                    padding: EdgeInsets.only(top: healthDp(context, 24)),
+                    children: [
+                      ..._filteredHistory.map(_buildHistoryCard),
+                      if (_hasMoreHistory) ...[
+                        SizedBox(height: healthDp(context, 20)),
+                        _buildLoadMoreButton(),
                       ],
-                    ),
-            )
-          else if (showEmpty)
-            const Expanded(child: SizedBox.shrink())
-          else
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.only(top: healthDp(context, 24)),
-                children: [
-                  ..._filteredHistory.map(_buildHistoryCard),
-                  if (_hasMoreHistory) ...[
-                    SizedBox(height: healthDp(context, 20)),
-                    _buildLoadMoreButton(),
-                  ],
-                ],
-              ),
-            ),
-        ],
-      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         ),
         if (showEmpty)
           PageCenteredEmptyOverlay(
@@ -299,17 +300,17 @@ class _PointScreenState extends State<PointScreen> {
               ),
               message: '포인트 내역이 없습니다.',
               trailing: [
-                      Text(
-                        '첫 구매를 하거나 리뷰를 남기면\n포인트가 쌓여요',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: const Color(0xFF898686),
-                          fontSize: healthSp(context, 12),
-                          fontFamily: 'Gmarket Sans TTF',
-                          fontWeight: FontWeight.w300,
-                        ),
-                      ),
-                    ],
+                Text(
+                  '첫 구매를 하거나 리뷰를 남기면\n포인트가 쌓여요',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: const Color(0xFF898686),
+                    fontSize: healthSp(context, 12),
+                    fontFamily: 'Gmarket Sans TTF',
+                    fontWeight: FontWeight.w300,
+                  ),
+                ),
+              ],
             ),
           ),
       ],
@@ -317,9 +318,8 @@ class _PointScreenState extends State<PointScreen> {
   }
 
   Widget _buildAvailablePointSection() {
-    final pointText = _pointFailed
-        ? ''
-        : '${PointService.formatPoint(_currentPoint)} P';
+    final pointText =
+        _pointFailed ? '' : '${PointService.formatPoint(_currentPoint)} P';
 
     return Container(
       width: double.infinity,
@@ -464,7 +464,8 @@ class _PointScreenState extends State<PointScreen> {
   Widget _buildHistoryCard(PointHistory history) {
     final changeAmount = history.changeAmount;
     final sign = changeAmount >= 0 ? '+' : '-';
-    final amountText = '${sign}${PointService.formatPoint(changeAmount.abs())}p';
+    final amountText =
+        '${sign}${PointService.formatPoint(changeAmount.abs())}p';
 
     return Padding(
       padding: EdgeInsets.only(bottom: healthDp(context, 10)),
@@ -573,4 +574,3 @@ class _PointScreenState extends State<PointScreen> {
     );
   }
 }
-

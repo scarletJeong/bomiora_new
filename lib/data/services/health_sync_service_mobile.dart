@@ -341,15 +341,15 @@ class HealthSyncService {
 
     final workouts = _buildWorkouts(points, heartPoints);
 
-    final weightPoint = _latestPoint(_filterType(points, HealthDataType.WEIGHT));
+    final weightPoint =
+        _latestPoint(_filterType(points, HealthDataType.WEIGHT));
     final bmiPoint =
         _latestPoint(_filterType(points, HealthDataType.BODY_MASS_INDEX));
     HealthBodySnapshot? body;
     if (weightPoint != null || bmiPoint != null) {
       body = HealthBodySnapshot(
-        weightKg: weightPoint != null
-            ? _numericValue(weightPoint)?.toDouble()
-            : null,
+        weightKg:
+            weightPoint != null ? _numericValue(weightPoint)?.toDouble() : null,
         bmi: bmiPoint != null ? _numericValue(bmiPoint)?.toDouble() : null,
         measuredAt: weightPoint?.dateTo ?? bmiPoint?.dateTo,
       );
@@ -440,8 +440,8 @@ class HealthSyncService {
   static HealthBloodPressureSnapshot? _buildBloodPressure(
     List<HealthDataPoint> points,
   ) {
-    final sys =
-        _latestPoint(_filterType(points, HealthDataType.BLOOD_PRESSURE_SYSTOLIC));
+    final sys = _latestPoint(
+        _filterType(points, HealthDataType.BLOOD_PRESSURE_SYSTOLIC));
     final dia = _latestPoint(
       _filterType(points, HealthDataType.BLOOD_PRESSURE_DIASTOLIC),
     );
@@ -456,7 +456,8 @@ class HealthSyncService {
   static HealthBloodGlucoseSnapshot? _buildBloodGlucose(
     List<HealthDataPoint> points,
   ) {
-    final latest = _latestPoint(_filterType(points, HealthDataType.BLOOD_GLUCOSE));
+    final latest =
+        _latestPoint(_filterType(points, HealthDataType.BLOOD_GLUCOSE));
     if (latest == null) return null;
     return HealthBloodGlucoseSnapshot(
       valueMgDl: _numericValue(latest)?.toDouble(),

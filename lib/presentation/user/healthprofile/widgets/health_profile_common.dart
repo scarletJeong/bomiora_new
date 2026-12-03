@@ -26,6 +26,7 @@ abstract final class HealthProfileFormCommon {
     if (bmi < 30) return ('비만', bmiObese);
     return ('고도비만', bmiSevere);
   }
+
   static const Color border = Color(0xFFD2D2D2);
   static const Color ink = Color(0xFF1A1A1A);
   static const Color muted = Color(0xFF898686);

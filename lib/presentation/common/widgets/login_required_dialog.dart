@@ -35,7 +35,8 @@ Future<bool> showLoginRequiredDialog(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Padding(
-                  padding: EdgeInsets.fromLTRB(padH, padH, padH, healthDp(dialogContext, 8)),
+                  padding: EdgeInsets.fromLTRB(
+                      padH, padH, padH, healthDp(dialogContext, 8)),
                   child: Text(
                     '로그인 안내',
                     textScaler: TextScaler.noScaling,

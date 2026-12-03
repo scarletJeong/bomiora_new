@@ -23,6 +23,7 @@ class DeliveryDetailReservationSection extends StatelessWidget {
     this.iconColor = DeliveryDetailSectionStyle.pink,
     this.titleAlign = TextAlign.center,
     this.creditCardDesign = false,
+    this.showDividers = false,
   });
 
   final OrderDetailModel order;
@@ -31,15 +32,21 @@ class DeliveryDetailReservationSection extends StatelessWidget {
   final bool asHistory;
   final bool showConsultDoneBadge;
   final String badgeLabel;
+
   /// null이면 asHistory에 따라 기본 문구 사용
   final String? titleText;
   final String doctorName;
+
   /// false면 바깥 카드 없이 내용만 렌더 (합쳐진 카드용)
   final bool asCard;
   final Color iconColor;
   final TextAlign titleAlign;
+
   /// 신용카드 결제완료 디자인 (구분선 없음·아이콘 24·라벨 12)
   final bool creditCardDesign;
+
+  /// 신규 디자인에서도 제목 아래 회색 구분선을 표시 (기본 디자인은 항상 표시)
+  final bool showDividers;
 
   static String formatDateCompact(String? raw) {
     final d = DateDisplayFormatter.tryParseYmdFlexible(raw);
@@ -70,8 +77,7 @@ class DeliveryDetailReservationSection extends StatelessWidget {
     final crossAlign = titleAlign == TextAlign.left
         ? CrossAxisAlignment.start
         : CrossAxisAlignment.center;
-    final resolvedTitle = titleText ??
-        (asHistory ? '진료 예약 내역' : '진료 예약 일정');
+    final resolvedTitle = titleText ?? (asHistory ? '진료 예약 내역' : '진료 예약 일정');
 
     final titleBlock = Column(
       crossAxisAlignment: crossAlign,
@@ -139,7 +145,7 @@ class DeliveryDetailReservationSection extends StatelessWidget {
       children: [
         header,
         SizedBox(height: healthDp(context, 10)),
-        if (!creditCardDesign) ...[
+        if (!creditCardDesign || showDividers) ...[
           Container(
             width: double.infinity,
             height: healthDp(context, 1),
@@ -154,25 +160,19 @@ class DeliveryDetailReservationSection extends StatelessWidget {
               context,
               asset: AppAssets.paymentCompleteReservationDateIcon,
               label: formatDateCompact(order.reservationDate),
-              labelColor: creditCardDesign
-                  ? const Color(0xFF1A1A1E)
-                  : null,
+              labelColor: creditCardDesign ? const Color(0xFF1A1A1E) : null,
             ),
             _meta(
               context,
               asset: AppAssets.paymentCompleteReservationTimeIcon,
               label: formatTimeRange(order),
-              labelColor: creditCardDesign
-                  ? const Color(0xFF333333)
-                  : null,
+              labelColor: creditCardDesign ? const Color(0xFF333333) : null,
             ),
             _meta(
               context,
               asset: AppAssets.paymentCompleteReservationDoctorIcon,
               label: doctorName,
-              labelColor: creditCardDesign
-                  ? const Color(0xFF333333)
-                  : null,
+              labelColor: creditCardDesign ? const Color(0xFF333333) : null,
             ),
           ],
         ),
@@ -191,8 +191,7 @@ class DeliveryDetailReservationSection extends StatelessWidget {
                     width: healthDp(context, 1),
                     color: DeliveryDetailSectionStyle.pink,
                   ),
-                  borderRadius:
-                      BorderRadius.circular(healthDp(context, 9999)),
+                  borderRadius: BorderRadius.circular(healthDp(context, 9999)),
                 ),
               ),
               child: Text(

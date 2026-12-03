@@ -85,8 +85,7 @@ class DeliveryDetailAddressSection extends StatelessWidget {
               if (showChangeButton)
                 InkWell(
                   onTap: onChangeTap,
-                  borderRadius:
-                      BorderRadius.circular(healthDp(context, 9999)),
+                  borderRadius: BorderRadius.circular(healthDp(context, 9999)),
                   child: Container(
                     width: healthDp(context, 94),
                     height: healthDp(context, 30),

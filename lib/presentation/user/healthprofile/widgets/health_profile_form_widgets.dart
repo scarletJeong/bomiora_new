@@ -110,9 +110,8 @@ abstract final class HealthProfileFormUi {
         reason: e.toString(),
       );
       if (!context.mounted) return;
-      final message = e is HealthProfileSaveException
-          ? e.message
-          : '문진표를 저장하지 못했습니다.';
+      final message =
+          e is HealthProfileSaveException ? e.message : '문진표를 저장하지 못했습니다.';
       AppToastOverlay.showAlert(context, message);
     } finally {
       if (context.mounted) {
@@ -445,9 +444,7 @@ class HealthProfileWizardBottomBar extends StatelessWidget {
                       if (!canProceed) {
                         AppToastOverlay.showAlert(
                           context,
-                          last
-                              ? '모든 문진표를 작성해야합니다'
-                              : '이 단계의 항목을 입력해주세요',
+                          last ? '모든 문진표를 작성해야합니다' : '이 단계의 항목을 입력해주세요',
                         );
                         return;
                       }
@@ -1134,51 +1131,51 @@ class HealthProfileOtherExerciseCard extends StatelessWidget {
       height: healthDp(context, 45),
       child: KeyboardLiftOnFocus(
         child: TextField(
-        controller: session.exerciseOtherDraftCtrl,
-        focusNode: session.exerciseOtherDraftFocus,
-        textInputAction: TextInputAction.done,
-        textAlignVertical: TextAlignVertical.center,
-        onSubmitted: (_) => session.commitExerciseOtherDraft(),
-        onChanged: (_) => session.touch(),
-        style: TextStyle(
-          color: const Color(0xFF1A1A1A),
-          fontSize: healthSp(context, 14),
-          fontFamily: 'Gmarket Sans TTF',
-          fontWeight: FontWeight.w500,
-        ),
-        decoration: InputDecoration(
-          hintText: '운동을 입력해주세요',
-          hintStyle: TextStyle(
-            color: const Color(0xFF898686),
+          controller: session.exerciseOtherDraftCtrl,
+          focusNode: session.exerciseOtherDraftFocus,
+          textInputAction: TextInputAction.done,
+          textAlignVertical: TextAlignVertical.center,
+          onSubmitted: (_) => session.commitExerciseOtherDraft(),
+          onChanged: (_) => session.touch(),
+          style: TextStyle(
+            color: const Color(0xFF1A1A1A),
             fontSize: healthSp(context, 14),
             fontFamily: 'Gmarket Sans TTF',
-            fontWeight: FontWeight.w300,
+            fontWeight: FontWeight.w500,
           ),
-          filled: true,
-          fillColor: const Color(0xFFF8FAFC),
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: healthDp(context, 14),
-            vertical: 0,
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(healthDp(context, 50)),
-            borderSide: BorderSide(
-                width: healthDp(context, 1),
-                color: HealthProfileFormCommon.border),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(healthDp(context, 50)),
-            borderSide: BorderSide(
-                width: healthDp(context, 1),
-                color: HealthProfileFormCommon.border),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(healthDp(context, 50)),
-            borderSide: BorderSide(
-                width: healthDp(context, 1), color: const Color(0xFFFF5A8D)),
+          decoration: InputDecoration(
+            hintText: '운동을 입력해주세요',
+            hintStyle: TextStyle(
+              color: const Color(0xFF898686),
+              fontSize: healthSp(context, 14),
+              fontFamily: 'Gmarket Sans TTF',
+              fontWeight: FontWeight.w300,
+            ),
+            filled: true,
+            fillColor: const Color(0xFFF8FAFC),
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: healthDp(context, 14),
+              vertical: 0,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(healthDp(context, 50)),
+              borderSide: BorderSide(
+                  width: healthDp(context, 1),
+                  color: HealthProfileFormCommon.border),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(healthDp(context, 50)),
+              borderSide: BorderSide(
+                  width: healthDp(context, 1),
+                  color: HealthProfileFormCommon.border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(healthDp(context, 50)),
+              borderSide: BorderSide(
+                  width: healthDp(context, 1), color: const Color(0xFFFF5A8D)),
+            ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -1336,54 +1333,54 @@ class HealthProfileOtherMedicationCard extends StatelessWidget {
       height: healthDp(context, 45),
       child: KeyboardLiftOnFocus(
         child: TextField(
-        controller: session.medicationOtherDraftCtrl,
-        focusNode: session.medicationOtherDraftFocus,
-        textInputAction: TextInputAction.done,
-        textAlignVertical: TextAlignVertical.center,
-        onSubmitted: (_) => session.commitMedicationOtherDraft(),
-        onChanged: (_) {
-          session.syncMedicationOtherFormData();
-          session.touch();
-        },
-        style: TextStyle(
-          color: const Color(0xFF1A1A1A),
-          fontSize: healthSp(context, 14),
-          fontFamily: 'Gmarket Sans TTF',
-          fontWeight: FontWeight.w500,
-        ),
-        decoration: InputDecoration(
-          hintText: '복용중인 약 이름을 입력해주세요',
-          hintStyle: TextStyle(
-            color: const Color(0xFF898686),
+          controller: session.medicationOtherDraftCtrl,
+          focusNode: session.medicationOtherDraftFocus,
+          textInputAction: TextInputAction.done,
+          textAlignVertical: TextAlignVertical.center,
+          onSubmitted: (_) => session.commitMedicationOtherDraft(),
+          onChanged: (_) {
+            session.syncMedicationOtherFormData();
+            session.touch();
+          },
+          style: TextStyle(
+            color: const Color(0xFF1A1A1A),
             fontSize: healthSp(context, 14),
             fontFamily: 'Gmarket Sans TTF',
-            fontWeight: FontWeight.w300,
+            fontWeight: FontWeight.w500,
           ),
-          filled: true,
-          fillColor: const Color(0xFFF8FAFC),
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: healthDp(context, 14),
-            vertical: 0,
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(healthDp(context, 50)),
-            borderSide: BorderSide(
-                width: healthDp(context, 1),
-                color: HealthProfileFormCommon.border),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(healthDp(context, 50)),
-            borderSide: BorderSide(
-                width: healthDp(context, 1),
-                color: HealthProfileFormCommon.border),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(healthDp(context, 50)),
-            borderSide: BorderSide(
-                width: healthDp(context, 1), color: const Color(0xFFFF5A8D)),
+          decoration: InputDecoration(
+            hintText: '복용중인 약 이름을 입력해주세요',
+            hintStyle: TextStyle(
+              color: const Color(0xFF898686),
+              fontSize: healthSp(context, 14),
+              fontFamily: 'Gmarket Sans TTF',
+              fontWeight: FontWeight.w300,
+            ),
+            filled: true,
+            fillColor: const Color(0xFFF8FAFC),
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: healthDp(context, 14),
+              vertical: 0,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(healthDp(context, 50)),
+              borderSide: BorderSide(
+                  width: healthDp(context, 1),
+                  color: HealthProfileFormCommon.border),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(healthDp(context, 50)),
+              borderSide: BorderSide(
+                  width: healthDp(context, 1),
+                  color: HealthProfileFormCommon.border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(healthDp(context, 50)),
+              borderSide: BorderSide(
+                  width: healthDp(context, 1), color: const Color(0xFFFF5A8D)),
+            ),
           ),
         ),
-      ),
       ),
     );
   }

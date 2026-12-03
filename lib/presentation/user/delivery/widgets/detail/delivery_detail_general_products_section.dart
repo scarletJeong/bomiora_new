@@ -24,6 +24,7 @@ class DeliveryDetailGeneralProductsSection extends StatelessWidget {
   });
 
   final OrderDetailModel order;
+
   /// 헤더 우측 밑줄 '주문취소'
   final Future<void> Function()? onCancelTap;
   final List<
@@ -393,7 +394,8 @@ class DeliveryDetailGeneralProductsSection extends StatelessWidget {
     }
 
     return InkWell(
-      onTap: spec.onTap == null ? null : () => AppActionGate.protect(spec.onTap!),
+      onTap:
+          spec.onTap == null ? null : () => AppActionGate.protect(spec.onTap!),
       borderRadius: BorderRadius.circular(healthDp(context, 50)),
       child: Container(
         padding: EdgeInsets.symmetric(vertical: healthDp(context, 10)),

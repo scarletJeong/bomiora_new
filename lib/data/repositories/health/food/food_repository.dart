@@ -638,7 +638,8 @@ class FoodRepository {
       );
       if (response.statusCode != 200) {
         if (surfaceFailure) {
-          throw StateError(_foodLoadFailureReason(response.body, response.statusCode));
+          throw StateError(
+              _foodLoadFailureReason(response.body, response.statusCode));
         }
         return [];
       }

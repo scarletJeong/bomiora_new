@@ -19,19 +19,23 @@ class QaInquiry {
   final int? wrIsComment; // 답변 여부 (0=답변없음, 1=답변있음)
   /// 스레드 내 추가질문 개수(원글 제외)
   final int followupCount;
+
   /// 스레드 최신 글(원글/추가질문) ID
   final int latestWrId;
+
   /// 스레드 최신 글(원글/추가질문)의 답변 여부(0/1)
   final int latestWrIsComment;
+
   /// 문의 종료 여부 (`wr_8` / `is_closed` 등)
   final bool isClosed;
+
   /// 본문에 첨부된 이미지 URL (백엔드 `image_urls`)
   final List<String> imageUrls;
-  
+
   // 답변 여부 (wr_is_comment = 1 이면 답변 있음)
   bool get hasReply => wrIsComment == 1;
   bool get latestAnswered => latestWrIsComment == 1;
-  
+
   // HTML 포함 여부 (wr_option에 'html1' 또는 'html2' 포함)
   bool get isHtml => wrOption?.contains('html') ?? false;
 
@@ -65,15 +69,15 @@ class QaInquiry {
     }
     // is_closed 필드가 없는 구 API 응답만 wr_8 레거시 사용
     final wr8 = NodeValueParser.asString(normalized['wr_8'])?.trim() ?? '';
-    return wr8 == '1' ||
-        wr8.toLowerCase() == 'closed' ||
-        wr8 == 'Y';
+    return wr8 == '1' || wr8.toLowerCase() == 'closed' || wr8 == 'Y';
   }
 
   factory QaInquiry.fromJson(Map<dynamic, dynamic> json) {
-    final normalized = NodeValueParser.normalizeMap(Map<String, dynamic>.from(json));
+    final normalized =
+        NodeValueParser.normalizeMap(Map<String, dynamic>.from(json));
 
-    final wrReplyRaw = NodeValueParser.asString(normalized['wr_reply'])?.trim() ?? '';
+    final wrReplyRaw =
+        NodeValueParser.asString(normalized['wr_reply'])?.trim() ?? '';
     final wr7Raw = NodeValueParser.asString(normalized['wr_7'])?.trim() ?? '';
     final mergedReply = wrReplyRaw.isNotEmpty ? wrReplyRaw : wr7Raw;
 
@@ -132,7 +136,7 @@ class QaInquiry {
       'wr_is_comment': wrIsComment,
     };
   }
-  
+
   /// 질문 글 본문: `wr_content`만 사용(답변 필드 `wr_reply`/`wr_7`과 섞지 않음)
   String get plainQuestionBody {
     return _toPlainText(wrContent);
@@ -173,7 +177,8 @@ class QaInquiry {
   String get inquiryMajorLabel {
     final ca = caName?.trim() ?? '';
     if (!ca.contains('|')) return '';
-    final parts = ca.split('|').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    final parts =
+        ca.split('|').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
     if (parts.length >= 3) return parts[1];
     return '';
   }
@@ -203,7 +208,8 @@ class QaInquiry {
   String get inquiryDetailLabel {
     final ca = caName?.trim() ?? '';
     if (!ca.contains('|')) return '';
-    final parts = ca.split('|').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    final parts =
+        ca.split('|').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
     if (parts.length < 2) return '';
     return parts.last;
   }
@@ -326,4 +332,3 @@ class QaInquiry {
         .trim();
   }
 }
-

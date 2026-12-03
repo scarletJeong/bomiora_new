@@ -41,7 +41,8 @@ class AppAlertDialog extends StatelessWidget {
   }
 
   /// 본인인증·회원가입 중복 — 안내 후 로그인 화면으로 이동
-  static Future<void> showAlreadyRegisteredThenLogin(BuildContext context) async {
+  static Future<void> showAlreadyRegisteredThenLogin(
+      BuildContext context) async {
     await show(
       context,
       title: '이미 가입된 회원입니다',
@@ -61,8 +62,7 @@ class AppAlertDialog extends StatelessWidget {
     final maxByScreen = math.max(0.0, screenW - margin * 2);
     final designScaled = healthDp(context, width);
     final byFraction = screenW * 0.88;
-    final dialogW =
-        math.min(designScaled, math.min(byFraction, maxByScreen));
+    final dialogW = math.min(designScaled, math.min(byFraction, maxByScreen));
 
     return Dialog(
       backgroundColor: Colors.transparent,

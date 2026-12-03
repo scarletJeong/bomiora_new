@@ -6,7 +6,6 @@ import '../../../../data/models/shop_default/reservation_settings_model.dart';
 import '../../../../data/services/auth_service.dart';
 import '../../../../data/services/delivery_service.dart' as order_service;
 import '../../../../data/services/shop_default_service.dart';
-import '../../../common/widgets/app_toast_overlay.dart';
 import '../../../health/health_common/health_responsive_scale.dart';
 
 /// [ReservationTimeChangePopup.pickOnly] true 시 API 없이 선택만 반환
@@ -15,11 +14,20 @@ class ReservationPickResult {
   final String time;
   final String endTime;
 
+  /// 서버 저장 결과. 팝업은 저장을 기다리지 않고 먼저 닫히므로, 호출 측이
+  /// 화면을 먼저 바꾼 뒤 이 값을 기다려 실패하면 되돌린다. (pickOnly는 null)
+  final Future<bool>? saved;
+
   const ReservationPickResult({
     required this.date,
     required this.time,
     required this.endTime,
+    this.saved,
   });
+
+  /// `yyyy-MM-dd`
+  String get dateYmd =>
+      '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 }
 
 class ReservationTimeChangePopup extends StatefulWidget {
@@ -122,18 +130,26 @@ class _ReservationTimeChangePopupState
   }
 
   Future<void> _loadSettings() async {
+    // 캐시가 있으면 바로 보여 주고, 최신 설정은 뒤에서 받아 반영한다.
+    final cached = ShopDefaultService.peekReservationSettings();
+    if (cached != null) {
+      _settings = cached;
+      _isLoading = false;
+    }
     final loaded = await ShopDefaultService.loadReservationSettings(
       forceRefresh: true,
     );
     if (!mounted) return;
+    if (loaded.failed && cached != null) {
+      // 갱신에 실패해도 이미 보여 준 캐시 설정을 그대로 쓴다.
+      return;
+    }
     if (loaded.failed) {
       final user = await AuthService.getUser();
       await FailureLog.record(
         code: 'order.reservation.settings',
         mbId: user?.id ?? '',
-        reason: loaded.reason.isEmpty
-            ? '예약 시간을 불러오지 못했습니다.'
-            : loaded.reason,
+        reason: loaded.reason.isEmpty ? '예약 시간을 불러오지 못했습니다.' : loaded.reason,
         detail: {'orderId': widget.orderId},
       );
       if (!mounted) return;
@@ -213,46 +229,55 @@ class _ReservationTimeChangePopupState
       return;
     }
 
-    setState(() => _isSubmitting = true);
-
-    final user = await AuthService.getUser();
-    if (user == null) {
-      if (!mounted) return;
-      setState(() => _isSubmitting = false);
-      AppToastOverlay.showAlert(context, '로그인이 필요합니다.');
-      return;
-    }
-
-    final day =
-        '${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}';
+    // 저장 응답을 기다리지 않고 바로 닫는다. 저장은 뒤에서 진행하고
+    // 결과는 [ReservationPickResult.saved]로 호출 측에 넘긴다.
     final picked = _pickedResult();
-    final result = await order_service.OrderService.changeReservationTime(
-      odId: widget.orderId,
-      mbId: user.id,
-      reservationDate: day,
-      reservationTime: picked.time,
-      reservationEndTime: picked.endTime,
+    final saved = _saveInBackground(picked);
+    _close(
+      ReservationPickResult(
+        date: picked.date,
+        time: picked.time,
+        endTime: picked.endTime,
+        saved: saved,
+      ),
     );
-    final saved = result['success'] == true;
-    if (!saved) {
+  }
+
+  Future<bool> _saveInBackground(ReservationPickResult picked) async {
+    final orderId = widget.orderId;
+    final failureCode = widget.reportSaveFailure
+        ? 'payment.complete.reservation'
+        : 'order.reservation';
+    try {
+      final user = await AuthService.getUser();
+      if (user == null) return false;
+
+      final result = await order_service.OrderService.changeReservationTime(
+        odId: orderId,
+        mbId: user.id,
+        reservationDate: picked.dateYmd,
+        reservationTime: picked.time,
+        reservationEndTime: picked.endTime,
+      );
+      if (result['success'] == true) return true;
+
       final reason = result['message']?.toString().trim() ?? '';
       await FailureLog.record(
-        code: widget.reportSaveFailure
-            ? 'payment.complete.reservation'
-            : 'order.reservation',
+        code: failureCode,
         mbId: user.id,
         reason: reason.isEmpty ? '예약 시간을 바꾸지 못했습니다.' : reason,
-        detail: {'orderId': widget.orderId},
+        detail: {'orderId': orderId},
       );
+      return false;
+    } catch (e) {
+      await FailureLog.record(
+        code: failureCode,
+        mbId: '',
+        reason: e.toString(),
+        detail: {'orderId': orderId},
+      );
+      return false;
     }
-    if (!mounted) return;
-    setState(() => _isSubmitting = false);
-    if (saved) {
-      AppToastOverlay.show(context, '예약시간이 변경되었습니다.');
-      _close(picked);
-      return;
-    }
-    AppToastOverlay.showAlert(context, '예약 시간을 바꾸지 못했습니다.');
   }
 
   ReservationPickResult _pickedResult() {
@@ -636,7 +661,8 @@ class _ReservationTimeChangePopupState
                                     vertical: healthDp(context, 16),
                                   ),
                                   child: const Center(
-                                    child: CircularProgressIndicator(color: const Color(0xFFFF5A8D)),
+                                    child: CircularProgressIndicator(
+                                        color: const Color(0xFFFF5A8D)),
                                   ),
                                 )
                               else if (_settingsFailed)

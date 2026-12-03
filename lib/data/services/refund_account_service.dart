@@ -14,8 +14,7 @@ class RefundAccountService {
   static Future<Map<String, dynamic>> fetch(String mbId) async {
     final id = mbId.trim();
     final cachedAt = _cacheAt[id];
-    if (cachedAt != null &&
-        DateTime.now().difference(cachedAt) < _cacheTtl) {
+    if (cachedAt != null && DateTime.now().difference(cachedAt) < _cacheTtl) {
       return Map<String, dynamic>.from(_cache[id]!);
     }
     final pending = _inFlight[id];

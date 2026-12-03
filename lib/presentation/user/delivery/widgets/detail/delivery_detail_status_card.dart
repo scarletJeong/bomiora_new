@@ -34,8 +34,7 @@ class DeliveryDetailStatusCard extends StatelessWidget {
     OrderDetailModel order, {
     required bool isCancelled,
   }) {
-    final awaiting =
-        order.displayStatus == '결제대기중' || order.odStatus == '주문';
+    final awaiting = order.displayStatus == '결제대기중' || order.odStatus == '주문';
     if (awaiting) {
       final deadline =
           DateDisplayFormatter.formatBankDeadlineList(order.odBankAccount);
@@ -160,7 +159,8 @@ class DeliveryDetailStatusCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (_scheduleLine(order, isCancelled: isCancelled) != null) ...[
+                  if (_scheduleLine(order, isCancelled: isCancelled) !=
+                      null) ...[
                     SizedBox(height: healthDp(context, 4)),
                     Text(
                       _scheduleLine(order, isCancelled: isCancelled)!,

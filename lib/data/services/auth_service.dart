@@ -605,8 +605,8 @@ class AuthService {
       return {
         'success': ok,
         'loginUrl': loginUrl,
-        'message': data['message']?.toString() ??
-            (ok ? '' : '관리자 로그인 토큰 발급에 실패했습니다.'),
+        'message':
+            data['message']?.toString() ?? (ok ? '' : '관리자 로그인 토큰 발급에 실패했습니다.'),
       };
     } catch (_) {
       return {
@@ -624,7 +624,9 @@ class AuthService {
         '${ApiEndpoints.withdrawPending}?mbId=$id',
       );
       final data = json.decode(response.body);
-      if (response.statusCode == 200 && data is Map && data['success'] == true) {
+      if (response.statusCode == 200 &&
+          data is Map &&
+          data['success'] == true) {
         int n(dynamic value) => int.tryParse('$value') ?? 0;
         return {
           'success': true,

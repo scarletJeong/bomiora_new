@@ -10,8 +10,7 @@ class ReviewPolicyFooter extends StatelessWidget {
   static const _text = Color(0xFF676767);
   static const _font = 'Gmarket Sans TTF';
 
-  static const _intro =
-      '다음 금지행위에 해당되는 리뷰는 고객에게 통보없이 삭제 또는 블라인드 처리 될 수있으며, '
+  static const _intro = '다음 금지행위에 해당되는 리뷰는 고객에게 통보없이 삭제 또는 블라인드 처리 될 수있으며, '
       '지급된 포인트 또한 회수 될 수 있습니다.';
 
   static const _rules = <String>[

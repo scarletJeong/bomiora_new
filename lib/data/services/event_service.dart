@@ -109,7 +109,8 @@ class EventService {
     );
   }
 
-  static String _pageKey(String kind, int page, int size) => '$kind:$page:$size';
+  static String _pageKey(String kind, int page, int size) =>
+      '$kind:$page:$size';
 
   static Future<EventPageResult> _getPage({
     required String kind,
@@ -175,7 +176,9 @@ class EventService {
       if (responseData is Map && responseData['success'] != true) {
         final message = responseData['message']?.toString().trim() ?? '';
         throw Exception(
-          message.isEmpty ? '$failureLabel 조회에 실패했습니다.' : '$failureLabel: $message',
+          message.isEmpty
+              ? '$failureLabel 조회에 실패했습니다.'
+              : '$failureLabel: $message',
         );
       }
       final result = _parseEventPage(responseData, page: page, size: size);

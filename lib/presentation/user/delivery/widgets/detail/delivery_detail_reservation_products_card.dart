@@ -19,11 +19,16 @@ class DeliveryDetailReservationProductsCard extends StatelessWidget {
     this.imageFailureCode,
     this.imageFailureReason,
     this.creditCardDesign = false,
+    this.supplyInitiallyExpanded = true,
   });
+
+  /// 추가상품 묶음 기본 펼침 여부 (결제완료: 펼침, 주문상세: 닫힘)
+  final bool supplyInitiallyExpanded;
 
   final OrderDetailModel order;
   final bool showChangeButton;
   final VoidCallback? onChangeTap;
+
   /// 상담완료 시 제목을 「진료 완료」로 표시
   final bool asConsultDone;
   final List<
@@ -61,15 +66,15 @@ class DeliveryDetailReservationProductsCard extends StatelessWidget {
             iconColor: DeliveryDetailSectionStyle.muted,
             titleText: asConsultDone ? '진료 완료' : null,
             creditCardDesign: creditCardDesign,
+            // 신규 디자인도 제목 아래·버튼 아래 회색 구분선 표시
+            showDividers: true,
           ),
-          if (!creditCardDesign) ...[
-            SizedBox(height: healthDp(context, 20)),
-            Container(
-              width: double.infinity,
-              height: healthDp(context, 1),
-              color: const Color(0xFFD2D2D2),
-            ),
-          ],
+          SizedBox(height: healthDp(context, 20)),
+          Container(
+            width: double.infinity,
+            height: healthDp(context, 1),
+            color: const Color(0xFFD2D2D2),
+          ),
           SizedBox(height: healthDp(context, asConsultDone ? 30 : 20)),
           DeliveryDetailProductsSection(
             order: order,
@@ -80,6 +85,7 @@ class DeliveryDetailReservationProductsCard extends StatelessWidget {
             imageFailureReason: imageFailureReason,
             creditCardDesign: creditCardDesign,
             smallTitle: asConsultDone,
+            supplyInitiallyExpanded: supplyInitiallyExpanded,
           ),
         ],
       ),

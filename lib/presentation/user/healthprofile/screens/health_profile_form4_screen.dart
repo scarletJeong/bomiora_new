@@ -393,54 +393,54 @@ class _HealthProfileForm4State extends State<HealthProfileForm4Screen> {
           height: healthDp(context, 45),
           child: KeyboardLiftOnFocus(
             child: TextFormField(
-            controller: _dietCtrls[id],
-            textAlignVertical: TextAlignVertical.center,
-            style: TextStyle(
-              color: const Color(0xFF1A1A1A),
-              fontSize: healthSp(context, 14),
-              fontFamily: 'Gmarket Sans TTF',
-              fontWeight: FontWeight.w500,
-            ),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: TextStyle(
-                color: const Color(0xFF898686),
+              controller: _dietCtrls[id],
+              textAlignVertical: TextAlignVertical.center,
+              style: TextStyle(
+                color: const Color(0xFF1A1A1A),
                 fontSize: healthSp(context, 14),
                 fontFamily: 'Gmarket Sans TTF',
-                fontWeight: FontWeight.w300,
+                fontWeight: FontWeight.w500,
               ),
-              filled: true,
-              fillColor: const Color(0xFFF8FAFC),
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: healthDp(context, 10),
-                vertical: 0,
+              decoration: InputDecoration(
+                hintText: hint,
+                hintStyle: TextStyle(
+                  color: const Color(0xFF898686),
+                  fontSize: healthSp(context, 14),
+                  fontFamily: 'Gmarket Sans TTF',
+                  fontWeight: FontWeight.w300,
+                ),
+                filled: true,
+                fillColor: const Color(0xFFF8FAFC),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: healthDp(context, 10),
+                  vertical: 0,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(healthDp(context, 15)),
+                  borderSide: BorderSide(
+                      width: healthDp(context, 1),
+                      color: HealthProfileFormCommon.border),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(healthDp(context, 15)),
+                  borderSide: BorderSide(
+                      width: healthDp(context, 1),
+                      color: HealthProfileFormCommon.border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(healthDp(context, 15)),
+                  borderSide: BorderSide(
+                      width: healthDp(context, 1),
+                      color: const Color(0xFFFF5A8D)),
+                ),
               ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(healthDp(context, 15)),
-                borderSide: BorderSide(
-                    width: healthDp(context, 1),
-                    color: HealthProfileFormCommon.border),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(healthDp(context, 15)),
-                borderSide: BorderSide(
-                    width: healthDp(context, 1),
-                    color: HealthProfileFormCommon.border),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(healthDp(context, 15)),
-                borderSide: BorderSide(
-                    width: healthDp(context, 1),
-                    color: const Color(0xFFFF5A8D)),
-              ),
+              onChanged: (v) {
+                if (_dietResetting) return;
+                session.formData[id] = v;
+                setState(() {});
+              },
+              onSaved: (v) => session.formData[id] = v ?? '',
             ),
-            onChanged: (v) {
-              if (_dietResetting) return;
-              session.formData[id] = v;
-              setState(() {});
-            },
-            onSaved: (v) => session.formData[id] = v ?? '',
-          ),
           ),
         ),
       ],

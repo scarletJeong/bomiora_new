@@ -15,6 +15,7 @@ import '../../../../data/repositories/auth/auth_repository.dart';
 import '../../../../data/services/auth_service.dart';
 import '../../../../core/validation/app_password_validator.dart';
 import '../../../../data/models/user/user_model.dart';
+
 /// 프로필 설정 화면 (개인정보 수정, 비밀번호 변경)
 class ProfileSettingsScreen extends StatefulWidget {
   const ProfileSettingsScreen({super.key});
@@ -65,6 +66,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
   /// 인증번호 확인에 성공한 연락처 숫자. 이 번호가 입력란과 같으면 저장할 수 있습니다.
   String? _otpVerifiedDigits;
+
   /// 서버 `cf_nick_modify` 일수. 세션 응답 전·실패 시 웹 설치 기본값 60.
   static const int _defaultNickModifyDays = 60;
   int _nickModifyDays = _defaultNickModifyDays;
@@ -207,8 +209,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     return !todayDate.isBefore(nextDate);
   }
 
-  String get _nicknameLimitMessage =>
-      '닉네임은 $_nickModifyDays일에 1번만 변경할 수 있습니다.';
+  String get _nicknameLimitMessage => '닉네임은 $_nickModifyDays일에 1번만 변경할 수 있습니다.';
 
   bool get _nicknameChanged =>
       _nicknameController.text.trim() != _originalNickname.trim();
@@ -555,10 +556,10 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     if (verify['success'] != true) {
       final serverError = verify['error']?.toString().trim() ?? '';
       setState(() {
-        _contactOtpErrorText = verify['transportFailure'] == true ||
-                serverError.isEmpty
-            ? '인증에 실패했습니다.'
-            : serverError;
+        _contactOtpErrorText =
+            verify['transportFailure'] == true || serverError.isEmpty
+                ? '인증에 실패했습니다.'
+                : serverError;
       });
       return;
     }
@@ -906,7 +907,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _ProfileHeader(
-          name: '${(_nameController.text.trim().isNotEmpty ? _nameController.text.trim() : _currentUser!.name)} 님',
+          name:
+              '${(_nameController.text.trim().isNotEmpty ? _nameController.text.trim() : _currentUser!.name)} 님',
           email: _currentUser!.email,
         ),
         SizedBox(height: healthDp(context, 16)),
@@ -923,7 +925,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           children: [
             Expanded(
               child: _InputBox(
-                padding: EdgeInsets.symmetric(horizontal: healthDp(context, 10)),
+                padding:
+                    EdgeInsets.symmetric(horizontal: healthDp(context, 10)),
                 child: TextField(
                   controller: _nameController,
                   readOnly: true,
@@ -982,9 +985,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               : '*이름은 본인인증으로만 변경할 수 있습니다.',
           style: _hintWarningStyle(
             context,
-            color: _nameReady
-                ? const Color(0xFFFF5A8D)
-                : const Color(0xFF898686),
+            color:
+                _nameReady ? const Color(0xFFFF5A8D) : const Color(0xFF898686),
           ),
         ),
         if (_formatBirthDisplay(_currentUser!.birthDate).isNotEmpty) ...[

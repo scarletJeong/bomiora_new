@@ -12,7 +12,8 @@ class CouponService {
   static final Map<String, Future<List<Coupon>>> _availableInFlight = {};
   static final Map<String, Map<String, List<Coupon>>> _tabsCache = {};
   static final Map<String, DateTime> _tabsCacheAt = {};
-  static final Map<String, Future<Map<String, List<Coupon>>>> _tabsInFlight = {};
+  static final Map<String, Future<Map<String, List<Coupon>>>> _tabsInFlight =
+      {};
 
   static void clearMemberCache(String userId) {
     final id = userId.trim();
@@ -24,7 +25,8 @@ class CouponService {
   }
 
   /// 쿠폰 화면용. 실패는 null이고 캐시에 넣지 않는다. 성공한 빈 목록은 빈 리스트다.
-  static Future<Map<String, List<Coupon>>?> loadCouponTabs(String userId) async {
+  static Future<Map<String, List<Coupon>>?> loadCouponTabs(
+      String userId) async {
     final id = userId.trim();
     final tabs = await _fetchCouponTabs(id, surfaceFailure: true);
     if (tabs == null) return null;
@@ -54,7 +56,8 @@ class CouponService {
         DateTime.now().difference(cachedAt) < _availableCacheTtl &&
         _tabsCache.containsKey(id)) {
       return {
-        'available': List<Coupon>.from(_tabsCache[id]!['available'] ?? const []),
+        'available':
+            List<Coupon>.from(_tabsCache[id]!['available'] ?? const []),
         'used': List<Coupon>.from(_tabsCache[id]!['used'] ?? const []),
         'expired': List<Coupon>.from(_tabsCache[id]!['expired'] ?? const []),
       };
@@ -111,6 +114,7 @@ class CouponService {
                 .map((e) => Coupon.fromJson(Map<String, dynamic>.from(e)))
                 .toList();
           }
+
           return {
             'available': parse(data['available']),
             'used': parse(data['used']),
@@ -144,20 +148,19 @@ class CouponService {
   static Future<List<Coupon>> getUserCoupons(String userId) async {
     try {
       final response = await ApiClient.get(ApiEndpoints.userCoupons(userId));
-      
+
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        
+
         if (data['success'] == true && data['data'] != null) {
           final List<dynamic> couponsJson = data['data'];
-          final coupons = couponsJson
-              .map((json) => Coupon.fromJson(json))
-              .toList();
-          
+          final coupons =
+              couponsJson.map((json) => Coupon.fromJson(json)).toList();
+
           return coupons;
         }
       }
-      
+
       return [];
     } catch (e) {
       return [];
@@ -216,9 +219,8 @@ class CouponService {
       await FailureLog.record(
         code: 'payment.coupon',
         mbId: id,
-        reason: server.isEmpty
-            ? '쿠폰 조회에 실패했습니다. (${response.statusCode})'
-            : server,
+        reason:
+            server.isEmpty ? '쿠폰 조회에 실패했습니다. (${response.statusCode})' : server,
       );
       return null;
     } catch (e) {
@@ -279,11 +281,12 @@ class CouponService {
     bool surfaceFailure = false,
   }) async {
     try {
-      final response = await ApiClient.get(ApiEndpoints.availableCoupons(userId));
-      
+      final response =
+          await ApiClient.get(ApiEndpoints.availableCoupons(userId));
+
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        
+
         if (data is Map && data['success'] == true) {
           final raw = data['data'];
           if (raw == null) return <Coupon>[];
@@ -292,7 +295,7 @@ class CouponService {
           }
         }
       }
-      
+
       return surfaceFailure ? null : <Coupon>[];
     } catch (e) {
       return surfaceFailure ? null : <Coupon>[];
@@ -303,18 +306,16 @@ class CouponService {
   static Future<List<Coupon>> getUsedCoupons(String userId) async {
     try {
       final response = await ApiClient.get(ApiEndpoints.usedCoupons(userId));
-      
+
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        
+
         if (data['success'] == true && data['data'] != null) {
           final List<dynamic> couponsJson = data['data'];
-          return couponsJson
-              .map((json) => Coupon.fromJson(json))
-              .toList();
+          return couponsJson.map((json) => Coupon.fromJson(json)).toList();
         }
       }
-      
+
       return [];
     } catch (e) {
       return [];
@@ -325,18 +326,16 @@ class CouponService {
   static Future<List<Coupon>> getExpiredCoupons(String userId) async {
     try {
       final response = await ApiClient.get(ApiEndpoints.expiredCoupons(userId));
-      
+
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        
+
         if (data['success'] == true && data['data'] != null) {
           final List<dynamic> couponsJson = data['data'];
-          return couponsJson
-              .map((json) => Coupon.fromJson(json))
-              .toList();
+          return couponsJson.map((json) => Coupon.fromJson(json)).toList();
         }
       }
-      
+
       return [];
     } catch (e) {
       return [];
@@ -344,7 +343,8 @@ class CouponService {
   }
 
   /// 쿠폰 등록
-  static Future<Map<String, dynamic>> registerCoupon(String userId, String couponCode) async {
+  static Future<Map<String, dynamic>> registerCoupon(
+      String userId, String couponCode) async {
     try {
       final response = await ApiClient.post(
         ApiEndpoints.registerCoupon,
@@ -353,7 +353,7 @@ class CouponService {
           'cp_id': couponCode,
         },
       );
-      
+
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         final success = data['success'] == true;
@@ -393,7 +393,7 @@ class CouponService {
       };
     }
   }
-  
+
   /// 도움쿠폰 다운로드
   static Future<Map<String, dynamic>> downloadHelpCoupon({
     required String mbId,
@@ -409,10 +409,10 @@ class CouponService {
           'isId': isId,
         },
       );
-      
+
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        
+
         if (data['success'] == true) {
           _availableCache.remove(mbId);
           _availableCacheAt.remove(mbId);
@@ -463,4 +463,3 @@ class CouponService {
     }
   }
 }
-

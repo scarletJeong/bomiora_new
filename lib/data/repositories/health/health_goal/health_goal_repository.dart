@@ -98,9 +98,8 @@ class HealthGoalRepository {
         final message = body?['message']?.toString().trim();
         return HealthGoalFetchResult(
           failed: true,
-          reason: message == null || message.isEmpty
-              ? '목표를 불러오지 못했습니다'
-              : message,
+          reason:
+              message == null || message.isEmpty ? '목표를 불러오지 못했습니다' : message,
         );
       }
       final data = body['data'];

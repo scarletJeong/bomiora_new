@@ -422,9 +422,7 @@ class ProductRepository {
         response.statusCode < 300 &&
         body is Map &&
         body['success'] == true) {
-      return message.isNotEmpty
-          ? message
-          : '재입고SMS 알림 요청 등록이 완료됐습니다.';
+      return message.isNotEmpty ? message : '재입고SMS 알림 요청 등록이 완료됐습니다.';
     }
 
     throw Exception(

@@ -194,138 +194,139 @@ class _RefundAccountScreenState extends State<RefundAccountScreen> {
                       ),
                     )
                   : _loadFailed
-                  ? Center(
-                      child: LoadFailureNotice(
-                        message: '환불계좌를 불러오지 못했습니다.',
-                        onRetry: () {
-                          if (_mbId.isEmpty) return;
-                          _loadRefund(_mbId);
-                        },
-                      ),
-                    )
-                  : Column(
-                      children: [
-                        Expanded(
-                          child: Form(
-                            key: _formKey,
-                            child: ListView(
-                              padding: EdgeInsets.fromLTRB(
-                                healthDp(context, 20),
-                                healthDp(context, 10),
-                                healthDp(context, 20),
-                                healthDp(context, 20),
-                              ),
-                              children: [
-                                const _FieldLabel('은행 선택'),
-                                SizedBox(height: healthDp(context, 5)),
-                                DropdownBtn(
-                                  items: _bankItemsForDropdown,
-                                  value: _selectedBank,
-                                  emptyText: _bankEmptyHint,
-                                  buttonHeight: healthDp(context, 40),
-                                  panelMaxHeight: healthDp(context, 320),
-                                  itemFontSizeBase: 12,
-                                  itemTextAlign: TextAlign.start,
-                                  itemLeadingGapBase: 8,
-                                  leadingBuilder: (name) => _BankIconLeading(
-                                    bankName: name,
-                                    size: healthDp(context, 22),
+                      ? Center(
+                          child: LoadFailureNotice(
+                            message: '환불계좌를 불러오지 못했습니다.',
+                            onRetry: () {
+                              if (_mbId.isEmpty) return;
+                              _loadRefund(_mbId);
+                            },
+                          ),
+                        )
+                      : Column(
+                          children: [
+                            Expanded(
+                              child: Form(
+                                key: _formKey,
+                                child: ListView(
+                                  padding: EdgeInsets.fromLTRB(
+                                    healthDp(context, 20),
+                                    healthDp(context, 10),
+                                    healthDp(context, 20),
+                                    healthDp(context, 20),
                                   ),
-                                  onChanged: (v) =>
-                                      setState(() => _selectedBank = v),
-                                ),
-                                SizedBox(height: healthDp(context, 20)),
-                                const _FieldLabel('계좌번호'),
-                                SizedBox(height: healthDp(context, 5)),
-                                _BoxField(
-                                  controller: _accountController,
-                                  hintText: '계좌번호를 입력해주세요.(- 는 제외)',
-                                  keyboardType: TextInputType.number,
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.digitsOnly,
+                                  children: [
+                                    const _FieldLabel('은행 선택'),
+                                    SizedBox(height: healthDp(context, 5)),
+                                    DropdownBtn(
+                                      items: _bankItemsForDropdown,
+                                      value: _selectedBank,
+                                      emptyText: _bankEmptyHint,
+                                      buttonHeight: healthDp(context, 40),
+                                      panelMaxHeight: healthDp(context, 320),
+                                      itemFontSizeBase: 12,
+                                      itemTextAlign: TextAlign.start,
+                                      itemLeadingGapBase: 8,
+                                      leadingBuilder: (name) =>
+                                          _BankIconLeading(
+                                        bankName: name,
+                                        size: healthDp(context, 22),
+                                      ),
+                                      onChanged: (v) =>
+                                          setState(() => _selectedBank = v),
+                                    ),
+                                    SizedBox(height: healthDp(context, 20)),
+                                    const _FieldLabel('계좌번호'),
+                                    SizedBox(height: healthDp(context, 5)),
+                                    _BoxField(
+                                      controller: _accountController,
+                                      hintText: '계좌번호를 입력해주세요.(- 는 제외)',
+                                      keyboardType: TextInputType.number,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.digitsOnly,
+                                      ],
+                                      validator: (v) {
+                                        final digits = (v ?? '').replaceAll(
+                                          RegExp(r'[^0-9]'),
+                                          '',
+                                        );
+                                        if (digits.isEmpty) {
+                                          return '계좌번호를 입력해주세요';
+                                        }
+                                        if (digits.length < 10) {
+                                          return '계좌번호는 10자리 이상이어야 합니다.';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                    const SizedBox(height: 20),
+                                    const _FieldLabel('예금주명'),
+                                    SizedBox(height: healthDp(context, 5)),
+                                    _BoxField(
+                                      controller: _ownerController,
+                                      hintText: '예금주 이름을 입력해주세요.',
+                                      isLast: true,
+                                      validator: (v) =>
+                                          (v == null || v.trim().isEmpty)
+                                              ? '예금주명을 입력해주세요'
+                                              : null,
+                                    ),
+                                    SizedBox(height: healthDp(context, 10)),
+                                    Text(
+                                      '*환불 처리를 위해 정확한 계좌정보를 입력해 주세요.',
+                                      style: TextStyle(
+                                        color: const Color(0xFF898686),
+                                        fontSize: healthSp(context, 10),
+                                        fontWeight: FontWeight.w300,
+                                      ),
+                                    ),
+                                    SizedBox(height: healthDp(context, 10)),
+                                    Text(
+                                      '입력하신 정보가 부정확할 경우 환불이 지연되거나 처리되지 않을 수 있으며, 이에 대한 책임은 입력자 본인에게 있습니다.',
+                                      style: TextStyle(
+                                        color: const Color(0xFF898686),
+                                        fontSize: healthSp(context, 10),
+                                        fontWeight: FontWeight.w300,
+                                        height: 1.1,
+                                      ),
+                                    ),
                                   ],
-                                  validator: (v) {
-                                    final digits = (v ?? '').replaceAll(
-                                      RegExp(r'[^0-9]'),
-                                      '',
-                                    );
-                                    if (digits.isEmpty) {
-                                      return '계좌번호를 입력해주세요';
-                                    }
-                                    if (digits.length < 10) {
-                                      return '계좌번호는 10자리 이상이어야 합니다.';
-                                    }
-                                    return null;
-                                  },
                                 ),
-                                const SizedBox(height: 20),
-                                const _FieldLabel('예금주명'),
-                                SizedBox(height: healthDp(context, 5)),
-                                _BoxField(
-                                  controller: _ownerController,
-                                  hintText: '예금주 이름을 입력해주세요.',
-                                  isLast: true,
-                                  validator: (v) =>
-                                      (v == null || v.trim().isEmpty)
-                                          ? '예금주명을 입력해주세요'
-                                          : null,
-                                ),
-                                SizedBox(height: healthDp(context, 10)),
-                                Text(
-                                  '*환불 처리를 위해 정확한 계좌정보를 입력해 주세요.',
-                                  style: TextStyle(
-                                    color: const Color(0xFF898686),
-                                    fontSize: healthSp(context, 10),
-                                    fontWeight: FontWeight.w300,
-                                  ),
-                                ),
-                                SizedBox(height: healthDp(context, 10)),
-                                Text(
-                                  '입력하신 정보가 부정확할 경우 환불이 지연되거나 처리되지 않을 수 있으며, 이에 대한 책임은 입력자 본인에게 있습니다.',
-                                  style: TextStyle(
-                                    color: const Color(0xFF898686),
-                                    fontSize: healthSp(context, 10),
-                                    fontWeight: FontWeight.w300,
-                                    height: 1.1,
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
-                        ),
-                        SafeArea(
-                          top: false,
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              healthDp(context, 20),
-                              healthDp(context, 10),
-                              healthDp(context, 20),
-                              healthDp(context, 10),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: _RefundFormButton(
-                                    label: '취소',
-                                    filled: false,
-                                    onTap: () => Navigator.pop(context),
-                                  ),
+                            SafeArea(
+                              top: false,
+                              child: Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  healthDp(context, 20),
+                                  healthDp(context, 10),
+                                  healthDp(context, 20),
+                                  healthDp(context, 10),
                                 ),
-                                SizedBox(width: healthDp(context, 20)),
-                                Expanded(
-                                  child: _RefundFormButton(
-                                    label: '확인',
-                                    filled: true,
-                                    enabled: _canSubmit && !_saving,
-                                    onTap: _submit,
-                                  ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: _RefundFormButton(
+                                        label: '취소',
+                                        filled: false,
+                                        onTap: () => Navigator.pop(context),
+                                      ),
+                                    ),
+                                    SizedBox(width: healthDp(context, 20)),
+                                    Expanded(
+                                      child: _RefundFormButton(
+                                        label: '확인',
+                                        filled: true,
+                                        enabled: _canSubmit && !_saving,
+                                        onTap: _submit,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
-                          ),
-                        ),
-                      ],
-                    )
+                          ],
+                        )
               : CenteredEmptyState(
                   iconWidget: CenteredEmptyState.assetIcon(
                     context,

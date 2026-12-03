@@ -380,6 +380,7 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
                       fontSize: healthSp(context, 12),
                       fontFamily: 'Gmarket Sans TTF',
                       fontWeight: FontWeight.w500,
+                      height: 1.0,
                     ),
                   ),
                 ],

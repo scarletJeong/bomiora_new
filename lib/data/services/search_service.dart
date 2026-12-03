@@ -227,7 +227,8 @@ class SearchService {
       prescriptionTotal: _sectionTotal(rx, apiRxItems.length),
       storeTotal: _sectionTotal(store, apiStoreItems.length),
       eventTotal: _sectionTotal(event, apiEventItems.length),
-      announcementTotal: _sectionTotal(announcement, apiAnnouncementItems.length),
+      announcementTotal:
+          _sectionTotal(announcement, apiAnnouncementItems.length),
       contentTotal: _sectionTotal(content, contentItems.length),
     );
   }

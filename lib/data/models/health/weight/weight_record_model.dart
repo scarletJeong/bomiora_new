@@ -162,8 +162,10 @@ class WeightRecord {
       height: height ?? this.height,
       bmi: bmi ?? this.bmi,
       notes: notes ?? this.notes,
-      frontImagePath: clearFrontImage ? null : (frontImagePath ?? this.frontImagePath),
-      sideImagePath: clearSideImage ? null : (sideImagePath ?? this.sideImagePath),
+      frontImagePath:
+          clearFrontImage ? null : (frontImagePath ?? this.frontImagePath),
+      sideImagePath:
+          clearSideImage ? null : (sideImagePath ?? this.sideImagePath),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

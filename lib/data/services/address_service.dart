@@ -13,7 +13,8 @@ class AddressListLoad {
 
   const AddressListLoad._(this.ok, this.items);
 
-  const AddressListLoad.ok(List<Map<String, dynamic>> items) : this._(true, items);
+  const AddressListLoad.ok(List<Map<String, dynamic>> items)
+      : this._(true, items);
 
   static const failed = AddressListLoad._(false, <Map<String, dynamic>>[]);
 }
@@ -189,7 +190,8 @@ class AddressService {
     }
   }
 
-  static Future<List<Map<String, dynamic>>> _fetchAddressList(String mbId) async {
+  static Future<List<Map<String, dynamic>>> _fetchAddressList(
+      String mbId) async {
     final response = await ApiClient.get('/api/user/address?mbId=$mbId');
     if (response.statusCode != 200) {
       throw StateError('배송지 조회에 실패했습니다. (${response.statusCode})');
@@ -334,8 +336,11 @@ class AddressService {
       final response = await ApiClient.post('/api/user/address', addressData);
 
       final data = _decodeBody(response.body);
-      if (response.statusCode == 200 && data is Map && data['success'] != false) {
-        final mbId = (addressData['mbId'] ?? addressData['mb_id'] ?? '').toString();
+      if (response.statusCode == 200 &&
+          data is Map &&
+          data['success'] != false) {
+        final mbId =
+            (addressData['mbId'] ?? addressData['mb_id'] ?? '').toString();
         _rememberSaved(mbId, data['data']);
 
         return {
@@ -378,8 +383,11 @@ class AddressService {
           await ApiClient.put('/api/user/address/$id', addressData);
 
       final data = _decodeBody(response.body);
-      if (response.statusCode == 200 && data is Map && data['success'] != false) {
-        final mbId = (addressData['mbId'] ?? addressData['mb_id'] ?? '').toString();
+      if (response.statusCode == 200 &&
+          data is Map &&
+          data['success'] != false) {
+        final mbId =
+            (addressData['mbId'] ?? addressData['mb_id'] ?? '').toString();
         _rememberSaved(mbId, data['data'], replaceId: id);
 
         return {
@@ -420,7 +428,9 @@ class AddressService {
           await ApiClient.delete('/api/user/address/$id?mbId=$mbId');
 
       final data = _decodeBody(response.body);
-      if (response.statusCode == 200 && data is Map && data['success'] != false) {
+      if (response.statusCode == 200 &&
+          data is Map &&
+          data['success'] != false) {
         removeFromCache(mbId, id);
 
         return {
@@ -465,7 +475,9 @@ class AddressService {
       );
 
       final data = _decodeBody(response.body);
-      if (response.statusCode == 200 && data is Map && data['success'] != false) {
+      if (response.statusCode == 200 &&
+          data is Map &&
+          data['success'] != false) {
         invalidate(mbId);
         return {
           'success': true,

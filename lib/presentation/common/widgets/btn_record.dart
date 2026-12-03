@@ -11,10 +11,13 @@ class BtnRecord extends StatelessWidget {
   final double? borderRadius;
   final double? elevation;
   final bool isLoading;
+
   /// null이면 [healthSp] 16 + Gmarket 미적용 기본. 화면에서 [TextStyle] 넘길 때 사용.
   final TextStyle? textStyle;
+
   /// null이면 [TextScaler.noScaling] — [healthSp]와 이중 스케일 방지. 시스템 스케일 쓰려면 명시 전달.
   final TextScaler? labelTextScaler;
+
   /// null이면 375 기준 38 ([healthDp]).
   final double? minimumHeight;
 
@@ -63,8 +66,7 @@ class BtnRecord extends StatelessWidget {
                 width: healthDp(context, 20),
                 child: CircularProgressIndicator(
                   strokeWidth: healthDp(context, 2),
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(Colors.white),
+                  valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
               )
             : Text(

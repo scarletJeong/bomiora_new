@@ -25,7 +25,7 @@ const int _kMaxAddresses = 10;
 /// 배송지 변경 팝업 (목록 선택형).
 ///
 /// - [orderId]가 없으면 결제(체크아웃) 모드: 선택한 배송지 Map을 그대로 pop.
-/// - [orderId]가 있으면 주문 모드: [order_service.OrderService.changeDeliveryAddress] 호출 후 성공 여부(bool) pop.
+/// - [orderId]가 있으면 주문 모드: [order_service.OrderService.changeDeliveryAddress] 호출 후 성공 시 선택한 배송지 Map을 pop(취소 시 false).
 class DeliveryAddressChangePopup extends StatefulWidget {
   final String? orderId;
 
@@ -66,12 +66,33 @@ class _DeliveryAddressChangePopupState
     _loadData();
   }
 
-  Future<void> _loadData({int? preferSelectId, bool forceRefresh = false}) async {
+  Future<void> _loadData(
+      {int? preferSelectId, bool forceRefresh = false}) async {
     final user = await AuthService.getUser();
     if (user == null) {
       if (!mounted) return;
       setState(() => _isLoading = false);
       return;
+    }
+
+    final hasInitialHint = widget.initiallySelectedAddress != null &&
+        widget.initiallySelectedAddress!.isNotEmpty;
+    // 현재 배송지 힌트가 없는 주문 모드만 주문 조회가 필요 — 목록 조회와 병렬로 시작
+    final orderFuture = (!widget._isCheckoutMode && !hasInitialHint)
+        ? _fetchOrderDetail(user.id)
+        : null;
+
+    // 캐시된 목록이 있으면 네트워크를 기다리지 않고 바로 보여 준다.
+    if (!forceRefresh && preferSelectId == null && _addresses.isEmpty) {
+      final cached = AddressService.peekAddressList(user.id);
+      if (cached != null && cached.isNotEmpty && mounted) {
+        setState(() {
+          _addresses = cached;
+          _selectedAddressId = _matchInitiallySelectedAddressId();
+          _listFailed = false;
+          _isLoading = false;
+        });
+      }
     }
 
     final loaded = await AddressService.loadAddresses(
@@ -104,12 +125,10 @@ class _DeliveryAddressChangePopupState
       // 기존 선택 유지
     } else {
       var matchedId = _matchInitiallySelectedAddressId();
-      final hasInitial = widget.initiallySelectedAddress != null &&
-          widget.initiallySelectedAddress!.isNotEmpty;
       // 주문 모드인데 현재 배송지 힌트가 없으면 주문 수령지로 맞춘다.
       // 기본배송지라는 이유만으로 선택(핑크)하지 않는다.
-      if (matchedId == null && !hasInitial && !widget._isCheckoutMode) {
-        matchedId = await _matchOrderRecipientId(user.id);
+      if (matchedId == null && orderFuture != null) {
+        matchedId = await _matchOrderRecipientId(orderFuture);
         if (!mounted) return;
       }
       _selectedAddressId = matchedId;
@@ -178,7 +197,7 @@ class _DeliveryAddressChangePopupState
       final aName = _addrField(a, 'adName');
       final aHp = _addrField(a, 'adHp').replaceAll(RegExp(r'\D'), '');
       final aAddr1 = _normText(_addrField(a, 'adAddr1'));
-      final aAddr2 = _normText(_addrField(a, 'adAddr2'));
+      final aAddr2 = _detailAddrOf(a);
       final id = _asAddressId(a['adId']);
       if (id == null) continue;
 
@@ -210,8 +229,7 @@ class _DeliveryAddressChangePopupState
   }) {
     if (orderAddr1.isEmpty && orderAddr2.isEmpty) return 0;
     if (orderAddr1 == cardAddr1 && orderAddr2 == cardAddr2) return 100;
-    if (orderAddr1 == cardAddr1 &&
-        (orderAddr2.isEmpty || cardAddr2.isEmpty)) {
+    if (orderAddr1 == cardAddr1 && (orderAddr2.isEmpty || cardAddr2.isEmpty)) {
       return 80;
     }
     final combined = '$cardAddr1$cardAddr2';
@@ -225,7 +243,7 @@ class _DeliveryAddressChangePopupState
     return 0;
   }
 
-  Future<int?> _matchOrderRecipientId(String mbId) async {
+  Future<OrderDetailModel?> _fetchOrderDetail(String mbId) async {
     final orderId = widget.orderId?.trim() ?? '';
     if (orderId.isEmpty) return null;
     try {
@@ -235,17 +253,29 @@ class _DeliveryAddressChangePopupState
       );
       if (result['success'] != true) return null;
       final order = result['order'];
-      if (order is! OrderDetailModel) return null;
-      return _matchRecipientAddressId(
-        name: order.recipientName,
-        phone: order.recipientPhone,
-        addr1: order.recipientAddress,
-        addr2: order.recipientAddressDetail,
-      );
+      return order is OrderDetailModel ? order : null;
     } catch (_) {
       return null;
     }
   }
+
+  Future<int?> _matchOrderRecipientId(
+    Future<OrderDetailModel?> orderFuture,
+  ) async {
+    final order = await orderFuture;
+    if (order == null) return null;
+    return _matchRecipientAddressId(
+      name: order.recipientName,
+      phone: order.recipientPhone,
+      addr1: order.recipientAddress,
+      addr2: order.recipientAddressDetail,
+    );
+  }
+
+  /// 주문(od_addr2 + od_addr3)과 비교할 수 있게 상세주소를 합친다.
+  String _detailAddrOf(Map<String, dynamic> m) => _normText(
+        '${_addrField(m, 'adAddr2')} ${_addrField(m, 'adAddr3')}',
+      );
 
   int? _matchRecipientAddressId({
     required String name,
@@ -265,7 +295,7 @@ class _DeliveryAddressChangePopupState
       final aName = _addrField(a, 'adName');
       final aPhone = _addrField(a, 'adHp').replaceAll(RegExp(r'\D'), '');
       final a1 = _normText(_addrField(a, 'adAddr1'));
-      final a2 = _normText(_addrField(a, 'adAddr2'));
+      final a2 = _detailAddrOf(a);
       final id = _asAddressId(a['adId']);
       if (id == null) continue;
       final nameOk = oName.isEmpty || oName == aName;
@@ -299,40 +329,51 @@ class _DeliveryAddressChangePopupState
       return;
     }
 
-    setState(() => _isSubmitting = true);
-
-    final user = await AuthService.getUser();
-    if (user == null) {
-      if (!mounted) return;
-      setState(() => _isSubmitting = false);
-      return;
-    }
-
-    final result = await order_service.OrderService.changeDeliveryAddress(
-      odId: widget.orderId!,
-      mbId: user.id,
-      addressId: _selectedAddressId!,
+    // 저장 응답을 기다리지 않고 바로 닫는다. 선택한 배송지와 저장 결과
+    // (`saved`: 성공이면 null, 실패면 사유)를 돌려줘 호출 측이 화면을 먼저 바꾼다.
+    final addressId = _selectedAddressId!;
+    final selected = Map<String, dynamic>.from(
+      _addresses.firstWhere(
+        (a) => _asAddressId(a['adId']) == addressId,
+        orElse: () => <String, dynamic>{'adId': addressId},
+      ),
     );
-    if (result['success'] == true) {
-      if (!mounted) return;
-      setState(() => _isSubmitting = false);
-      Navigator.pop(context, true);
-      return;
-    }
+    selected['saved'] = _saveInBackground(addressId);
+    Navigator.pop(context, selected);
+  }
 
-    final reason = result['message']?.toString().trim() ?? '';
-    await FailureLog.record(
-      code: 'payment.complete.address',
-      mbId: user.id,
-      reason: reason.isEmpty ? '배송지를 바꾸지 못했습니다.' : reason,
-      detail: {
-        'orderId': widget.orderId,
-        'addressId': _selectedAddressId,
-      },
-    );
-    if (!mounted) return;
-    setState(() => _isSubmitting = false);
-    AppToastOverlay.show(context, '배송지를 바꾸지 못했습니다.');
+  /// 성공이면 null, 실패면 사용자에게 보여 줄 사유.
+  Future<String?> _saveInBackground(int addressId) async {
+    final orderId = widget.orderId!;
+    const fallback = '배송지를 바꾸지 못했습니다.';
+    try {
+      final user = await AuthService.getUser();
+      if (user == null) return '로그인이 필요합니다.';
+
+      final result = await order_service.OrderService.changeDeliveryAddress(
+        odId: orderId,
+        mbId: user.id,
+        addressId: addressId,
+      );
+      if (result['success'] == true) return null;
+
+      final reason = result['message']?.toString().trim() ?? '';
+      await FailureLog.record(
+        code: 'payment.complete.address',
+        mbId: user.id,
+        reason: reason.isEmpty ? fallback : reason,
+        detail: {'orderId': orderId, 'addressId': addressId},
+      );
+      return reason.isEmpty ? fallback : reason;
+    } catch (e) {
+      await FailureLog.record(
+        code: 'payment.complete.address',
+        mbId: '',
+        reason: e.toString(),
+        detail: {'orderId': orderId, 'addressId': addressId},
+      );
+      return fallback;
+    }
   }
 
   Future<void> _openAddressForm({Map<String, dynamic>? existing}) async {
@@ -669,7 +710,8 @@ class _DeliveryAddressChangePopupState
                         Column(
                           children: [
                             for (var i = 0; i < _addresses.length; i++) ...[
-                              if (i > 0) SizedBox(height: healthDp(context, 12)),
+                              if (i > 0)
+                                SizedBox(height: healthDp(context, 12)),
                               _buildAddressCard(context, _addresses[i]),
                             ],
                           ],

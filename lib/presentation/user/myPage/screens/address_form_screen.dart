@@ -170,9 +170,8 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
 
     final subject = address.subject.trim();
     _nameController.text = address.name.trim();
-    final rawPhone = address.phone.trim().isNotEmpty
-        ? address.phone
-        : address.tel;
+    final rawPhone =
+        address.phone.trim().isNotEmpty ? address.phone : address.tel;
     final phoneDigits = rawPhone.replaceAll(RegExp(r'\D'), '');
     _phoneController.text =
         phoneDigits.length > 11 ? phoneDigits.substring(0, 11) : phoneDigits;
@@ -446,7 +445,8 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
       if (widget.address != null) {
         if (editingId == null) {
           if (!mounted) return;
-          AppToastOverlay.showAlert(context, AddressService.saveFailureFallback);
+          AppToastOverlay.showAlert(
+              context, AddressService.saveFailureFallback);
           return;
         }
         result = await AddressService.updateAddress(editingId, addressData);

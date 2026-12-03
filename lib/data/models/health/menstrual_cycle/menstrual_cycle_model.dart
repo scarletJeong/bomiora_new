@@ -7,6 +7,7 @@ class MenstrualCycleRecord {
   final DateTime lastPeriodStart; // 마지막 생리 시작일
   /// 표시용(수정 가능, 계산엔 영향 없음)
   final DateTime? periodStartDate;
+
   /// 표시용(수정 가능, 계산엔 영향 없음)
   final DateTime? periodEndDate;
   final int cycleLength; // 생리주기 길이 (일)
@@ -148,8 +149,10 @@ class MenstrualCycleRecord {
       if (id != null) 'id': id,
       'mb_id': mbId,
       'last_period_start': _formatDateOnly(lastPeriodStart),
-      if (periodStartDate != null) 'period_start_date': _formatDateOnly(periodStartDate!),
-      if (periodEndDate != null) 'period_end_date': _formatDateOnly(periodEndDate!),
+      if (periodStartDate != null)
+        'period_start_date': _formatDateOnly(periodStartDate!),
+      if (periodEndDate != null)
+        'period_end_date': _formatDateOnly(periodEndDate!),
       'cycle_length': cycleLength,
       'period_length': periodLength,
       if (notes != null && notes!.isNotEmpty) 'notes': notes,
@@ -163,8 +166,10 @@ class MenstrualCycleRecord {
       lastPeriodStart: _parseDateOnly(
               json['last_period_start'] ?? json['lastPeriodStart']) ??
           DateTime.now(),
-      periodStartDate: _parseDateOnly(json['period_start_date'] ?? json['periodStartDate']),
-      periodEndDate: _parseDateOnly(json['period_end_date'] ?? json['periodEndDate']),
+      periodStartDate:
+          _parseDateOnly(json['period_start_date'] ?? json['periodStartDate']),
+      periodEndDate:
+          _parseDateOnly(json['period_end_date'] ?? json['periodEndDate']),
       cycleLength: _parseInt(json['cycle_length'] ?? json['cycleLength']) ?? 28,
       periodLength:
           _parseInt(json['period_length'] ?? json['periodLength']) ?? 5,
@@ -177,7 +182,6 @@ class MenstrualCycleRecord {
           : null,
     );
   }
-
 
   // 생리주기 날짜 Date 응답/요청 형식 변환
   static DateTime? _parseDateOnly(dynamic value) {
@@ -216,9 +220,7 @@ class MenstrualCycleRecord {
         return String.fromCharCodes(codes);
       }
 
-      final dynamic nested = value['value'] ??
-          value['text'] ??
-          value['name'];
+      final dynamic nested = value['value'] ?? value['text'] ?? value['name'];
       if (nested is String) return nested;
       return nested?.toString();
     }
@@ -262,7 +264,9 @@ class MenstrualCycleRecord {
 
   /// 달력 표시용 시작일(없으면 계산용 lastPeriodStart)
   DateTime get displayPeriodStart =>
-      periodStartDate ?? DateTime(lastPeriodStart.year, lastPeriodStart.month, lastPeriodStart.day);
+      periodStartDate ??
+      DateTime(
+          lastPeriodStart.year, lastPeriodStart.month, lastPeriodStart.day);
 
   /// 달력 표시용 종료일(없으면 계산용 periodLength로 계산)
   DateTime get displayPeriodEnd {
@@ -280,10 +284,10 @@ class MenstrualCycleRecord {
 
 // 생리주기 단계 열거형
 enum MenstrualPhase {
-  menstrual,   // 생리 중 (1~5일)
-  follicular,  // 생리 후
-  ovulation,   // 배란기
-  luteal,      // 생리 전
+  menstrual, // 생리 중 (1~5일)
+  follicular, // 생리 후
+  ovulation, // 배란기
+  luteal, // 생리 전
 }
 
 /// 생리주기 단계별 추천 탭 이동 대상
@@ -347,8 +351,7 @@ class MenstrualPhaseInfo {
           ),
           bomioraPick: MenstrualPhaseTip(
             label: MenstrualPhaseTip.bomioraPickLabel,
-            message:
-                '무리한 다이어트·과한 운동은 잠시 쉬고, 수분과 수면만 챙겨보세요.',
+            message: '무리한 다이어트·과한 운동은 잠시 쉬고, 수분과 수면만 챙겨보세요.',
             linkTarget: MenstrualPhaseLinkTarget.generalDietProducts,
           ),
         );
@@ -359,14 +362,12 @@ class MenstrualPhaseInfo {
           description: '6~14일',
           conditionCheck: MenstrualPhaseTip(
             label: MenstrualPhaseTip.conditionCheckLabel,
-            message:
-                '목표 체중·걸음 목표를 다시 맞추고, 식단·운동 루틴을 시작하기 좋아요.',
+            message: '목표 체중·걸음 목표를 다시 맞추고, 식단·운동 루틴을 시작하기 좋아요.',
             linkTarget: MenstrualPhaseLinkTarget.healthGoal,
           ),
           bomioraPick: MenstrualPhaseTip(
             label: MenstrualPhaseTip.bomioraPickLabel,
-            message:
-                '체형 관리를 새로 시작한다면 보미 다이어트환·맞춤 단계를 함께 살펴보세요.',
+            message: '체형 관리를 새로 시작한다면 보미 다이어트환·맞춤 단계를 함께 살펴보세요.',
             linkTarget: MenstrualPhaseLinkTarget.prescriptionDietProducts,
           ),
         );
@@ -377,8 +378,7 @@ class MenstrualPhaseInfo {
           description: '15~17일',
           conditionCheck: MenstrualPhaseTip(
             label: MenstrualPhaseTip.conditionCheckLabel,
-            message:
-                '가벼운 활동과 함께 건강기록을 꾸준히 남기면 다음 생리 전 변화를 비교하기 쉬워요.',
+            message: '가벼운 활동과 함께 건강기록을 꾸준히 남기면 다음 생리 전 변화를 비교하기 쉬워요.',
             linkTarget: MenstrualPhaseLinkTarget.mealRecord,
           ),
           bomioraPick: MenstrualPhaseTip(
@@ -398,8 +398,7 @@ class MenstrualPhaseInfo {
           ),
           bomioraPick: MenstrualPhaseTip(
             label: MenstrualPhaseTip.bomioraPickLabel,
-            message:
-                '몸이 무겁고 붓는 느낌이 들 때는 가벼운 루틴과 디톡스·관리 상품을 함께 고려해보세요.',
+            message: '몸이 무겁고 붓는 느낌이 들 때는 가벼운 루틴과 디톡스·관리 상품을 함께 고려해보세요.',
             linkTarget: MenstrualPhaseLinkTarget.prescriptionDetoxProducts,
           ),
         );

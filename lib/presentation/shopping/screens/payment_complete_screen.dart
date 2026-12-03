@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/logging/failure_log.dart';
 import '../../../data/models/delivery/delivery_model.dart';
+import '../../../data/services/address_service.dart';
 import '../../../data/services/auth_service.dart';
+import '../../../data/services/shop_default_service.dart';
 import '../../../data/services/delivery_service.dart' as delivery;
 import '../../common/widgets/app_toast_overlay.dart';
 import '../../common/widgets/centered_empty_state.dart';
@@ -57,6 +59,15 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
   void initState() {
     super.initState();
     _loadOrder();
+    // 예약시간 변경 팝업이 바로 뜨도록 설정·배송지 목록을 미리 받아 둔다.
+    unawaited(ShopDefaultService.getReservationSettings());
+    unawaited(_warmAddressList());
+  }
+
+  Future<void> _warmAddressList() async {
+    final user = await AuthService.getUser();
+    if (user == null || user.id.trim().isEmpty) return;
+    await AddressService.loadAddresses(user.id);
   }
 
   @override
@@ -295,9 +306,8 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
 
   void _continueShopping(OrderDetailModel order) {
     // 비대면 → /product/, 일반 → /product-general/
-    final route = _isPrescriptionPurchase(order)
-        ? '/product/'
-        : '/product-general/';
+    final route =
+        _isPrescriptionPurchase(order) ? '/product/' : '/product-general/';
     Navigator.pushNamedAndRemoveUntil(
       context,
       route,
@@ -323,14 +333,46 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
   }
 
   Future<void> _openDeliveryAddressChange() async {
-    final result = await showDialog<bool>(
+    final current = _order;
+    final result = await showDialog<dynamic>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => DeliveryAddressChangePopup(orderId: widget.orderId),
+      builder: (ctx) => DeliveryAddressChangePopup(
+        orderId: widget.orderId,
+        // 현재 주문 배송지를 넘겨 목록에서 바로 선택 표시 (주문 재조회 생략)
+        initiallySelectedAddress: current == null
+            ? null
+            : {
+                'adName': current.recipientName,
+                'adHp': current.recipientPhone,
+                'adAddr1': current.recipientAddress,
+                'adAddr2': current.recipientAddressDetail,
+              },
+      ),
     );
-    if (result == true && mounted) {
-      await _loadOrder();
-    }
+    if (!mounted || result == null || result == false) return;
+
+    // 저장 응답을 기다리지 않고 선택한 배송지로 화면을 먼저 갱신
+    if (result is! Map || current == null) return;
+    String field(String key) => (result[key] ?? '').toString().trim();
+    final phone = field('adHp').isNotEmpty ? field('adHp') : field('adTel');
+    setState(() {
+      _order = current.copyWith(
+        recipientName: field('adName'),
+        recipientPhone: phone,
+        recipientAddress: field('adAddr1'),
+        recipientAddressDetail:
+            '${field('adAddr2')} ${field('adAddr3')}'.trim(),
+      );
+    });
+    AppToastOverlay.show(context, '배송지가 변경되었습니다.');
+
+    final savedFuture = result['saved'];
+    final failure = savedFuture is Future<String?> ? await savedFuture : null;
+    if (failure == null || !mounted) return;
+    // 저장 실패 — 원래 배송지로 되돌리고 사유 안내
+    setState(() => _order = current);
+    AppToastOverlay.showAlert(context, failure);
   }
 
   Future<void> _cancelOrder(OrderDetailModel order) async {
@@ -390,9 +432,23 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
       },
     );
 
-    if (changeResult != null && mounted) {
-      await _loadOrder();
-    }
+    if (changeResult == null || !mounted) return;
+
+    // 저장 응답을 기다리지 않고 화면의 예약 일정을 먼저 바꾼다.
+    setState(() {
+      _order = order.copyWith(
+        reservationDate: changeResult.dateYmd,
+        reservationTime: changeResult.time,
+        reservationEndTime: changeResult.endTime,
+      );
+    });
+    AppToastOverlay.show(context, '예약시간이 변경되었습니다.');
+
+    final saved = await (changeResult.saved ?? Future<bool>.value(true));
+    if (saved || !mounted) return;
+    // 저장 실패 — 원래 일정으로 되돌리고 안내
+    setState(() => _order = order);
+    AppToastOverlay.showAlert(context, '예약 시간을 바꾸지 못했습니다.');
   }
 
   @override
@@ -414,8 +470,7 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
             title: isRx
                 ? (awaiting
                     ? '진료 예약 중_ 04 결제대기중'
-                    : (_order != null &&
-                            _isVirtualAccountOrder(_order!)
+                    : (_order != null && _isVirtualAccountOrder(_order!)
                         ? '진료 예약 완료_ 05 결제완료'
                         : '진료 예약 완료_ 04 예약완료'))
                 : (awaiting ? '결제대기중' : '주문완료'),

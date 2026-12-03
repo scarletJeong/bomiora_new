@@ -105,7 +105,8 @@ class PointInfoBottomUp extends StatelessWidget {
     );
   }
 
-  Widget _line(BuildContext context, String text, {Color color = const Color(0xFF1A1A1E)}) {
+  Widget _line(BuildContext context, String text,
+      {Color color = const Color(0xFF1A1A1E)}) {
     return SizedBox(
       width: double.infinity,
       child: Text(

@@ -109,7 +109,8 @@ class WeightRepository {
   }
 
   // 체중 기록 수정
-  static Future<HealthSaveResult> updateWeightRecord(WeightRecord record) async {
+  static Future<HealthSaveResult> updateWeightRecord(
+      WeightRecord record) async {
     try {
       if (record.id == null) {
         return const HealthSaveResult(success: false);

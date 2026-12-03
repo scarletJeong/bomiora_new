@@ -335,7 +335,8 @@ class _KeyboardLiftScrollPhysics extends ScrollPhysics {
 
   @override
   _KeyboardLiftScrollPhysics applyTo(ScrollPhysics? ancestor) {
-    return _KeyboardLiftScrollPhysics(extra: extra, parent: buildParent(ancestor));
+    return _KeyboardLiftScrollPhysics(
+        extra: extra, parent: buildParent(ancestor));
   }
 
   bool get _holding => extra.hold || _keyboardLiftHold;
@@ -350,22 +351,22 @@ class _KeyboardLiftScrollPhysics extends ScrollPhysics {
 
   @override
   double applyBoundaryConditions(ScrollMetrics position, double value) {
-    if (_holding &&
-        position.axis == Axis.vertical &&
-        value < position.pixels) {
+    if (_holding && position.axis == Axis.vertical && value < position.pixels) {
       return value - position.pixels;
     }
     if (position.axis != Axis.vertical || _slack <= 0) {
       return super.applyBoundaryConditions(position, value);
     }
     final max = _max(position);
-    if (value < position.pixels && position.pixels <= position.minScrollExtent) {
+    if (value < position.pixels &&
+        position.pixels <= position.minScrollExtent) {
       return value - position.pixels;
     }
     if (max <= position.pixels && position.pixels < value) {
       return value - position.pixels;
     }
-    if (value < position.minScrollExtent && position.minScrollExtent < position.pixels) {
+    if (value < position.minScrollExtent &&
+        position.minScrollExtent < position.pixels) {
       return value - position.minScrollExtent;
     }
     if (position.pixels < max && max < value) {
@@ -375,7 +376,8 @@ class _KeyboardLiftScrollPhysics extends ScrollPhysics {
   }
 
   @override
-  Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
+  Simulation? createBallisticSimulation(
+      ScrollMetrics position, double velocity) {
     // jumpTo 가 본문 끝을 넘기면 velocity 0 으로 되감기 시뮬레이션이 붙는다.
     // 입력 중에는 그 되감기를 막아야 칸이 키보드 아래로 돌아가지 않는다.
     if (_holding && position.axis == Axis.vertical && velocity <= 0) {
@@ -531,20 +533,18 @@ _KeyboardCover _keyboardCoverOf(
   // 화면 높이가 이미 보이는 영역과 같으면 키보드는 레이아웃 밖에 있다.
   // 그때 키보드 높이를 한 번 더 빼면 입력칸이 화면 위로 올라간다.
   final hasVisible = overlap.visibleHeight > 1;
-  final viewAlreadyFits =
-      hasVisible && (screenHeight - visible).abs() < 48;
+  final viewAlreadyFits = hasVisible && (screenHeight - visible).abs() < 48;
   final keyboardForLayout = viewAlreadyFits ? 0.0 : keyboard;
 
-  final accessory = kIsWeb &&
-          webPreferKeyboardAccessory() &&
-          (editing || keyboard > 1)
-      ? _kWebAccessoryBar
-      : 0.0;
-  final reserve = (keyboardForLayout > 1 || accessory > 0)
-      ? _kFieldGap + accessory
-      : 0.0;
+  final accessory =
+      kIsWeb && webPreferKeyboardAccessory() && (editing || keyboard > 1)
+          ? _kWebAccessoryBar
+          : 0.0;
+  final reserve =
+      (keyboardForLayout > 1 || accessory > 0) ? _kFieldGap + accessory : 0.0;
 
-  var viewBottom = screenHeight - (keyboardForLayout > 1 ? keyboardForLayout : 0);
+  var viewBottom =
+      screenHeight - (keyboardForLayout > 1 ? keyboardForLayout : 0);
   if (hasVisible) {
     viewBottom = math.min(viewBottom, overlap.visibleHeight);
   }

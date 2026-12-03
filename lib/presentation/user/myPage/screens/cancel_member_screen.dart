@@ -6,6 +6,7 @@ import '../../../common/widgets/acknowledge_alert_dialog.dart';
 import '../../../common/widgets/mobile_layout_wrapper.dart';
 import '../../../health/health_common/health_responsive_scale.dart';
 import '../../../health/health_common/widgets/health_app_bar.dart';
+
 /// 회원탈퇴 화면
 class CancelMemberScreen extends StatefulWidget {
   const CancelMemberScreen({super.key});
@@ -218,161 +219,161 @@ class _CancelMemberScreenState extends State<CancelMemberScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                Padding(
-                  padding: EdgeInsets.only(
-                    bottom: healthDp(context, 12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: healthDp(context, 64),
-                        height: healthDp(context, 64),
-                        decoration: ShapeDecoration(
-                          color: const Color(0x19FF5A8D),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(9999),
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          Icons.error_outline,
-                          color: const Color(0xFFFF5A8D),
-                          size: healthDp(context, 30),
-                        ),
+                    Padding(
+                      padding: EdgeInsets.only(
+                        bottom: healthDp(context, 12),
                       ),
-                      SizedBox(height: healthDp(context, 10)),
-                      Text(
-                        '탈퇴 전 꼭 확인해 주세요',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: const Color(0xFFFF4F87),
-                          fontSize: healthSp(context, 12),
-                          fontFamily: 'Gmarket Sans TTF',
-                          fontWeight: FontWeight.w500,
-                          height: 1.50,
-                          letterSpacing: healthSp(context, -0.13),
-                        ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.only(top: healthDp(context, 5)),
-                        child: Text(
-                          '사라지는 혜택과 내역이 있어요',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: const Color(0xFF19191B),
-                            fontSize: healthSp(context, 18),
-                            fontFamily: 'Gmarket Sans TTF',
-                            fontWeight: FontWeight.w500,
-                            height: 1.50,
-                            letterSpacing: healthSp(context, -0.96),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.only(top: healthDp(context, 0)),
-                        child: Text(
-                          '탈퇴하면 아래 정보는 즉시 삭제되고 다시 복구할 수 없습니다.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: const Color(0xFF79797F),
-                            fontSize: healthSp(context, 11),
-                            fontFamily: 'Gmarket Sans TTF',
-                            fontWeight: FontWeight.w300,
-                            height: 1.60,
-                            letterSpacing: healthSp(context, -0.38),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: healthDp(context, 14)),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _MetricCard(
-                        title: '보유 쿠폰',
-                        valueText: _couponLoading
-                            ? '…'
-                            : _couponFailed
-                                ? '다시 시도'
-                                : '$_couponCount',
-                        unitText: _couponFailed ? '' : '장',
-                        onTap: _couponFailed ? _loadCouponCount : null,
-                      ),
-                    ),
-                    SizedBox(width: healthDp(context, 16)),
-                    Expanded(
-                      child: _MetricCard(
-                        title: '보유 포인트',
-                        valueText: _pointLoading
-                            ? '…'
-                            : _pointFailed
-                                ? '다시 시도'
-                                : PointService.formatPoint(_pointBalance),
-                        unitText: _pointFailed ? '' : 'P',
-                        onTap: _pointFailed ? _loadPointBalance : null,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: healthDp(context, 14)),
-                _ProgressCard(
-                  loading: _progressLoading,
-                  failed: _progressFailed,
-                  paymentWaiting: _paymentWaiting,
-                  paid: _paid,
-                  preparing: _preparing,
-                  consultationDone: _consultationDone,
-                  ongoingReservation: _ongoingReservation,
-                  onRetry: _progressFailed ? _loadWithdrawProgress : null,
-                ),
-                SizedBox(height: healthDp(context, 14)),
-                InkWell(
-                  onTap: () => setState(() => _agreed = !_agreed),
-                  borderRadius: BorderRadius.circular(healthDp(context, 8)),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: healthDp(context, 20),
-                        height: healthDp(context, 20),
-                        decoration: ShapeDecoration(
-                          color: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            side: BorderSide(
-                              width: healthDp(context, 1),
-                              color: const Color(0xFFD2D2D2),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: healthDp(context, 64),
+                            height: healthDp(context, 64),
+                            decoration: ShapeDecoration(
+                              color: const Color(0x19FF5A8D),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(9999),
+                              ),
                             ),
-                            borderRadius:
-                                BorderRadius.circular(healthDp(context, 4)),
+                            alignment: Alignment.center,
+                            child: Icon(
+                              Icons.error_outline,
+                              color: const Color(0xFFFF5A8D),
+                              size: healthDp(context, 30),
+                            ),
+                          ),
+                          SizedBox(height: healthDp(context, 10)),
+                          Text(
+                            '탈퇴 전 꼭 확인해 주세요',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: const Color(0xFFFF4F87),
+                              fontSize: healthSp(context, 12),
+                              fontFamily: 'Gmarket Sans TTF',
+                              fontWeight: FontWeight.w500,
+                              height: 1.50,
+                              letterSpacing: healthSp(context, -0.13),
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(top: healthDp(context, 5)),
+                            child: Text(
+                              '사라지는 혜택과 내역이 있어요',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: const Color(0xFF19191B),
+                                fontSize: healthSp(context, 18),
+                                fontFamily: 'Gmarket Sans TTF',
+                                fontWeight: FontWeight.w500,
+                                height: 1.50,
+                                letterSpacing: healthSp(context, -0.96),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(top: healthDp(context, 0)),
+                            child: Text(
+                              '탈퇴하면 아래 정보는 즉시 삭제되고 다시 복구할 수 없습니다.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: const Color(0xFF79797F),
+                                fontSize: healthSp(context, 11),
+                                fontFamily: 'Gmarket Sans TTF',
+                                fontWeight: FontWeight.w300,
+                                height: 1.60,
+                                letterSpacing: healthSp(context, -0.38),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: healthDp(context, 14)),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _MetricCard(
+                            title: '보유 쿠폰',
+                            valueText: _couponLoading
+                                ? '…'
+                                : _couponFailed
+                                    ? '다시 시도'
+                                    : '$_couponCount',
+                            unitText: _couponFailed ? '' : '장',
+                            onTap: _couponFailed ? _loadCouponCount : null,
                           ),
                         ),
-                        child: _agreed
-                            ? Icon(
-                                Icons.check,
-                                size: healthDp(context, 16),
-                                color: const Color(0xFFFF5A8D),
-                              )
-                            : null,
-                      ),
-                      SizedBox(width: healthDp(context, 10)),
-                      Expanded(
-                        child: Text(
-                          '위 유의사항을 모두 확인하였으며, 이에 동의합니다. (필수)',
-                          style: TextStyle(
-                            color: const Color(0xFF898686),
-                            fontSize: healthSp(context, 12),
-                            fontFamily: 'Gmarket Sans TTF',
-                            fontWeight: FontWeight.w500,
-                            height: 1.5,
+                        SizedBox(width: healthDp(context, 16)),
+                        Expanded(
+                          child: _MetricCard(
+                            title: '보유 포인트',
+                            valueText: _pointLoading
+                                ? '…'
+                                : _pointFailed
+                                    ? '다시 시도'
+                                    : PointService.formatPoint(_pointBalance),
+                            unitText: _pointFailed ? '' : 'P',
+                            onTap: _pointFailed ? _loadPointBalance : null,
                           ),
                         ),
+                      ],
+                    ),
+                    SizedBox(height: healthDp(context, 14)),
+                    _ProgressCard(
+                      loading: _progressLoading,
+                      failed: _progressFailed,
+                      paymentWaiting: _paymentWaiting,
+                      paid: _paid,
+                      preparing: _preparing,
+                      consultationDone: _consultationDone,
+                      ongoingReservation: _ongoingReservation,
+                      onRetry: _progressFailed ? _loadWithdrawProgress : null,
+                    ),
+                    SizedBox(height: healthDp(context, 14)),
+                    InkWell(
+                      onTap: () => setState(() => _agreed = !_agreed),
+                      borderRadius: BorderRadius.circular(healthDp(context, 8)),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: healthDp(context, 20),
+                            height: healthDp(context, 20),
+                            decoration: ShapeDecoration(
+                              color: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                side: BorderSide(
+                                  width: healthDp(context, 1),
+                                  color: const Color(0xFFD2D2D2),
+                                ),
+                                borderRadius:
+                                    BorderRadius.circular(healthDp(context, 4)),
+                              ),
+                            ),
+                            child: _agreed
+                                ? Icon(
+                                    Icons.check,
+                                    size: healthDp(context, 16),
+                                    color: const Color(0xFFFF5A8D),
+                                  )
+                                : null,
+                          ),
+                          SizedBox(width: healthDp(context, 10)),
+                          Expanded(
+                            child: Text(
+                              '위 유의사항을 모두 확인하였으며, 이에 동의합니다. (필수)',
+                              style: TextStyle(
+                                color: const Color(0xFF898686),
+                                fontSize: healthSp(context, 12),
+                                fontFamily: 'Gmarket Sans TTF',
+                                fontWeight: FontWeight.w500,
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
+                    ),
                   ],
                 ),
               ),
@@ -422,7 +423,8 @@ class _CancelMemberScreenState extends State<CancelMemberScreen> {
                       child: SizedBox(
                         height: healthDp(context, 40),
                         child: ElevatedButton(
-                          onPressed: _agreed && _statsReady ? _onNextStep : null,
+                          onPressed:
+                              _agreed && _statsReady ? _onNextStep : null,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFFF5A8D),
                             disabledBackgroundColor: const Color(0xFFD2D2D2),
@@ -475,61 +477,61 @@ class _MetricCard extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-      padding: EdgeInsets.all(healthDp(context, 16)),
-      decoration: ShapeDecoration(
-        color: const Color(0x0CFF5A8D),
-        shape: RoundedRectangleBorder(
-          side: BorderSide(
-            width: healthDp(context, 1),
-            color: const Color(0x19FF5A8D),
-          ),
-          borderRadius: BorderRadius.circular(healthDp(context, 12)),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              color: const Color(0xFF1A1A1A),
-              fontSize: healthSp(context, 10),
-              fontFamily: 'Gmarket Sans TTF',
-              fontWeight: FontWeight.w300,
-              height: 1.33,
-              letterSpacing: 0,
+        padding: EdgeInsets.all(healthDp(context, 16)),
+        decoration: ShapeDecoration(
+          color: const Color(0x0CFF5A8D),
+          shape: RoundedRectangleBorder(
+            side: BorderSide(
+              width: healthDp(context, 1),
+              color: const Color(0x19FF5A8D),
             ),
+            borderRadius: BorderRadius.circular(healthDp(context, 12)),
           ),
-          SizedBox(height: healthDp(context, 4)),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                valueText,
-                style: TextStyle(
-                  color: const Color(0xFFFF5A8D),
-                  fontSize: healthSp(context, 18),
-                  fontFamily: 'Gmarket Sans TTF',
-                  fontWeight: FontWeight.w500,
-                  height: 1.60,
-                ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                color: const Color(0xFF1A1A1A),
+                fontSize: healthSp(context, 10),
+                fontFamily: 'Gmarket Sans TTF',
+                fontWeight: FontWeight.w300,
+                height: 1.33,
+                letterSpacing: 0,
               ),
-              SizedBox(width: healthDp(context, 4)),
-              Text(
-                unitText,
-                style: TextStyle(
-                  color: const Color(0xFF1A1A1A),
-                  fontSize: healthSp(context, 10),
-                  fontFamily: 'Gmarket Sans TTF',
-                  fontWeight: FontWeight.w300,
-                  height: 1.67,
+            ),
+            SizedBox(height: healthDp(context, 4)),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  valueText,
+                  style: TextStyle(
+                    color: const Color(0xFFFF5A8D),
+                    fontSize: healthSp(context, 18),
+                    fontFamily: 'Gmarket Sans TTF',
+                    fontWeight: FontWeight.w500,
+                    height: 1.60,
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
-      ),
+                SizedBox(width: healthDp(context, 4)),
+                Text(
+                  unitText,
+                  style: TextStyle(
+                    color: const Color(0xFF1A1A1A),
+                    fontSize: healthSp(context, 10),
+                    fontFamily: 'Gmarket Sans TTF',
+                    fontWeight: FontWeight.w300,
+                    height: 1.67,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

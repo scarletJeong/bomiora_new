@@ -10,12 +10,16 @@ class PointSettings {
   final int settleMinPoint;
   final int settleMaxPoint;
   final int settlePointUnit;
+
   /// 에스크로 사용 (de_escrow_use)
   final bool escrowUse;
+
   /// 신용카드 무이자할부 (de_card_noint_use)
   final bool cardNointUse;
+
   /// 희망배송일 사용 (de_hope_date_use)
   final bool hopeDateUse;
+
   /// 희망배송일 시작 오프셋 일수 (de_hope_date_after) — 오늘+N ~ 오늘+N+6
   final int hopeDateAfter;
 
@@ -60,7 +64,8 @@ class AppConfigService {
     return settings.usePoint;
   }
 
-  static Future<PointSettings> pointSettings({bool forceRefresh = false}) async {
+  static Future<PointSettings> pointSettings(
+      {bool forceRefresh = false}) async {
     if (!forceRefresh &&
         _settings != null &&
         _cachedAt != null &&
@@ -114,9 +119,8 @@ class AppConfigService {
       }
 
       final unitRaw = asInt(data['de_settle_point_unit'], 100);
-      final unit = (unitRaw == 1 || unitRaw == 10 || unitRaw == 100)
-          ? unitRaw
-          : 100;
+      final unit =
+          (unitRaw == 1 || unitRaw == 10 || unitRaw == 100) ? unitRaw : 100;
       final maxRaw = asInt(data['de_settle_max_point'], 50000);
       return PointSettings(
         usePoint: asBool(data['cf_use_point'], fallback: true),

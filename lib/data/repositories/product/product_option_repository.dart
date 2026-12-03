@@ -24,9 +24,8 @@ class ProductOptionRepository {
 
       final data = json.decode(response.body);
       if (data is! Map || data['success'] != true) {
-        final message = data is Map
-            ? data['message']?.toString().trim() ?? ''
-            : '';
+        final message =
+            data is Map ? data['message']?.toString().trim() ?? '' : '';
         await _logFailure(
           productId,
           message.isEmpty ? '옵션 조회에 실패했습니다.' : message,
@@ -46,7 +45,8 @@ class ProductOptionRepository {
       return (
         items: raw
             .whereType<Map>()
-            .map((json) => ProductOption.fromJson(Map<String, dynamic>.from(json)))
+            .map((json) =>
+                ProductOption.fromJson(Map<String, dynamic>.from(json)))
             .toList(),
         failed: false,
       );
@@ -81,9 +81,8 @@ class ProductOptionRepository {
       }
       final data = json.decode(response.body);
       if (data is! Map || data['success'] != true) {
-        final message = data is Map
-            ? data['message']?.toString().trim() ?? ''
-            : '';
+        final message =
+            data is Map ? data['message']?.toString().trim() ?? '' : '';
         await _logSupplyFailure(
           productId,
           message.isEmpty ? '추가 상품 조회에 실패했습니다.' : message,

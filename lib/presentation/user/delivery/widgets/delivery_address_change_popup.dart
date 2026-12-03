@@ -365,8 +365,7 @@ class _DeliveryAddressChangePopupState extends State<DeliveryAddressChangePopup>
   }) {
     if (orderAddr1.isEmpty && orderAddr2.isEmpty) return 0;
     if (orderAddr1 == cardAddr1 && orderAddr2 == cardAddr2) return 100;
-    if (orderAddr1 == cardAddr1 &&
-        (orderAddr2.isEmpty || cardAddr2.isEmpty)) {
+    if (orderAddr1 == cardAddr1 && (orderAddr2.isEmpty || cardAddr2.isEmpty)) {
       return 80;
     }
     final combined = '$cardAddr1$cardAddr2';
@@ -490,42 +489,65 @@ class _DeliveryAddressChangePopupState extends State<DeliveryAddressChangePopup>
       return;
     }
 
-    final result = await order_service.OrderService.changeDeliveryAddress(
-      odId: widget.orderId,
+    // 저장 응답을 기다리지 않고 바로 닫는다. 결과(`saved`: 성공이면 null,
+    // 실패면 사유)는 호출 측이 받아 화면을 먼저 바꾼 뒤 실패 시 되돌린다.
+    Map<String, dynamic>? selected;
+    for (final a in _addresses) {
+      if (_asAddressId(a['adId']) == addressId) {
+        selected = a;
+        break;
+      }
+    }
+    final orderId = widget.orderId;
+    final saved = _saveInBackground(
+      orderId: orderId,
       mbId: user.id,
       addressId: addressId,
     );
-    if (!mounted) return;
-    if (result['success'] == true) {
-      AppToastOverlay.show(context, '배송지를 변경했습니다.');
-      Map<String, dynamic>? selected;
-      for (final a in _addresses) {
-        if (_asAddressId(a['adId']) == addressId) {
-          selected = a;
-          break;
-        }
-      }
-      Navigator.pop(context, <String, String>{
-        'recipientName': (selected?['adName'] ?? '').toString().trim(),
-        'recipientPhone': (selected?['adHp'] ?? '').toString().trim(),
-        'recipientAddress': (selected?['adAddr1'] ?? '').toString().trim(),
-        'recipientAddressDetail': [
-          (selected?['adAddr2'] ?? '').toString().trim(),
-          (selected?['adAddr3'] ?? '').toString().trim(),
-        ].where((e) => e.isNotEmpty).join(' '),
-      });
-      return;
-    }
+    Navigator.pop(context, <String, Object>{
+      'recipientName': (selected?['adName'] ?? '').toString().trim(),
+      'recipientPhone': (selected?['adHp'] ?? '').toString().trim(),
+      'recipientAddress': (selected?['adAddr1'] ?? '').toString().trim(),
+      'recipientAddressDetail': [
+        (selected?['adAddr2'] ?? '').toString().trim(),
+        (selected?['adAddr3'] ?? '').toString().trim(),
+      ].where((e) => e.isNotEmpty).join(' '),
+      'saved': saved,
+    });
+  }
 
-    final reason = result['message']?.toString().trim() ?? '';
-    await FailureLog.record(
-      code: 'order.address',
-      mbId: user.id,
-      reason: reason.isEmpty ? '배송지를 바꾸지 못했습니다.' : reason,
-      detail: {'odId': widget.orderId, 'addressId': addressId},
-    );
-    if (!mounted) return;
-    AppToastOverlay.showAlert(context, '배송지를 바꾸지 못했습니다.');
+  /// 성공이면 null, 실패면 사용자에게 보여 줄 사유.
+  static Future<String?> _saveInBackground({
+    required String orderId,
+    required String mbId,
+    required int addressId,
+  }) async {
+    const fallback = '배송지를 바꾸지 못했습니다.';
+    try {
+      final result = await order_service.OrderService.changeDeliveryAddress(
+        odId: orderId,
+        mbId: mbId,
+        addressId: addressId,
+      );
+      if (result['success'] == true) return null;
+
+      final reason = result['message']?.toString().trim() ?? '';
+      await FailureLog.record(
+        code: 'order.address',
+        mbId: mbId,
+        reason: reason.isEmpty ? fallback : reason,
+        detail: {'odId': orderId, 'addressId': addressId},
+      );
+      return reason.isEmpty ? fallback : reason;
+    } catch (e) {
+      await FailureLog.record(
+        code: 'order.address',
+        mbId: mbId,
+        reason: e.toString(),
+        detail: {'odId': orderId, 'addressId': addressId},
+      );
+      return fallback;
+    }
   }
 
   Future<void> _submitList() async {
@@ -570,8 +592,7 @@ class _DeliveryAddressChangePopupState extends State<DeliveryAddressChangePopup>
       return;
     }
 
-    final phoneDigits =
-        _phoneController.text.replaceAll(RegExp(r'[^0-9]'), '');
+    final phoneDigits = _phoneController.text.replaceAll(RegExp(r'[^0-9]'), '');
     if (phoneDigits.length != 11) {
       await _triggerPulse({'phone'});
       if (!mounted) return;
@@ -916,7 +937,9 @@ class _DeliveryAddressChangePopupState extends State<DeliveryAddressChangePopup>
         ),
         Expanded(
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: const Color(0xFFFF5A8D)))
+              ? const Center(
+                  child:
+                      CircularProgressIndicator(color: const Color(0xFFFF5A8D)))
               : _addresses.isEmpty
                   ? Center(
                       child: _listFailed
@@ -957,9 +980,7 @@ class _DeliveryAddressChangePopupState extends State<DeliveryAddressChangePopup>
                               ],
                             )
                           : Text(
-                              _needsLogin
-                                  ? '로그인이 필요합니다.'
-                                  : '등록된 배송지가 없습니다.',
+                              _needsLogin ? '로그인이 필요합니다.' : '등록된 배송지가 없습니다.',
                               style: TextStyle(
                                 color: _kMuted,
                                 fontSize: healthSp(context, 12),

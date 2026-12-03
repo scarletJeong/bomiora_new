@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/constants/app_assets.dart';
@@ -260,122 +260,121 @@ class _MyPageScreenState extends State<MyPageScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        healthDp(context, 20),
-                        healthDp(context, 20),
-                        healthDp(context, 20),
-                        0,
+                  padding: EdgeInsets.fromLTRB(
+                    healthDp(context, 20),
+                    healthDp(context, 20),
+                    healthDp(context, 20),
+                    0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (_currentUser == null)
+                        _buildGuestHeader()
+                      else
+                        _buildProfileHeader(),
+                      SizedBox(height: healthDp(context, 30)),
+                      _buildStatsRow(),
+                      SizedBox(height: healthDp(context, 20)),
+                      if (_currentUser?.isInfluencer == true) ...[
+                        MyPageLineMenuItem(
+                          title: '인플루언서 관리',
+                          onTap: _openInfluencerAdmin,
+                        ),
+                        SizedBox(height: healthDp(context, 20)),
+                      ],
+                      // 자주 쓰는 쇼핑 기능 → 구매 후 활동 → 문의 → 환불(비빈도)
+                      MyPageLineMenuItem(
+                        title: '찜 목록',
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => const WishListScreen()),
+                          );
+                        },
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (_currentUser == null)
-                            _buildGuestHeader()
-                          else
-                            _buildProfileHeader(),
-                          SizedBox(height: healthDp(context, 30)),
-                          _buildStatsRow(),
-                          SizedBox(height: healthDp(context, 20)),
-                          if (_currentUser?.isInfluencer == true) ...[
-                            MyPageLineMenuItem(
-                              title: '인플루언서 관리',
-                              onTap: _openInfluencerAdmin,
-                            ),
-                            SizedBox(height: healthDp(context, 20)),
-                          ],
-                          // 자주 쓰는 쇼핑 기능 → 구매 후 활동 → 문의 → 환불(비빈도)
-                          MyPageLineMenuItem(
-                            title: '찜 목록',
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) =>
-                                        const WishListScreen()),
-                              );
-                            },
-                          ),
-                          SizedBox(height: healthDp(context, 20)),
-                          MyPageLineMenuItem(
-                            title: '배송지 관리',
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) =>
-                                        const AddressManagementScreen()),
-                              );
-                            },
-                          ),
-                          SizedBox(height: healthDp(context, 20)),
-                          MyPageLineMenuItem(
-                            title: '내 리뷰 활동',
-                            onTap: () =>
-                                Navigator.pushNamed(context, '/my_reviews'),
-                          ),
-                          SizedBox(height: healthDp(context, 20)),
-                          MyPageLineMenuItem(
-                            title: '1:1 문의',
-                            onTap: () => Navigator.pushNamed(context, '/qa'),
-                          ),
-                          SizedBox(height: healthDp(context, 20)),
-                          MyPageLineMenuItem(
-                            title: '환불 계좌 관리',
-                            isLast: true,
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) =>
-                                        const RefundAccountScreen()),
-                              );
-                            },
-                          ),
-                          if (_currentUser != null) ...[
-                            SizedBox(height: healthDp(context, 20)),
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: InkWell(
-                                onTap: _handleLogout,
-                                borderRadius: BorderRadius.circular(
-                                    healthDp(context, 8)),
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: healthDp(context, 6),
-                                    vertical: healthDp(context, 6),
+                      SizedBox(height: healthDp(context, 20)),
+                      MyPageLineMenuItem(
+                        title: '배송지 관리',
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) =>
+                                    const AddressManagementScreen()),
+                          );
+                        },
+                      ),
+                      SizedBox(height: healthDp(context, 20)),
+                      MyPageLineMenuItem(
+                        title: '내 리뷰 활동',
+                        onTap: () =>
+                            Navigator.pushNamed(context, '/my_reviews'),
+                      ),
+                      SizedBox(height: healthDp(context, 20)),
+                      MyPageLineMenuItem(
+                        title: '1:1 문의',
+                        onTap: () => Navigator.pushNamed(context, '/qa'),
+                      ),
+                      SizedBox(height: healthDp(context, 20)),
+                      MyPageLineMenuItem(
+                        title: '환불 계좌 관리',
+                        isLast: true,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) =>
+                                    const RefundAccountScreen()),
+                          );
+                        },
+                      ),
+                      if (_currentUser != null) ...[
+                        SizedBox(height: healthDp(context, 20)),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: InkWell(
+                            onTap: _handleLogout,
+                            borderRadius:
+                                BorderRadius.circular(healthDp(context, 8)),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: healthDp(context, 6),
+                                vertical: healthDp(context, 6),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '로그아웃',
+                                    style: TextStyle(
+                                      color: const Color(0xFF898686),
+                                      fontSize: healthSp(context, 12),
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        '로그아웃',
-                                        style: TextStyle(
-                                          color: const Color(0xFF898686),
-                                          fontSize: healthSp(context, 12),
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                      SizedBox(width: healthDp(context, 2)),
-                                      Icon(
-                                        Icons.chevron_right,
-                                        size: healthDp(context, 18),
-                                        color: const Color(0xFF898686),
-                                      ),
-                                    ],
+                                  SizedBox(width: healthDp(context, 2)),
+                                  Icon(
+                                    Icons.chevron_right,
+                                    size: healthDp(context, 18),
+                                    color: const Color(0xFF898686),
                                   ),
-                                ),
+                                ],
                               ),
                             ),
-                          ],
-                          SizedBox(height: healthDp(context, 24)),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
+                          ),
+                        ),
+                      ],
+                      SizedBox(height: healthDp(context, 24)),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),
+      ),
     );
   }
 
@@ -549,8 +548,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
             children: [
               _buildProfileAvatar(
                 child: ClipRRect(
-                  borderRadius:
-                      BorderRadius.circular(healthDp(context, 45)),
+                  borderRadius: BorderRadius.circular(healthDp(context, 45)),
                   child: _buildProfilePhotoIcon(),
                 ),
               ),
@@ -649,8 +647,8 @@ class _MyPageScreenState extends State<MyPageScreen> {
               builder: (context, constraints) {
                 final cardHeight = constraints.maxHeight;
                 final iconTop = (cardHeight * -0.16).clamp(-18.0, -10.0);
-                final contentTop = (iconTop + iconH + healthDp(context, 4))
-                    .clamp(12.0, 28.0);
+                final contentTop =
+                    (iconTop + iconH + healthDp(context, 4)).clamp(12.0, 28.0);
                 final contentBottom = (cardHeight * 0.10).clamp(6.0, 14.0);
                 return Stack(
                   fit: StackFit.expand,

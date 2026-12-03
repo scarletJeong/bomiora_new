@@ -62,8 +62,7 @@ class AnnouncementService {
       if (response.statusCode != 200) {
         return {
           'success': false,
-          'message':
-              '공지사항 목록을 불러오지 못했습니다. (HTTP ${response.statusCode})',
+          'message': '공지사항 목록을 불러오지 못했습니다. (HTTP ${response.statusCode})',
           'statusCode': response.statusCode,
           'items': <AnnouncementModel>[],
           'total': 0,
@@ -80,7 +79,8 @@ class AnnouncementService {
       if (data is List) {
         for (final item in data) {
           if (item is Map) {
-            items.add(AnnouncementModel.fromJson(Map<String, dynamic>.from(item)));
+            items.add(
+                AnnouncementModel.fromJson(Map<String, dynamic>.from(item)));
           }
         }
       }

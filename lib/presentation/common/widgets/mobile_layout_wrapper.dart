@@ -244,18 +244,18 @@ class MobileAppLayoutWrapper extends StatelessWidget {
   }) {
     return DrawerBarrierHost(
       builder: (allowDismiss) => Scaffold(
-      key: scaffoldKey,
-      backgroundColor: backgroundColor ?? Colors.white,
-      appBar: wrappedAppBar ?? appBar,
-      drawer: drawer,
-      endDrawer: endDrawer,
-      drawerBarrierDismissible: allowDismiss,
-      drawerEnableOpenDragGesture: !kIsWeb,
-      endDrawerEnableOpenDragGesture: !kIsWeb,
-      bottomNavigationBar: hideBottomNav ? null : bottomNavigationBar,
-      // 키보드가 열려도 본문·하단 네비를 위로 밀지 않는다.
-      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-      body: child,
+        key: scaffoldKey,
+        backgroundColor: backgroundColor ?? Colors.white,
+        appBar: wrappedAppBar ?? appBar,
+        drawer: drawer,
+        endDrawer: endDrawer,
+        drawerBarrierDismissible: allowDismiss,
+        drawerEnableOpenDragGesture: !kIsWeb,
+        endDrawerEnableOpenDragGesture: !kIsWeb,
+        bottomNavigationBar: hideBottomNav ? null : bottomNavigationBar,
+        // 키보드가 열려도 본문·하단 네비를 위로 밀지 않는다.
+        resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+        body: child,
       ),
     );
   }

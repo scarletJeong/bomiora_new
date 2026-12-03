@@ -94,7 +94,8 @@ class _AddressManagementScreenState extends State<AddressManagementScreen> {
     _applyAddresses(loaded.items, loading: false);
   }
 
-  void _applyAddresses(List<Map<String, dynamic>> addresses, {required bool loading}) {
+  void _applyAddresses(List<Map<String, dynamic>> addresses,
+      {required bool loading}) {
     final sorted = addresses.map(ShippingAddress.fromMap).toList();
     sorted.sort((a, b) {
       final ad = a.isDefault ? 0 : 1;
@@ -165,9 +166,8 @@ class _AddressManagementScreenState extends State<AddressManagementScreen> {
       setState(() {
         _addresses = _addresses.where((a) => a.id != id).toList();
         if (_visibleCount > _addresses.length) {
-          _visibleCount = _addresses.length < _pageSize
-              ? _pageSize
-              : _addresses.length;
+          _visibleCount =
+              _addresses.length < _pageSize ? _pageSize : _addresses.length;
         }
       });
       AppToastOverlay.show(context, '배송지가 삭제됐어요.');
@@ -344,85 +344,90 @@ class _AddressManagementScreenState extends State<AddressManagementScreen> {
                       ),
                     )
                   : _currentUser == null
-                  ? CenteredEmptyState(
-                      iconWidget: CenteredEmptyState.assetIcon(
-                        context,
-                        AppAssets.emptyAddressIcon,
-                      ),
-                      message: '로그인 후 이용 가능합니다.',
-                      trailing: CenteredEmptyState.loginButtonTrailing(
-                        context,
-                        onPressed: () async {
-                          await Navigator.pushNamed(context, '/login');
-                          if (!mounted) return;
-                          await _loadCurrentUser();
-                        },
-                      ),
-                    )
-                  : LayoutBuilder(
-                      builder: (context, constraints) {
-                        final contentPadding = EdgeInsets.fromLTRB(
-                          healthDp(context, 20),
-                          healthDp(context, 10),
-                          healthDp(context, 20),
-                          healthDp(context, 10),
-                        );
-
-                        if (_addresses.isEmpty) {
-                          return Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              Padding(
-                                padding: contentPadding,
-                                child: Align(
-                                  alignment: Alignment.topCenter,
-                                  child: _buildAddAddressButton(),
-                                ),
-                              ),
-                              PageCenteredEmptyOverlay(
-                                child: CenteredEmptyState(
-                                  iconWidget: CenteredEmptyState.assetIcon(
-                                    context,
-                                    AppAssets.emptyAddressIcon,
-                                  ),
-                                  message: '등록된 배송지가 없습니다',
-                                  subtitle: '배송지를 등록해주세요',
-                                ),
-                              ),
-                            ],
-                          );
-                        }
-
-                        final visibleAddresses = _addresses.length <= _visibleCount
-                            ? _addresses
-                            : _addresses.take(_visibleCount).toList();
-                        final showMoreButton =
-                            _addresses.length > _visibleCount;
-
-                        return SingleChildScrollView(
-                          padding: contentPadding,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _buildAddAddressButton(),
-                              SizedBox(height: healthDp(context, 20)),
-                              ...visibleAddresses.asMap().entries.map((entry) {
-                                final isLast = entry.key ==
-                                        visibleAddresses.length - 1 &&
-                                    !showMoreButton;
-                                return Padding(
-                                  padding: EdgeInsets.only(
-                                    bottom: isLast ? 0 : healthDp(context, 10),
-                                  ),
-                                  child: _buildAddressCard(entry.value),
-                                );
-                              }),
-                              if (showMoreButton) _buildMoreButton(),
-                            ],
+                      ? CenteredEmptyState(
+                          iconWidget: CenteredEmptyState.assetIcon(
+                            context,
+                            AppAssets.emptyAddressIcon,
                           ),
-                        );
-                      },
-                    ),
+                          message: '로그인 후 이용 가능합니다.',
+                          trailing: CenteredEmptyState.loginButtonTrailing(
+                            context,
+                            onPressed: () async {
+                              await Navigator.pushNamed(context, '/login');
+                              if (!mounted) return;
+                              await _loadCurrentUser();
+                            },
+                          ),
+                        )
+                      : LayoutBuilder(
+                          builder: (context, constraints) {
+                            final contentPadding = EdgeInsets.fromLTRB(
+                              healthDp(context, 20),
+                              healthDp(context, 10),
+                              healthDp(context, 20),
+                              healthDp(context, 10),
+                            );
+
+                            if (_addresses.isEmpty) {
+                              return Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  Padding(
+                                    padding: contentPadding,
+                                    child: Align(
+                                      alignment: Alignment.topCenter,
+                                      child: _buildAddAddressButton(),
+                                    ),
+                                  ),
+                                  PageCenteredEmptyOverlay(
+                                    child: CenteredEmptyState(
+                                      iconWidget: CenteredEmptyState.assetIcon(
+                                        context,
+                                        AppAssets.emptyAddressIcon,
+                                      ),
+                                      message: '등록된 배송지가 없습니다',
+                                      subtitle: '배송지를 등록해주세요',
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
+
+                            final visibleAddresses =
+                                _addresses.length <= _visibleCount
+                                    ? _addresses
+                                    : _addresses.take(_visibleCount).toList();
+                            final showMoreButton =
+                                _addresses.length > _visibleCount;
+
+                            return SingleChildScrollView(
+                              padding: contentPadding,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildAddAddressButton(),
+                                  SizedBox(height: healthDp(context, 20)),
+                                  ...visibleAddresses
+                                      .asMap()
+                                      .entries
+                                      .map((entry) {
+                                    final isLast = entry.key ==
+                                            visibleAddresses.length - 1 &&
+                                        !showMoreButton;
+                                    return Padding(
+                                      padding: EdgeInsets.only(
+                                        bottom:
+                                            isLast ? 0 : healthDp(context, 10),
+                                      ),
+                                      child: _buildAddressCard(entry.value),
+                                    );
+                                  }),
+                                  if (showMoreButton) _buildMoreButton(),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
         ),
       ),
     );
@@ -437,8 +442,7 @@ class _AddressManagementScreenState extends State<AddressManagementScreen> {
     final bool isDefault = address.isDefault;
 
     final titleName = recipient.isEmpty ? '수령인' : recipient;
-    final titleText =
-        subject.isEmpty ? titleName : '$titleName ($subject)';
+    final titleText = subject.isEmpty ? titleName : '$titleName ($subject)';
     final fullAddress = detail.isEmpty ? address1 : '$address1 $detail';
 
     const bodyStyle = TextStyle(
@@ -456,9 +460,8 @@ class _AddressManagementScreenState extends State<AddressManagementScreen> {
         shape: RoundedRectangleBorder(
           side: BorderSide(
             width: healthDp(context, 1),
-            color: isDefault
-                ? const Color(0xFFFF5A8D)
-                : const Color(0xFFD2D2D2),
+            color:
+                isDefault ? const Color(0xFFFF5A8D) : const Color(0xFFD2D2D2),
           ),
           borderRadius: BorderRadius.circular(healthDp(context, 12)),
         ),

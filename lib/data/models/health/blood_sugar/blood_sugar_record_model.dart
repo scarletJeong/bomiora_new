@@ -136,10 +136,10 @@ class BloodSugarRecord {
           ) ??
           DateTime.now(),
       bloodSugar: _parseInt(json['blood_sugar']) ?? 0,
-      measurementType: (_parseString(
-                  json['measurement_type'] ?? json['measurementType']) ??
-              '')
-          .trim(),
+      measurementType:
+          (_parseString(json['measurement_type'] ?? json['measurementType']) ??
+                  '')
+              .trim(),
       status: _parseString(json['status']),
     );
   }

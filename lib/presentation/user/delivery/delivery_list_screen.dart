@@ -1015,18 +1015,34 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
       },
     );
     if (!mounted || result == null || result == false) return;
-    if (result is Map) {
-      _patchOrder(
-        order.odId,
-        (current) => current.copyWith(
-          recipientName: (result['recipientName'] ?? '').toString(),
-          recipientPhone: (result['recipientPhone'] ?? '').toString(),
-          recipientAddress: (result['recipientAddress'] ?? '').toString(),
-          recipientAddressDetail:
-              (result['recipientAddressDetail'] ?? '').toString(),
-        ),
-      );
-    }
+    if (result is! Map) return;
+    // 저장 응답을 기다리지 않고 카드의 배송지를 먼저 바꾼다.
+    _patchOrder(
+      order.odId,
+      (current) => current.copyWith(
+        recipientName: (result['recipientName'] ?? '').toString(),
+        recipientPhone: (result['recipientPhone'] ?? '').toString(),
+        recipientAddress: (result['recipientAddress'] ?? '').toString(),
+        recipientAddressDetail:
+            (result['recipientAddressDetail'] ?? '').toString(),
+      ),
+    );
+    AppToastOverlay.show(context, '배송지가 변경되었습니다.');
+
+    final savedFuture = result['saved'];
+    final failure = savedFuture is Future<String?> ? await savedFuture : null;
+    if (failure == null || !mounted) return;
+    // 저장 실패 — 원래 배송지로 되돌리고 사유 안내
+    _patchOrder(
+      order.odId,
+      (current) => current.copyWith(
+        recipientName: order.recipientName,
+        recipientPhone: order.recipientPhone,
+        recipientAddress: order.recipientAddress,
+        recipientAddressDetail: order.recipientAddressDetail,
+      ),
+    );
+    AppToastOverlay.showAlert(context, failure);
   }
 
   /// 예약 시간 변경 — 목록에 있는 예약정보로 팝업만 열고, 저장 후 해당 카드만 갱신
@@ -1094,15 +1110,28 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
     );
     if (!mounted || changeResult is! ReservationPickResult) return;
     final picked = changeResult;
-    final day =
-        '${picked.date.year}-${picked.date.month.toString().padLeft(2, '0')}-${picked.date.day.toString().padLeft(2, '0')}';
+    // 저장 응답을 기다리지 않고 카드의 예약 일정을 먼저 바꾼다.
     _patchOrder(
       order.odId,
       (current) => current.copyWith(
-        reservationDate: day,
+        reservationDate: picked.dateYmd,
         reservationTime: picked.time,
         reservationEndTime: picked.endTime,
       ),
     );
+    AppToastOverlay.show(context, '예약시간이 변경되었습니다.');
+
+    final saved = await (picked.saved ?? Future<bool>.value(true));
+    if (saved || !mounted) return;
+    // 저장 실패 — 원래 일정으로 되돌리고 안내
+    _patchOrder(
+      order.odId,
+      (current) => current.copyWith(
+        reservationDate: date,
+        reservationTime: time,
+        reservationEndTime: order.reservationEndTime,
+      ),
+    );
+    AppToastOverlay.showAlert(context, '예약 시간을 바꾸지 못했습니다.');
   }
 }

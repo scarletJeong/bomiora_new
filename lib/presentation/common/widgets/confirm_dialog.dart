@@ -55,8 +55,7 @@ class ConfirmDialog extends StatelessWidget {
     final designScaled = healthDp(context, width);
     // 화면 비율 상한(88%) — 디자인 스케일 폭을 넘지 않도록 min 적용
     final byFraction = screenW * 0.88;
-    final dialogW =
-        math.min(designScaled, math.min(byFraction, maxByScreen));
+    final dialogW = math.min(designScaled, math.min(byFraction, maxByScreen));
     final r = healthDp(context, 20);
     final theme = Theme.of(context);
     // Flutter 기본 Dialog 가로 상한(보통 560)보다 넓게 허용
@@ -197,4 +196,3 @@ class ConfirmDialog extends StatelessWidget {
     );
   }
 }
-

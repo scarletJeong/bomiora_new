@@ -17,7 +17,7 @@ class OrderService {
   }
 
   /// 주문 목록 조회
-  /// 
+  ///
   /// [mbId] 회원 ID
   /// [period] 기간 (개월 수: 1, 3, 6, 0=전체)
   /// [status] 상태 (all, cancel, preparing, delivering, finish)
@@ -31,7 +31,6 @@ class OrderService {
     int size = 10,
   }) async {
     try {
-
       // URL에 쿼리 파라미터 직접 포함
       final queryString =
           'mbId=$mbId&mb_id=$mbId&period=$period&status=$status&page=$page&size=$size';
@@ -39,10 +38,10 @@ class OrderService {
 
       if (response.statusCode == 200) {
         final data = _decodeBody(response);
-        
+
         // 주문 목록 파싱
         final orders = data['orders'] ?? [];
-        
+
         return {
           'success': true,
           'orders': orders,
@@ -68,7 +67,7 @@ class OrderService {
   }
 
   /// 주문 상세 조회
-  /// 
+  ///
   /// [odId] 주문 ID
   /// [mbId] 회원 ID
   static Future<Map<String, dynamic>> getOrderDetail({
@@ -76,9 +75,11 @@ class OrderService {
     required String mbId,
   }) async {
     try {
-      var response = await ApiClient.get('/api/orders/$odId?mbId=$mbId&mb_id=$mbId');
+      var response =
+          await ApiClient.get('/api/orders/$odId?mbId=$mbId&mb_id=$mbId');
       if (response.statusCode == 404) {
-        response = await ApiClient.get('/api/user/orders/$odId?mbId=$mbId&mb_id=$mbId');
+        response = await ApiClient.get(
+            '/api/user/orders/$odId?mbId=$mbId&mb_id=$mbId');
       }
 
       if (response.statusCode == 200) {
@@ -126,9 +127,8 @@ class OrderService {
         final errorData = json.decode(response.body);
         return {
           'success': false,
-          'message': errorData['message'] ??
-              errorData['error'] ??
-              '수령확인에 실패했습니다.',
+          'message':
+              errorData['message'] ?? errorData['error'] ?? '수령확인에 실패했습니다.',
         };
       }
     } catch (e) {
@@ -139,4 +139,3 @@ class OrderService {
     }
   }
 }
-

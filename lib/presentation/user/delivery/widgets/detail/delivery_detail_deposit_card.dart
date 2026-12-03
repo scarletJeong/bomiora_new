@@ -23,15 +23,10 @@ class DeliveryDetailDepositCard extends StatelessWidget {
     String copyText,
   }) parseVirtualBankAccount(OrderDetailModel order) {
     final odBank = (order.odBankAccount ?? '').trim();
-    final raw = (odBank.isNotEmpty
-            ? odBank
-            : (order.paymentMethodDetail ?? ''))
-        .trim();
-    final parts = raw
-        .split('/')
-        .map((e) => e.trim())
-        .where((e) => e.isNotEmpty)
-        .toList();
+    final raw =
+        (odBank.isNotEmpty ? odBank : (order.paymentMethodDetail ?? '')).trim();
+    final parts =
+        raw.split('/').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
 
     final bankName = parts.isNotEmpty ? parts[0] : '';
     final accountNo = parts.length >= 2 ? parts[1] : '';

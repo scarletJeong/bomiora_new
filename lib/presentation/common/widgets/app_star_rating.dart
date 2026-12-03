@@ -8,6 +8,7 @@ const Color kAppStarYellow = Color(0xFFFFDA00);
 enum AppStarSnapMode {
   /// 0.5 단위
   half,
+
   /// 0.1 단위 (드래그·부분 채움)
   tenth,
 }

@@ -408,9 +408,7 @@ class _DeliverySelectListState extends State<DeliverySelectList> {
           color: enabled ? _kPink : const Color(0xFFF0F0F0),
           borderRadius: BorderRadius.circular(healthDp(context, 10)),
           child: InkWell(
-            onTap: enabled
-                ? () => AppActionGate.protect(_onConfirm)
-                : null,
+            onTap: enabled ? () => AppActionGate.protect(_onConfirm) : null,
             borderRadius: BorderRadius.circular(healthDp(context, 10)),
             child: SizedBox(
               height: healthDp(context, 49),

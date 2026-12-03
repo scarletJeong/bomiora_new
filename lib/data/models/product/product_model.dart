@@ -98,11 +98,13 @@ class Product {
   final double? rating;
   final int? reviewCount;
   final Map<String, dynamic>? additionalInfo;
+
   /// 종속선택옵션 1/2 라벨·제목 (관리자 it_depopt*)
   final String? depOption1Subject;
   final String? depOption1Label;
   final String? depOption2Subject;
   final String? depOption2Label;
+
   /// 연결상품 it_id 목록 (it_supply_items)
   final List<String> supplyItemIds;
 
@@ -186,7 +188,8 @@ class Product {
 
     final soldout = text(info?['it_soldout'] ?? info?['soldout']);
     if (soldout != '1' && soldout != 'true') return false;
-    final sms = info?['it_stock_sms'] ?? info?['stock_sms'] ?? info?['itStockSms'];
+    final sms =
+        info?['it_stock_sms'] ?? info?['stock_sms'] ?? info?['itStockSms'];
     return sms == true ||
         sms == 1 ||
         sms == '1' ||
@@ -224,19 +227,16 @@ class Product {
       ...normalized,
     };
 
-    final id =
-        NodeValueParser.asString(normalized['id']) ??
+    final id = NodeValueParser.asString(normalized['id']) ??
         NodeValueParser.asString(normalized['it_id']) ??
         '';
 
     return Product(
       id: id,
-      name:
-          NodeValueParser.asString(normalized['name']) ??
+      name: NodeValueParser.asString(normalized['name']) ??
           NodeValueParser.asString(normalized['it_name']) ??
           '',
-      description:
-          NodeValueParser.asString(normalized['description']) ??
+      description: NodeValueParser.asString(normalized['description']) ??
           NodeValueParser.asString(rawFields['it_explain']) ??
           NodeValueParser.asString(normalized['it_explain']),
       price: _parsePrice(
@@ -265,22 +265,19 @@ class Product {
           id,
         );
       }(),
-      categoryId:
-          NodeValueParser.asString(normalized['categoryId']) ??
+      categoryId: NodeValueParser.asString(normalized['categoryId']) ??
           NodeValueParser.asString(normalized['ca_id']) ??
           '',
-      categoryName:
-          NodeValueParser.asString(normalized['categoryName']) ??
+      categoryName: NodeValueParser.asString(normalized['categoryName']) ??
           NodeValueParser.asString(normalized['ca_name']),
-      productKind:
-          NodeValueParser.asString(normalized['productKind']) ??
+      productKind: NodeValueParser.asString(normalized['productKind']) ??
           NodeValueParser.asString(normalized['it_kind']) ??
           NodeValueParser.asString(normalized['ct_kind']),
       isNew: _parseBool(normalized['isNew'] ?? normalized['it_new']),
       isBest: _parseBool(normalized['isBest'] ?? normalized['it_best']),
-      stock: NodeValueParser.asInt(normalized['stock'] ?? normalized['it_stock_qty']),
-      rating:
-          NodeValueParser.asDouble(normalized['rating']) ??
+      stock: NodeValueParser.asInt(
+          normalized['stock'] ?? normalized['it_stock_qty']),
+      rating: NodeValueParser.asDouble(normalized['rating']) ??
           NodeValueParser.asDouble(normalized['it_rating']) ??
           NodeValueParser.asDouble(normalized['it_use_avg']),
       reviewCount: NodeValueParser.asInt(normalized['reviewCount'] ??
@@ -435,7 +432,10 @@ class Product {
 
     final normalizedTarget = 'itimg$index';
     for (final entry in normalized.entries) {
-      final key = entry.key.toString().replaceAll(RegExp(r'[^a-zA-Z0-9]'), '').toLowerCase();
+      final key = entry.key
+          .toString()
+          .replaceAll(RegExp(r'[^a-zA-Z0-9]'), '')
+          .toLowerCase();
       if (key == normalizedTarget) {
         final raw = NodeValueParser.asString(entry.value);
         if (raw != null) {
@@ -474,17 +474,20 @@ class Product {
     return null;
   }
 
-  static Map<String, dynamic> _extractRawFields(Map<String, dynamic> normalized) {
+  static Map<String, dynamic> _extractRawFields(
+      Map<String, dynamic> normalized) {
     final raw = <String, dynamic>{};
     final additionalInfo = normalized['additionalInfo'];
 
     if (additionalInfo is Map) {
-      raw.addAll(NodeValueParser.normalizeMap(Map<String, dynamic>.from(additionalInfo)));
+      raw.addAll(NodeValueParser.normalizeMap(
+          Map<String, dynamic>.from(additionalInfo)));
     } else if (additionalInfo is String && additionalInfo.trim().isNotEmpty) {
       try {
         final decoded = jsonDecode(additionalInfo);
         if (decoded is Map) {
-          raw.addAll(NodeValueParser.normalizeMap(Map<String, dynamic>.from(decoded)));
+          raw.addAll(
+              NodeValueParser.normalizeMap(Map<String, dynamic>.from(decoded)));
         }
       } catch (_) {
         // additionalInfo가 문자열이지만 JSON이 아닌 경우 무시
@@ -494,12 +497,14 @@ class Product {
     // additionalInfo 안에 한 번 더 additionalInfo가 중첩된 형태를 지원
     final nested = raw['additionalInfo'];
     if (nested is Map) {
-      raw.addAll(NodeValueParser.normalizeMap(Map<String, dynamic>.from(nested)));
+      raw.addAll(
+          NodeValueParser.normalizeMap(Map<String, dynamic>.from(nested)));
     } else if (nested is String && nested.trim().isNotEmpty) {
       try {
         final decoded = jsonDecode(nested);
         if (decoded is Map) {
-          raw.addAll(NodeValueParser.normalizeMap(Map<String, dynamic>.from(decoded)));
+          raw.addAll(
+              NodeValueParser.normalizeMap(Map<String, dynamic>.from(decoded)));
         }
       } catch (_) {
         // nested additionalInfo가 JSON이 아닌 경우 무시
@@ -511,17 +516,17 @@ class Product {
 
   String get formattedPrice {
     return '${price.toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]},',
-    )}원';
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (Match m) => '${m[1]},',
+        )}원';
   }
 
   String? get formattedOriginalPrice {
     if (originalPrice == null) return null;
     return '${originalPrice!.toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]},',
-    )}원';
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (Match m) => '${m[1]},',
+        )}원';
   }
 
   double? get discountRate {
@@ -566,16 +571,17 @@ class Product {
 
     final additionalInfo = normalized['additionalInfo'];
     if (additionalInfo is Map) {
-      final nested =
-          NodeValueParser.normalizeMap(Map<String, dynamic>.from(additionalInfo));
-      final nestedVal =
-          pick(nested['it_mb_inf']) ?? pick(nested['itMbInf']);
+      final nested = NodeValueParser.normalizeMap(
+          Map<String, dynamic>.from(additionalInfo));
+      final nestedVal = pick(nested['it_mb_inf']) ?? pick(nested['itMbInf']);
       if (nestedVal != null) return nestedVal;
     }
 
     for (final entry in normalized.entries) {
-      final key =
-          entry.key.toString().replaceAll(RegExp(r'[^a-zA-Z0-9]'), '').toLowerCase();
+      final key = entry.key
+          .toString()
+          .replaceAll(RegExp(r'[^a-zA-Z0-9]'), '')
+          .toLowerCase();
       if (key == 'itmbinf') {
         final v = pick(entry.value);
         if (v != null) return v;
@@ -622,7 +628,8 @@ class Product {
   /// 상품 쿠폰적용안함 (`it_nocoupon` = 1)
   bool get isNoCoupon {
     final info = additionalInfo;
-    final raw = info?['it_nocoupon'] ?? info?['itNocoupon'] ?? info?['nocoupon'];
+    final raw =
+        info?['it_nocoupon'] ?? info?['itNocoupon'] ?? info?['nocoupon'];
     return raw == true ||
         raw == 1 ||
         raw == '1' ||

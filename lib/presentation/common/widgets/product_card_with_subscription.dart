@@ -224,7 +224,8 @@ class ProductCardWithSubscription extends StatelessWidget {
   }
 
   Widget _buildImage(BuildContext context) {
-    final imageUrl = ImageUrlHelper.productGridThumbUrl(product.displayImageUrl);
+    final imageUrl =
+        ImageUrlHelper.productGridThumbUrl(product.displayImageUrl);
     if (imageUrl.isEmpty) return _placeholder(context);
 
     final image = ProductCoverRatioImage(
@@ -240,7 +241,8 @@ class ProductCardWithSubscription extends StatelessWidget {
           child: SizedBox(
             width: healthDp(context, 28),
             height: healthDp(context, 28),
-            child: const CircularProgressIndicator(color: const Color(0xFFFF5A8D), strokeWidth: 2),
+            child: const CircularProgressIndicator(
+                color: const Color(0xFFFF5A8D), strokeWidth: 2),
           ),
         );
       },

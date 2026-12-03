@@ -302,21 +302,23 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _goBack();
         },
-      child: MobileAppLayoutWrapper(
+        child: MobileAppLayoutWrapper(
           backgroundColor: Colors.white,
           appBar: HealthAppBar(
             title: '주문상세',
             onBack: _goBack,
           ),
-        child: Material(
+          child: Material(
             color: Colors.white,
-          child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: const Color(0xFFFF5A8D)))
-              : _requiresLogin
-                  ? _buildLoginState()
-                  : _orderDetail == null
-                      ? _buildErrorState()
-                      : _buildOrderDetail(),
+            child: _isLoading
+                ? const Center(
+                    child: CircularProgressIndicator(
+                        color: const Color(0xFFFF5A8D)))
+                : _requiresLogin
+                    ? _buildLoginState()
+                    : _orderDetail == null
+                        ? _buildErrorState()
+                        : _buildOrderDetail(),
           ),
         ),
       ),
@@ -541,6 +543,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                   imageFailureCode: orderDetailProductImageCode,
                   imageFailureReason: orderDetailProductImageReason,
                   creditCardDesign: true,
+                  supplyInitiallyExpanded: false,
                 ),
                 gap,
                 DeliveryDetailAddressSection(
@@ -598,15 +601,15 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
               else if (!completed) ...[
                 gap,
                 if (!isRx && preparing) ...[
-        Container(
-          width: double.infinity,
+                  Container(
+                    width: double.infinity,
                     padding: EdgeInsets.symmetric(
                       vertical: healthDp(context, 10),
                     ),
                     clipBehavior: Clip.antiAlias,
-          decoration: ShapeDecoration(
+                    decoration: ShapeDecoration(
                       color: const Color(0x19FF5A8D),
-            shape: RoundedRectangleBorder(
+                      shape: RoundedRectangleBorder(
                         borderRadius:
                             BorderRadius.circular(healthDp(context, 10)),
                       ),
@@ -614,11 +617,11 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                     child: Text(
                       '배송준비중인 상태로\n배송지 변경 또는 취소가 어렵습니다.',
                       textAlign: TextAlign.center,
-                              style: TextStyle(
+                      style: TextStyle(
                         color: const Color(0xFFFF5A8D),
                         fontSize: healthSp(context, 12),
-                                fontFamily: 'Gmarket Sans TTF',
-                                fontWeight: FontWeight.w500,
+                        fontFamily: 'Gmarket Sans TTF',
+                        fontWeight: FontWeight.w500,
                         height: 1.50,
                       ),
                     ),
@@ -665,10 +668,10 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                   creditCardDesign: true,
                 ),
               ],
-              ],
             ],
-          ),
+          ],
         ),
+      ),
     );
     if (!awaiting) return scroll;
     return RefreshIndicator(
@@ -759,6 +762,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
       imageFailureCode: orderDetailProductImageCode,
       imageFailureReason: orderDetailProductImageReason,
       creditCardDesign: true,
+      supplyInitiallyExpanded: false,
     );
   }
 
@@ -804,15 +808,15 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
           style: DeliveryDetailProductActionStyle.outlinePink,
         ),
         (
-              label: '배송조회',
-              onTap: _trackDelivery,
+          label: '배송조회',
+          onTap: _trackDelivery,
           style: DeliveryDetailProductActionStyle.outlinePink,
         ),
       ];
       if (_showReviewWrite(order)) {
         actions.add((
-              label: '리뷰쓰기',
-              onTap: _writeReviewFromDetail,
+          label: '리뷰쓰기',
+          onTap: _writeReviewFromDetail,
           style: DeliveryDetailProductActionStyle.primary,
         ));
       } else if (_reviewStatusKnown) {
@@ -916,10 +920,10 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
       AppToastOverlay.showAlert(context, '예약 시간을 바꿀 수 없습니다.');
       return;
     }
-    
+
     final orderIdToUse =
         widget.orderNumber.isNotEmpty ? widget.orderNumber : _orderDetail!.odId;
-    
+
     final result = await showGeneralDialog<ReservationPickResult?>(
       context: context,
       barrierDismissible: true,
@@ -945,7 +949,24 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
       },
     );
 
-    if (result != null && mounted) _loadOrderDetail();
+    final current = _orderDetail;
+    if (result == null || !mounted || current == null) return;
+
+    // 저장 응답을 기다리지 않고 화면의 예약 일정을 먼저 바꾼다.
+    setState(() {
+      _orderDetail = current.copyWith(
+        reservationDate: result.dateYmd,
+        reservationTime: result.time,
+        reservationEndTime: result.endTime,
+      );
+    });
+    AppToastOverlay.show(context, '예약시간이 변경되었습니다.');
+
+    final saved = await (result.saved ?? Future<bool>.value(true));
+    if (saved || !mounted) return;
+    // 저장 실패 — 원래 일정으로 되돌리고 안내
+    setState(() => _orderDetail = current);
+    AppToastOverlay.showAlert(context, '예약 시간을 바꾸지 못했습니다.');
   }
 
   Future<void> _cancelOrder() async {
@@ -1077,8 +1098,27 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
         );
       },
     );
-    if (!mounted || result == null || result == false) return;
-    await _loadOrderDetail();
+    final current = _orderDetail;
+    if (!mounted || result is! Map || current == null) return;
+
+    // 저장 응답을 기다리지 않고 화면의 배송지를 먼저 바꾼다.
+    setState(() {
+      _orderDetail = current.copyWith(
+        recipientName: (result['recipientName'] ?? '').toString(),
+        recipientPhone: (result['recipientPhone'] ?? '').toString(),
+        recipientAddress: (result['recipientAddress'] ?? '').toString(),
+        recipientAddressDetail:
+            (result['recipientAddressDetail'] ?? '').toString(),
+      );
+    });
+    AppToastOverlay.show(context, '배송지가 변경되었습니다.');
+
+    final savedFuture = result['saved'];
+    final failure = savedFuture is Future<String?> ? await savedFuture : null;
+    if (failure == null || !mounted) return;
+    // 저장 실패 — 원래 배송지로 되돌리고 사유 안내
+    setState(() => _orderDetail = current);
+    AppToastOverlay.showAlert(context, failure);
   }
 
   Future<void> _writeReviewFromDetail() async {
@@ -1110,7 +1150,8 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
           odId: _orderDetail!.odId,
         );
       } catch (e) {
-        await _reportReviewInfoFailure(user.id, _orderDetail!.odId, e.toString());
+        await _reportReviewInfoFailure(
+            user.id, _orderDetail!.odId, e.toString());
         return;
       }
     }
@@ -1141,8 +1182,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
     await Navigator.pushNamed(
       context,
       '/qa/write',
-      arguments:
-          order != null ? QaInquiryDraft.fromOrderDetail(order) : null,
+      arguments: order != null ? QaInquiryDraft.fromOrderDetail(order) : null,
     );
   }
 
@@ -1292,7 +1332,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
           cartCtIdsForCheckout: result.ctIds,
           checkoutCartItems: items,
         ),
-            ),
+      ),
     );
   }
 }

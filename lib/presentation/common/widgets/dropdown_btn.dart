@@ -28,34 +28,47 @@ class DropdownBtn extends StatefulWidget {
   final String value;
   final ValueChanged<String> onChanged;
   final double buttonHeight;
+
   /// [scrollWhenItemCountExceeds] 미사용 시 패널 최대 높이(px)
   final double? panelMaxHeight;
   final String emptyText;
   final bool enabled;
+
   /// 375 기준 글자 크기 ([healthSp]로 스케일)
   final double itemFontSizeBase;
   final TextAlign itemTextAlign;
   final Widget? Function(String item)? leadingBuilder;
+
   /// 375 기준 간격 ([healthDp]로 스케일)
   final double itemLeadingGapBase;
   final EdgeInsetsGeometry? itemPadding;
+
   /// 미선택(플레이스홀더) 텍스트 색 — null이면 `#898686`
   final Color? emptyTextColor;
+
   /// 선택된 값 텍스트 색 — null이면 `#1A1A1A`
   final Color? valueTextColor;
+
   /// 테두리 색 — null이면 `#D2D2D2`
   final Color? borderColor;
+
   /// 버튼 배경 — null이면 흰색
   final Color? backgroundColor;
+
   /// 미선택 글자 굵기 — null이면 w500
   final FontWeight? emptyFontWeight;
+
   /// 선택값 글자 굵기 — null이면 w500
   final FontWeight? valueFontWeight;
+
   /// 비활성일 때 전체를 흐리게. false면 [backgroundColor]만으로 비활성을 표현한다.
   final bool dimWhenDisabled;
 
   /// 제목·옵션처럼 긴 글은 단어(공백) 단위로만 줄바꿈한다.
   final bool wrapAtWords;
+
+  /// true면 공간과 상관없이 항상 버튼 바로 아래로 메뉴를 연다.
+  final bool preferBelow;
 
   /// 아이템 수가 이 값을 **초과**하면 스크롤 모드.
   /// 예: 6 → 7개 이상일 때 [maxVisibleItemsWhenScrolling]개만 노출
@@ -130,6 +143,7 @@ class DropdownBtn extends StatefulWidget {
     LayerLink? layerLink,
     bool alignRight = false,
     bool wrapAtWords = false,
+    bool preferBelow = false,
   }) {
     closeMenu();
 
@@ -191,7 +205,8 @@ class DropdownBtn extends StatefulWidget {
 
     // 아래 공간이 부족하고 위 공간이 더 많으면 위로 열기
     bool openUpwards = false;
-    if (spaceBelow < maxPanelH && spaceAbove > spaceBelow) {
+    // [preferBelow]면 항상 버튼 아래로 연다 (공간이 모자라면 목록을 줄인다).
+    if (!preferBelow && spaceBelow < maxPanelH && spaceAbove > spaceBelow) {
       openUpwards = true;
       if (maxPanelH > spaceAbove) {
         maxPanelH = spaceAbove.clamp(healthDp(context, 100), double.infinity);
@@ -229,7 +244,8 @@ class DropdownBtn extends StatefulWidget {
                           sigmaY: blurSigma,
                         ),
                         child: Container(
-                          color: Colors.white.withValues(alpha: backdropOpacity),
+                          color:
+                              Colors.white.withValues(alpha: backdropOpacity),
                         ),
                       )
                     : const ColoredBox(color: Colors.transparent),
@@ -286,47 +302,47 @@ class DropdownBtn extends StatefulWidget {
               )
             else
               Positioned(
-              left: menuLeft,
-              top: menuTop,
-              width: panelWidth,
-              child: Material(
-                color: Colors.white,
-                elevation: 4,
-                borderRadius: BorderRadius.circular(menuRadius),
-                clipBehavior: Clip.antiAlias,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: maxPanelH),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (int i = 0; i < items.length; i++)
-                          _DropdownHoverItem(
-                            label: items[i],
-                            selected: selectedValue != null &&
-                                selectedValue.isNotEmpty &&
-                                items[i] == selectedValue,
-                            showDivider: i != items.length - 1,
-                            dividerWidth: dividerWidth,
-                            itemPadding: resolvedItemPadding,
-                            itemFontSize: itemFontSize,
-                            itemFontFamily: itemFontFamily,
-                            itemFontWeight: itemFontWeight,
-                            itemTextAlign: itemTextAlign,
-                            leading: leadingBuilder?.call(items[i]),
-                            itemLeadingGap: itemLeadingGap,
-                            wrapAtWords: wrapAtWords,
-                            onTap: () {
-                              onSelected(items[i]);
-                              close();
-                            },
-                          ),
-                      ],
+                left: menuLeft,
+                top: menuTop,
+                width: panelWidth,
+                child: Material(
+                  color: Colors.white,
+                  elevation: 4,
+                  borderRadius: BorderRadius.circular(menuRadius),
+                  clipBehavior: Clip.antiAlias,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: maxPanelH),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (int i = 0; i < items.length; i++)
+                            _DropdownHoverItem(
+                              label: items[i],
+                              selected: selectedValue != null &&
+                                  selectedValue.isNotEmpty &&
+                                  items[i] == selectedValue,
+                              showDivider: i != items.length - 1,
+                              dividerWidth: dividerWidth,
+                              itemPadding: resolvedItemPadding,
+                              itemFontSize: itemFontSize,
+                              itemFontFamily: itemFontFamily,
+                              itemFontWeight: itemFontWeight,
+                              itemTextAlign: itemTextAlign,
+                              leading: leadingBuilder?.call(items[i]),
+                              itemLeadingGap: itemLeadingGap,
+                              wrapAtWords: wrapAtWords,
+                              onTap: () {
+                                onSelected(items[i]);
+                                close();
+                              },
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
           ],
         );
       },
@@ -412,6 +428,7 @@ class DropdownBtn extends StatefulWidget {
     this.valueFontWeight,
     this.dimWhenDisabled = true,
     this.wrapAtWords = false,
+    this.preferBelow = false,
     this.scrollWhenItemCountExceeds,
     this.maxVisibleItemsWhenScrolling,
   });
@@ -482,6 +499,7 @@ class _DropdownBtnState extends State<DropdownBtn> {
       scrollWhenItemCountExceeds: widget.scrollWhenItemCountExceeds,
       maxVisibleItemsWhenScrolling: widget.maxVisibleItemsWhenScrolling,
       wrapAtWords: widget.wrapAtWords,
+      preferBelow: widget.preferBelow,
       onSelected: (item) {
         widget.onChanged(item);
         if (mounted) setState(() {});
@@ -546,9 +564,7 @@ class _DropdownBtnState extends State<DropdownBtn> {
               ],
               Expanded(
                 child: Text(
-                  widget.wrapAtWords
-                      ? keepTextWordsTogether(display)
-                      : display,
+                  widget.wrapAtWords ? keepTextWordsTogether(display) : display,
                   overflow: TextOverflow.ellipsis,
                   maxLines: widget.wrapAtWords ? 4 : null,
                   softWrap: true,
@@ -562,20 +578,19 @@ class _DropdownBtnState extends State<DropdownBtn> {
                   ),
                 ),
               ),
-                Icon(
-                  _open
-                      ? Icons.keyboard_arrow_up_rounded
-                      : Icons.keyboard_arrow_down_rounded,
-                  size: chevronSize,
-                  color: canOpen
-                      ? const Color(0xFF898686)
-                      : const Color(0xFFBDBDBD),
-                ),
-              ],
-            ),
+              Icon(
+                _open
+                    ? Icons.keyboard_arrow_up_rounded
+                    : Icons.keyboard_arrow_down_rounded,
+                size: chevronSize,
+                color:
+                    canOpen ? const Color(0xFF898686) : const Color(0xFFBDBDBD),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    );
   }
 }
 

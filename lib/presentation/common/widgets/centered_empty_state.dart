@@ -190,7 +190,8 @@ class CenteredEmptyState extends StatelessWidget {
             message,
             textAlign: TextAlign.center,
             textScaler: TextScaler.noScaling,
-            style: messageStyle ?? CenteredEmptyState.defaultMessageStyle(context),
+            style:
+                messageStyle ?? CenteredEmptyState.defaultMessageStyle(context),
           ),
         ),
         if (subtitle != null) ...[

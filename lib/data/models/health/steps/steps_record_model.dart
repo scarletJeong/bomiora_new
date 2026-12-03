@@ -8,10 +8,12 @@ class StepsRecord {
   final double distance; // km
   final int calories;
   final List<HourlySteps> hourlySteps;
+
   /// 30분 슬롯 48개(0=00:00~00:29, …) — `half_hour_steps` API 필드
   final List<int> halfHourSteps;
   final DateTime createdAt;
   final DateTime updatedAt;
+
   /// 선택 일자 기준 전날 대비 걸음 차이 (`/api/steps/daily-total` 등에서만 채워질 수 있음)
   final int? stepsDifference;
 
@@ -56,7 +58,8 @@ class StepsRecord {
   ) {
     final raw = json['half_hour_steps'] ?? json['halfHourSteps'];
     if (raw is List<dynamic>) {
-      if (raw.length >= 48 && raw.take(48).every((e) => e == null || e is num)) {
+      if (raw.length >= 48 &&
+          raw.take(48).every((e) => e == null || e is num)) {
         return List<int>.generate(
           48,
           (i) => i < raw.length ? _intVal(raw[i]) : 0,
@@ -88,13 +91,14 @@ class StepsRecord {
   }
 
   factory StepsRecord.fromJson(Map<String, dynamic> json) {
-    final dateRaw =
-        json['date'] ?? json['record_date'] ?? json['recordDate'];
+    final dateRaw = json['date'] ?? json['record_date'] ?? json['recordDate'];
     final List<HourlySteps> hourlySteps =
         (json['hourly_steps'] ?? json['hourlySteps']) is List
             ? List<HourlySteps>.from(
-                ((json['hourly_steps'] ?? json['hourlySteps']) as List<dynamic>).map(
-                  (e) => HourlySteps.fromJson(Map<String, dynamic>.from(e as Map)),
+                ((json['hourly_steps'] ?? json['hourlySteps']) as List<dynamic>)
+                    .map(
+                  (e) =>
+                      HourlySteps.fromJson(Map<String, dynamic>.from(e as Map)),
                 ),
               )
             : <HourlySteps>[];
@@ -106,7 +110,9 @@ class StepsRecord {
       distance: _doubleVal(
         json['distance'] ?? json['distance_km'] ?? json['distanceKm'],
       ),
-      calories: _intVal(json['calories'] ?? json['calories_burned'] ?? json['caloriesBurned']),
+      calories: _intVal(json['calories'] ??
+          json['calories_burned'] ??
+          json['caloriesBurned']),
       hourlySteps: hourlySteps,
       halfHourSteps: _halfHourStepsFromJson(json, hourlySteps),
       createdAt: ApiDateTime.parseInstant(
@@ -117,7 +123,8 @@ class StepsRecord {
             json['updated_at'] ?? json['updatedAt'],
           ) ??
           DateTime.now(),
-      stepsDifference: _intNullable(json['steps_difference'] ?? json['stepsDifference']),
+      stepsDifference:
+          _intNullable(json['steps_difference'] ?? json['stepsDifference']),
     );
   }
 
@@ -130,8 +137,11 @@ class StepsRecord {
       'distance': distance,
       'calories': calories,
       'hourly_steps': hourlySteps.map((item) => item.toJson()).toList(),
-      'half_hour_steps':
-          halfHourSteps.asMap().entries.map((e) => {'slot': e.key, 'steps': e.value}).toList(),
+      'half_hour_steps': halfHourSteps
+          .asMap()
+          .entries
+          .map((e) => {'slot': e.key, 'steps': e.value})
+          .toList(),
       'created_at': ApiDateTime.kstDateTimeText(createdAt),
       'updated_at': ApiDateTime.kstDateTimeText(updatedAt),
       if (stepsDifference != null) 'steps_difference': stepsDifference,
@@ -201,7 +211,9 @@ class HourlySteps {
       distance: _doubleVal(
         json['distance'] ?? json['distance_km'] ?? json['distanceKm'],
       ),
-      calories: _intVal(json['calories'] ?? json['calories_burned'] ?? json['caloriesBurned']),
+      calories: _intVal(json['calories'] ??
+          json['calories_burned'] ??
+          json['caloriesBurned']),
     );
   }
 
@@ -261,7 +273,8 @@ class StepsStatistics {
     return def;
   }
 
-  static double _d(Map<String, dynamic> json, List<String> keys, [double def = 0.0]) {
+  static double _d(Map<String, dynamic> json, List<String> keys,
+      [double def = 0.0]) {
     for (final k in keys) {
       final v = json[k];
       if (v == null) continue;
@@ -277,11 +290,15 @@ class StepsStatistics {
     return StepsStatistics(
       todaySteps: _i(json, ['today_steps', 'todaySteps']),
       yesterdaySteps: _i(json, ['yesterday_steps', 'yesterdaySteps']),
-      weeklyAverage: _i(json, ['weekly_average', 'weeklyAverageSteps', 'weeklyAverage']),
-      monthlyAverage: _i(json, ['monthly_average', 'monthlyAverageSteps', 'monthlyAverage']),
+      weeklyAverage:
+          _i(json, ['weekly_average', 'weeklyAverageSteps', 'weeklyAverage']),
+      monthlyAverage: _i(
+          json, ['monthly_average', 'monthlyAverageSteps', 'monthlyAverage']),
       stepsDifference: _i(json, ['steps_difference', 'stepsDifference']),
-      distanceDifference: _d(json, ['distance_difference', 'distanceDifference']),
-      caloriesDifference: _i(json, ['calories_difference', 'caloriesDifference']),
+      distanceDifference:
+          _d(json, ['distance_difference', 'distanceDifference']),
+      caloriesDifference:
+          _i(json, ['calories_difference', 'caloriesDifference']),
     );
   }
 

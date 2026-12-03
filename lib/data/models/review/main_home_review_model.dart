@@ -84,9 +84,8 @@ class MainHomeReviewModel {
       final m = Map<String, dynamic>.from(v);
       if (m['type'] == 'Buffer' && m['data'] is List) {
         try {
-          final bytes = (m['data'] as List)
-              .map((e) => (e as num).toInt())
-              .toList();
+          final bytes =
+              (m['data'] as List).map((e) => (e as num).toInt()).toList();
           final s = utf8.decode(Uint8List.fromList(bytes));
           return s.isEmpty ? null : s;
         } catch (_) {

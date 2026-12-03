@@ -8,13 +8,14 @@ class ReviewModel {
   final String? itName; // 제품명
   /// 제조사. 상품 `it_subject`.
   final String? itSubject;
+
   /// `prescription`(비대면·처방) / `general`(일반) 등 상품 구분 (API: it_kind, itKind)
   final String? itKind;
   final String mbId;
   final String? isName;
   final DateTime? isTime;
   final int? isConfirm;
-  
+
   // 평점 (각 5점 만점, 0.1 단위 — DB `is_score1~4` DECIMAL)
   final double isScore1; // 효과
   final double isScore2; // 가성비
@@ -23,22 +24,22 @@ class ReviewModel {
   /// 처방·일반 공통 상품 만족도 0.1~5, 0.1 단위 (API `totalIsScore` / DB `total_is_score`)
   final double? totalIsScore;
   final double? averageScore; // 평균 평점
-  
+
   // 리뷰 종류
   final String isRvkind; // 'general' or 'supporter'
-  
+
   // 추천 여부
   final String isRecommend; // 'y' or 'n'
   final int? isGood; // 도움이 돼요 카운트
   final int? czDownload; // 도움쿠폰 다운로드 카운트
   /// 이 회원이 해당 리뷰의 도움쿠폰을 이미 발급받았는지
   final bool helpCouponIssued;
-  
+
   // 리뷰 내용
   final String? isPositiveReviewText; // 좋았던 점
   final String? isNegativeReviewText; // 아쉬운 점
   final String? isMoreReviewText; // 꿀팁
-  
+
   // 이미지들
   final List<String> images;
 
@@ -51,33 +52,39 @@ class ReviewModel {
   final int? isHeight;
   final String? isPayMthod; // 'solo': 내돈내산
   final int? isOutageNum; // 감량 kg
-  
+
   final String? odId; // 주문 ID (String으로 변경 - 큰 숫자 정밀도 손실 방지)
-  
+
   // 편의 getter들
   bool get isSupporterReview => isRvkind == 'supporter';
+
   /// 리뷰 종류: 비서포터(일반 리뷰 탭). 일반 *상품* 여부와 다름
   bool get isGeneralReview => isRvkind == 'general';
+
   /// 상품 종류: 일반 스토어 상품
   bool get isGeneralProduct {
-    final k = (itKind ?? '').trim().toLowerCase().replaceAll(RegExp(r'[\s_-]'), '');
+    final k =
+        (itKind ?? '').trim().toLowerCase().replaceAll(RegExp(r'[\s_-]'), '');
     return k == 'general' || k == 'normal' || k == 'goods' || k == 'product';
   }
+
   /// 상품 종류: 비대면/처방
   bool get isPrescriptionProduct {
-    final k = (itKind ?? '').trim().toLowerCase().replaceAll(RegExp(r'[\s_-]'), '');
+    final k =
+        (itKind ?? '').trim().toLowerCase().replaceAll(RegExp(r'[\s_-]'), '');
     if (k.isEmpty) return false;
     return k.contains('prescription') ||
         k.contains('nonface') ||
         k == 'rx' ||
         k.contains('telemedicine');
   }
+
   bool get isSatisfied => isRecommend == 'y';
   double get score1 => isScore1;
   double get score2 => isScore2;
   double get score3 => isScore3;
   double get score4 => isScore4;
-  
+
   ReviewModel({
     this.isId,
     required this.itId,
@@ -111,7 +118,7 @@ class ReviewModel {
     this.isOutageNum,
     this.odId,
   });
-  
+
   static String? _readProductNameFromMap(Map<String, dynamic> m) {
     const keys = [
       'itName',
@@ -216,10 +223,20 @@ class ReviewModel {
           ),
         );
       }
-      for (final k in ['image', 'reviewImage', 'review_image', 'is_img', 'isImg', 'photo']) {
+      for (final k in [
+        'image',
+        'reviewImage',
+        'review_image',
+        'is_img',
+        'isImg',
+        'photo'
+      ]) {
         _pushUniqueImage(imageList, _normalizeReviewImageEntry(normalized[k]));
       }
-      final altLists = [normalized['reviewPhotos'], normalized['review_images']];
+      final altLists = [
+        normalized['reviewPhotos'],
+        normalized['review_images']
+      ];
       for (final raw in altLists) {
         if (raw is List) {
           for (final e in raw) {
@@ -228,9 +245,7 @@ class ReviewModel {
         }
       }
     }
-    imageList = imageList
-        .where(ImageUrlHelper.isUsableReviewImageRef)
-        .toList();
+    imageList = imageList.where(ImageUrlHelper.isUsableReviewImageRef).toList();
 
     String? itName = _readProductNameFromMap(normalized);
     if (itName == null || itName.isEmpty) {
@@ -277,7 +292,8 @@ class ReviewModel {
 
     String? productImage = _readProductThumbnailRaw(normalized);
     if (productImage == null || productImage.isEmpty) {
-      productImage = productMap != null ? _readProductThumbnailRaw(productMap) : null;
+      productImage =
+          productMap != null ? _readProductThumbnailRaw(productMap) : null;
     }
     if (productImage == null || productImage.isEmpty) {
       for (final nestedKey in ['item', 'goods', 'itInfo', 'it', 'product']) {
@@ -320,8 +336,9 @@ class ReviewModel {
 
     return ReviewModel(
       isId: NodeValueParser.asInt(normalized['isId']),
-      itId: NodeValueParser.asString(normalized['itId'] ?? normalized['it_id']) ??
-          '',
+      itId:
+          NodeValueParser.asString(normalized['itId'] ?? normalized['it_id']) ??
+              '',
       itName: itName,
       itSubject: NodeValueParser.asString(
         normalized['itSubject'] ?? normalized['it_subject'],
@@ -335,16 +352,20 @@ class ReviewModel {
       isScore2: NodeValueParser.asDouble(normalized['isScore2']) ?? 0,
       isScore3: NodeValueParser.asDouble(normalized['isScore3']) ?? 0,
       isScore4: NodeValueParser.asDouble(normalized['isScore4']) ?? 0,
-      totalIsScore: NodeValueParser.asDouble(normalized['totalIsScore'] ?? normalized['total_is_score']),
+      totalIsScore: NodeValueParser.asDouble(
+          normalized['totalIsScore'] ?? normalized['total_is_score']),
       averageScore: NodeValueParser.asDouble(normalized['averageScore']),
       isRvkind: NodeValueParser.asString(normalized['isRvkind']) ?? 'general',
       isRecommend: NodeValueParser.asString(normalized['isRecommend']) ?? 'y',
       isGood: NodeValueParser.asInt(normalized['isGood']) ?? 0,
       czDownload: NodeValueParser.asInt(normalized['czDownload']) ?? 0,
       helpCouponIssued: normalized['helpCouponIssued'] == true,
-      isPositiveReviewText: NodeValueParser.asString(normalized['isPositiveReviewText']),
-      isNegativeReviewText: NodeValueParser.asString(normalized['isNegativeReviewText']),
-      isMoreReviewText: NodeValueParser.asString(normalized['isMoreReviewText']),
+      isPositiveReviewText:
+          NodeValueParser.asString(normalized['isPositiveReviewText']),
+      isNegativeReviewText:
+          NodeValueParser.asString(normalized['isNegativeReviewText']),
+      isMoreReviewText:
+          NodeValueParser.asString(normalized['isMoreReviewText']),
       images: imageList,
       productImage: productImage,
       isBirthday: NodeValueParser.asDateTime(normalized['isBirthday']),
@@ -352,10 +373,11 @@ class ReviewModel {
       isHeight: NodeValueParser.asInt(normalized['isHeight']),
       isPayMthod: NodeValueParser.asString(normalized['isPayMthod']),
       isOutageNum: NodeValueParser.asInt(normalized['isOutageNum']),
-      odId: NodeValueParser.asString(normalized['odId']), // String으로 변환 (int도 처리)
+      odId:
+          NodeValueParser.asString(normalized['odId']), // String으로 변환 (int도 처리)
     );
   }
-  
+
   /// 모델에서 JSON으로 변환
   Map<String, dynamic> toJson() {
     return {
@@ -379,12 +401,15 @@ class ReviewModel {
       if (isGood != null) 'isGood': isGood,
       if (czDownload != null) 'czDownload': czDownload,
       'helpCouponIssued': helpCouponIssued,
-      if (isPositiveReviewText != null) 'isPositiveReviewText': isPositiveReviewText,
-      if (isNegativeReviewText != null) 'isNegativeReviewText': isNegativeReviewText,
+      if (isPositiveReviewText != null)
+        'isPositiveReviewText': isPositiveReviewText,
+      if (isNegativeReviewText != null)
+        'isNegativeReviewText': isNegativeReviewText,
       'isMoreReviewText': isMoreReviewText ?? '',
       'images': images,
       if (productImage != null) 'productImage': productImage,
-      if (isBirthday != null) 'isBirthday': isBirthday!.toIso8601String().split('T')[0],
+      if (isBirthday != null)
+        'isBirthday': isBirthday!.toIso8601String().split('T')[0],
       if (isWeight != null) 'isWeight': isWeight,
       if (isHeight != null) 'isHeight': isHeight,
       if (isPayMthod != null) 'isPayMthod': isPayMthod,
@@ -437,11 +462,16 @@ class ReviewStatsModel {
       score2Avg: NodeValueParser.asDouble(normalized['score2Avg']),
       score3Avg: NodeValueParser.asDouble(normalized['score3Avg']),
       score4Avg: NodeValueParser.asDouble(normalized['score4Avg']),
-      supporterAverage: NodeValueParser.asDouble(normalized['supporterAverage']),
-      supporterScore1Avg: NodeValueParser.asDouble(normalized['supporterScore1Avg']),
-      supporterScore2Avg: NodeValueParser.asDouble(normalized['supporterScore2Avg']),
-      supporterScore3Avg: NodeValueParser.asDouble(normalized['supporterScore3Avg']),
-      supporterScore4Avg: NodeValueParser.asDouble(normalized['supporterScore4Avg']),
+      supporterAverage:
+          NodeValueParser.asDouble(normalized['supporterAverage']),
+      supporterScore1Avg:
+          NodeValueParser.asDouble(normalized['supporterScore1Avg']),
+      supporterScore2Avg:
+          NodeValueParser.asDouble(normalized['supporterScore2Avg']),
+      supporterScore3Avg:
+          NodeValueParser.asDouble(normalized['supporterScore3Avg']),
+      supporterScore4Avg:
+          NodeValueParser.asDouble(normalized['supporterScore4Avg']),
     );
   }
 }

@@ -48,7 +48,7 @@ class ReservationSettingsModel {
       limitPerson: json['limit_person'] ?? 15,
     );
   }
-  
+
   DaySettings getSettingsForDay(int weekday) {
     switch (weekday) {
       case DateTime.monday:
@@ -107,4 +107,3 @@ class LunchSettings {
     );
   }
 }
-

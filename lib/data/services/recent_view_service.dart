@@ -150,7 +150,9 @@ class RecentViewService {
         merged['originalPrice'] = listPrice;
       }
       final subject = preview.itSubject?.trim() ?? '';
-      if ((NodeValueParser.asString(merged['it_subject']) ?? '').trim().isEmpty &&
+      if ((NodeValueParser.asString(merged['it_subject']) ?? '')
+              .trim()
+              .isEmpty &&
           subject.isNotEmpty) {
         merged['it_subject'] = subject;
       }

@@ -17,15 +17,18 @@ class CartItem {
   final String? ioId; // 옵션 ID
   /// 옵션 단가 (운영 PHP `io_price`)
   final int? ioPrice;
+
   /// 주문 상세가 서버에서 고른 줄 금액. 있으면 수량 재계산을 하지 않는다.
   final int? settledLineAmount;
   final int ioType; // 0~3
   final String ctKind; // 상품 종류 (general | prescription)
   /// 파싱된 kind: general | prescription | supply_add(parent 있을 때)
   final String kind;
+
   /// 상품 마스터 `item_new.it_kind` (prescription | general …)
   final String? itKind;
   final String? parentItId;
+
   /// 부모 상품의 it_supply_items (그룹핑 fallback)
   final String? itSupplyItems;
   final DateTime? ctTime; // 장바구니 추가 시간
@@ -40,32 +43,42 @@ class CartItem {
 
   // 상품 타입 (한의약품 등)
   final String? productType;
+
   /// 상품 카테고리 ID (`bomiora_shop_item_new.ca_id`)
   final String? caId;
+
   /// 추가 카테고리 (`ca_id2`)
   final String? caId2;
+
   /// 추가 카테고리 (`ca_id3`)
   final String? caId3;
   // 인플루언서 상품 구분값 (빈값이면 일반 상품)
   final String ctMbInf;
+
   /// 상품 쿠폰적용안함 (`it_nocoupon` = 1)
   final bool itNocoupon;
   // 포인트 사용 가능 비율 (0~100)
   final int pointUsageRate;
+
   /// 장바구니 적립 점수(수량 반영 저장값일 수 있음)
   final int ctPoint;
+
   /// 상품 적립 설정값
   final int itPoint;
+
   /// 0 설정금액, 1 판매가%, 2 구매가%
   final int itPointType;
+
   /// 추가옵션 적립 점수
   final int itSupplyPoint;
   final int buyMinQty;
   final int buyMaxQty;
   final bool isTelInquiry;
   final int? productStockQty;
+
   /// 결제 대상 선택 여부 (`bomiora_shop_cart.ct_select`)
   final bool ctSelect;
+
   /// 품절·판매중지 여부 (서버 `is_available`)
   final bool isAvailable;
   final String? unavailableReason;
@@ -218,22 +231,21 @@ class CartItem {
             NodeValueParser.asString(normalized['parentItId']) ??
             '')
         .trim();
-    final parentItId = parentFromCol.isNotEmpty
-        ? parentFromCol
-        : _parseParentItId(rawCtKind);
+    final parentItId =
+        parentFromCol.isNotEmpty ? parentFromCol : _parseParentItId(rawCtKind);
     final hasParent = (parentItId ?? '').trim().isNotEmpty;
     // ct_kind는 상품 종류만 (legacy supply_add| 는 general로 취급)
-    final productCtKind = rawCtKind.trim().toLowerCase().startsWith('supply_add|')
-        ? 'general'
-        : (rawCtKind.trim().isEmpty ? 'general' : rawCtKind.trim());
+    final productCtKind =
+        rawCtKind.trim().toLowerCase().startsWith('supply_add|')
+            ? 'general'
+            : (rawCtKind.trim().isEmpty ? 'general' : rawCtKind.trim());
     final normalizedCtKind = _normalizeKind(productCtKind);
     final parsedKind = hasParent && normalizedCtKind != 'general'
         ? 'supply_add'
         : (NodeValueParser.asString(normalized['kind']) ??
             _parseKindToken(productCtKind));
-    final effectiveParentItId = normalizedCtKind == 'general'
-        ? null
-        : (hasParent ? parentItId : null);
+    final effectiveParentItId =
+        normalizedCtKind == 'general' ? null : (hasParent ? parentItId : null);
     final hpReservationDate =
         NodeValueParser.asString(normalized['hp_rsvt_date'])?.trim();
     final hpReservationStart =
@@ -369,7 +381,8 @@ class CartItem {
               normalized['itStockQty'] != null
           ? _parseInt(normalized['it_stock_qty'] ?? normalized['itStockQty'])
           : null,
-      ctSelect: _parseCtSelect(normalized['ct_select'] ?? normalized['ctSelect']),
+      ctSelect:
+          _parseCtSelect(normalized['ct_select'] ?? normalized['ctSelect']),
       isAvailable: _parseIsAvailable(
         normalized['is_available'] ?? normalized['isAvailable'],
       ),

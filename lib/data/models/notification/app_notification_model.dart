@@ -51,9 +51,10 @@ class AppNotificationItem {
 
     final type = json['type']?.toString();
     final categoryRaw = json['category'] ?? json['noti_category'];
-    final category = (categoryRaw != null && categoryRaw.toString().trim().isNotEmpty)
-        ? categoryRaw.toString()
-        : _categoryLabel(type);
+    final category =
+        (categoryRaw != null && categoryRaw.toString().trim().isNotEmpty)
+            ? categoryRaw.toString()
+            : _categoryLabel(type);
 
     final idRaw = json['id'] ?? json['notification_id'] ?? json['noti_id'];
     final id = idRaw?.toString().trim() ?? '';

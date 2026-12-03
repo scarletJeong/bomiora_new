@@ -386,8 +386,7 @@ class HealthProfileFormSession extends ChangeNotifier {
         normalized,
         HealthProfileQuestionnaireOptions.diseases,
       );
-      formData['answer_11'] =
-          collapsed.isEmpty ? <String>[] : collapsed;
+      formData['answer_11'] = collapsed.isEmpty ? <String>[] : collapsed;
     } else {
       formData['answer_11'] = <String>[];
     }
@@ -867,7 +866,13 @@ class HealthProfileFormSession extends ChangeNotifier {
     final y = int.tryParse(text.substring(0, 4));
     final m = int.tryParse(text.substring(4, 6));
     final d = int.tryParse(text.substring(6, 8));
-    if (y == null || m == null || d == null || y < 1 || m < 1 || m > 12 || d < 1) {
+    if (y == null ||
+        m == null ||
+        d == null ||
+        y < 1 ||
+        m < 1 ||
+        m > 12 ||
+        d < 1) {
       return '없는 날짜입니다';
     }
     final dt = DateTime(y, m, d);

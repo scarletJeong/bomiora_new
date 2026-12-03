@@ -10,7 +10,8 @@ class ShopDefaultService {
   static Future<CompanyInfo?>? _companyInFlight;
   static const Duration _companyCacheTtl = Duration(minutes: 5);
 
-  static Future<CompanyInfo?> getCompanyInfo({bool forceRefresh = false}) async {
+  static Future<CompanyInfo?> getCompanyInfo(
+      {bool forceRefresh = false}) async {
     if (!forceRefresh &&
         _cachedCompanyInfo != null &&
         _companyCachedAt != null &&
@@ -74,8 +75,12 @@ class ShopDefaultService {
     return _inFlight;
   }
 
+  /// 캐시된 예약 설정(만료돼도 반환). 팝업을 먼저 그릴 때 사용한다.
+  static ReservationSettingsModel? peekReservationSettings() => _cachedSettings;
+
   /// 예약 시간 변경 창용. 조회가 실패하면 예전 설정을 성공처럼 돌려주지 않는다.
-  static Future<({ReservationSettingsModel? settings, bool failed, String reason})>
+  static Future<
+          ({ReservationSettingsModel? settings, bool failed, String reason})>
       loadReservationSettings({bool forceRefresh = false}) async {
     if (!forceRefresh &&
         _cachedSettings != null &&

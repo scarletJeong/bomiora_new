@@ -154,7 +154,8 @@ class ContentService {
 
     final normalized = source.replaceFirst(RegExp(r'^/+'), '');
     if (normalized.startsWith('bomiora0/www/data/content/')) {
-      final fileName = normalized.substring('bomiora0/www/data/content/'.length);
+      final fileName =
+          normalized.substring('bomiora0/www/data/content/'.length);
       return _toWebSafeImageUrl('$_contentThumbBase$fileName');
     }
     if (normalized.startsWith('www/data/content/')) {
@@ -398,4 +399,3 @@ class ContentService {
     }
   }
 }
-
