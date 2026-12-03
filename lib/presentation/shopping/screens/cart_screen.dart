@@ -16,6 +16,7 @@ import '../../../data/models/cart/cart_line_group.dart';
 import '../../../core/logging/failure_log.dart';
 import '../../../data/services/cart_price_watch.dart';
 import '../../../data/services/cart_service.dart';
+import '../../../data/services/purchase_permission_service.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../core/utils/price_formatter.dart';
 import 'prescription_booking/prescription_profile_screen.dart';
@@ -617,6 +618,13 @@ class _CartScreenState extends State<CartScreen> {
     setState(() {});
     try {
       if (!await _ensureLoggedIn(message: '상품 구매는 로그인 후 이용할 수 있습니다.')) {
+        return;
+      }
+      final purchaseDenied =
+          await PurchasePermissionService.deniedMessageOrNull();
+      if (!mounted) return;
+      if (purchaseDenied != null) {
+        AppToastOverlay.showAlert(context, purchaseDenied);
         return;
       }
       final pendingQty = _pendingQtyUpdate;

@@ -330,6 +330,19 @@ class CartService {
           'data': data['data'],
         };
       } else {
+        if (response.statusCode == 403) {
+          try {
+            final data = json.decode(response.body);
+            if (data is Map && data['error_code'] == 'PURCHASE_FORBIDDEN') {
+              return {
+                'success': false,
+                'error_code': 'PURCHASE_FORBIDDEN',
+                'message': (data['message'] ?? '상품을 구입할 수 있는 권한이 없습니다.')
+                    .toString(),
+              };
+            }
+          } catch (_) {}
+        }
         return {
           'success': false,
           'message': '장바구니에 담지 못했습니다.',

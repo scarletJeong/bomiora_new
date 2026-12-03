@@ -23,6 +23,7 @@ import '../../../data/services/shop_default_service.dart';
 import '../../../data/services/wish_service.dart';
 import '../../../data/services/recent_view_service.dart';
 import '../../../data/services/cart_service.dart';
+import '../../../data/services/purchase_permission_service.dart';
 import '../../../data/models/user/user_model.dart';
 import '../../../data/models/product/product_option_model.dart';
 import '../../../data/repositories/product/product_option_repository.dart';
@@ -2037,6 +2038,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   /// 옵션 선택 바텀 시트 표시
   Future<void> _showOptionSelectionDialog() async {
     if (_product == null || !_product!.isOrderable) return;
+    final purchaseDenied =
+        await PurchasePermissionService.deniedMessageOrNull();
+    if (!mounted) return;
+    if (purchaseDenied != null) {
+      AppToastOverlay.showAlert(context, purchaseDenied);
+      return;
+    }
     await _optionsLoad;
     if (!mounted || _product == null || !_product!.isOrderable) return;
     if (_optionsLoadFailed) {
