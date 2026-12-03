@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/logging/failure_log.dart';
+import '../../../core/utils/age_verification.dart';
 import '../../../data/repositories/auth/auth_repository.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../data/services/apple_auth_service.dart';
@@ -727,6 +728,20 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (cert['cert_completed'] != true) return;
 
+    // KCP 생년월일이 만 14세 미만이면 회원가입 폼으로 보내지 않는다.
+    final certBirthday = ['birthday', 'birth', 'birth_day', 'birthDay']
+        .map((k) => cert[k]?.toString())
+        .firstWhere((v) => v != null && v.trim().isNotEmpty,
+            orElse: () => null);
+    if (AgeVerification.isUnder14(certBirthday)) {
+      await AppAlertDialog.show(
+        context,
+        title: '회원가입 불가',
+        message: '만 14세 미만은 회원가입이 불가합니다.',
+      );
+      return;
+    }
+
     await Navigator.push<void>(
       context,
       PageRouteBuilder<void>(
@@ -1034,8 +1049,8 @@ class _LoginScreenState extends State<LoginScreen> {
           await FailureLog.record(
             code: 'auth.socialLogin',
             mbId: '',
-            reason: kakaoResult['error']?.toString() ??
-                '카카오 로그인 결과를 가져오지 못했습니다.',
+            reason:
+                kakaoResult['error']?.toString() ?? '카카오 로그인 결과를 가져오지 못했습니다.',
             detail: {'provider': '카카오', 'source': 'web-return'},
           );
         }
@@ -1128,8 +1143,8 @@ class _LoginScreenState extends State<LoginScreen> {
           await FailureLog.record(
             code: 'auth.socialLogin',
             mbId: '',
-            reason: naverResult['error']?.toString() ??
-                '네이버 로그인 결과를 가져오지 못했습니다.',
+            reason:
+                naverResult['error']?.toString() ?? '네이버 로그인 결과를 가져오지 못했습니다.',
             detail: {'provider': '네이버', 'source': 'web-return'},
           );
         }

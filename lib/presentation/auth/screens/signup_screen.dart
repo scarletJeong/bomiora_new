@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/logging/failure_log.dart';
+import '../../../core/utils/age_verification.dart';
 import '../../../core/utils/node_value_parser.dart';
 import '../../../core/validation/app_password_validator.dart';
 import '../../../data/models/user/user_model.dart';
@@ -78,6 +79,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
   bool get _canInputComplete {
     if (_isLoading || !_hasCert || !_isEmailVerified) return false;
+    if (AgeVerification.isUnder14(_certBirthday)) return false;
     if (_passwordController.text.isEmpty ||
         _passwordConfirmController.text.isEmpty) {
       return false;
@@ -116,7 +118,16 @@ class _SignupScreenState extends State<SignupScreen> {
 
     final initial = widget.certInfo;
     if (initial != null && initial.isNotEmpty) {
-      _applyCertFromMap(initial);
+      final initialBirthday = _normalizeBirthday(
+        _readString(initial, ['birthday', 'birth', 'birth_day', 'birthDay']),
+      );
+      if (AgeVerification.isUnder14(initialBirthday)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _showUnder14BlockedThenPop();
+        });
+      } else {
+        _applyCertFromMap(initial);
+      }
     } else {
       _rawCertInfo = {};
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -159,6 +170,21 @@ class _SignupScreenState extends State<SignupScreen> {
         'sexCode',
       ]),
     );
+  }
+
+  bool get _isCertUnder14 => AgeVerification.isUnder14(_certBirthday);
+
+  /// 만 14세 미만 — 가입 폼/약관 단계로 못 가게 막고 안내 후 이전 화면으로 돌아간다.
+  Future<void> _showUnder14BlockedThenPop() async {
+    await AppAlertDialog.show(
+      context,
+      title: '회원가입 불가',
+      message: '만 14세 미만은 회원가입이 불가합니다.',
+    );
+    if (!mounted) return;
+    if (Navigator.canPop(context)) {
+      Navigator.of(context).pop();
+    }
   }
 
   Future<void> _openCertOverlay() async {
@@ -216,6 +242,21 @@ class _SignupScreenState extends State<SignupScreen> {
     }
 
     if (cert['cert_completed'] == true) {
+      final certBirthday = _normalizeBirthday(
+        _readString(cert, ['birthday', 'birth', 'birth_day', 'birthDay']),
+      );
+      // KCP 본인인증 생년월일이 만 14세 미만이면 회원가입 폼으로 받지 않는다.
+      if (AgeVerification.isUnder14(certBirthday)) {
+        setState(() {
+          _rawCertInfo = {};
+          _certName = null;
+          _certPhone = null;
+          _certBirthday = null;
+          _certGender = null;
+        });
+        await _showUnder14BlockedThenPop();
+        return;
+      }
       setState(() => _applyCertFromMap(cert));
     }
   }
@@ -284,7 +325,8 @@ class _SignupScreenState extends State<SignupScreen> {
     });
 
     try {
-      final result = await AuthRepository.checkEmail(email: email.toLowerCase());
+      final result =
+          await AuthRepository.checkEmail(email: email.toLowerCase());
       if (!mounted || seq != _emailCheckSeq) return;
 
       setState(() {
@@ -379,6 +421,11 @@ class _SignupScreenState extends State<SignupScreen> {
     if (_isLoading) return;
     FocusScope.of(context).unfocus();
 
+    if (_isCertUnder14) {
+      await _showUnder14BlockedThenPop();
+      return;
+    }
+
     if (_certName == null ||
         _certPhone == null ||
         _certBirthday == null ||
@@ -438,6 +485,11 @@ class _SignupScreenState extends State<SignupScreen> {
     if (_isLoading) return;
     if (_certName == null || _certPhone == null) return;
 
+    if (_isCertUnder14) {
+      await _showUnder14BlockedThenPop();
+      return;
+    }
+
     _isLoading = true;
     setState(() {});
 
@@ -496,8 +548,7 @@ class _SignupScreenState extends State<SignupScreen> {
           await AppAlertDialog.showAlreadyRegisteredThenLogin(context);
           return;
         }
-        final errorMessage =
-            raw.isEmpty ? '회원가입에 실패했습니다.' : raw;
+        final errorMessage = raw.isEmpty ? '회원가입에 실패했습니다.' : raw;
         await _reportSignupFailure(errorMessage, reason: errorMessage);
       }
     } catch (e) {
@@ -572,7 +623,8 @@ class _SignupScreenState extends State<SignupScreen> {
         child: SizedBox(
           width: healthDp(context, 36),
           height: healthDp(context, 36),
-          child: const CircularProgressIndicator(color: const Color(0xFFFF5A8D), strokeWidth: 2),
+          child: const CircularProgressIndicator(
+              color: const Color(0xFFFF5A8D), strokeWidth: 2),
         ),
       );
     }
