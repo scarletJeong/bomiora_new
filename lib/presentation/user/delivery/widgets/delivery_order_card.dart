@@ -218,7 +218,7 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                if (order.deliveryFee > 0 && isOrderPaymentWaiting(order)) ...[
+                if (order.deliveryFee > 0) ...[
                   SizedBox(height: healthDp(context, 5)),
                   Text(
                     '(배송비 ${PriceFormatter.format(order.deliveryFee)}원 포함)',
