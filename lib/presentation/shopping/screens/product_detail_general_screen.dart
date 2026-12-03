@@ -658,7 +658,12 @@ class _ProductDetailGeneralScreenState extends State<ProductDetailGeneralScreen>
               widget.productId,
               wiItKind: 'general',
             );
-      if (result['success'] == true) return;
+      if (result['success'] == true) {
+        if (wasFavorite && mounted) {
+          AppToastOverlay.show(context, '찜을 해제했습니다.');
+        }
+        return;
+      }
       throw Exception(result['message']?.toString() ?? 'success=false');
     } catch (e) {
       _safeSetState(() {
@@ -1075,8 +1080,8 @@ class _ProductDetailGeneralScreenState extends State<ProductDetailGeneralScreen>
   }
 
   Widget _buildSupportReviewTabContent() {
-    final hideCoupon = _product?.isInfluencerProduct == true ||
-        _product?.isNoCoupon == true;
+    final hideCoupon =
+        _product?.isInfluencerProduct == true || _product?.isNoCoupon == true;
     return GeneralReviewTabPanel(
       reviews: _supporterReviews,
       isLoading: _isLoadingReviews,
@@ -1747,9 +1752,7 @@ class _ProductDetailGeneralScreenState extends State<ProductDetailGeneralScreen>
     final primaryEnabled = telInquiry || canBuy || canStockSms;
     final primaryLabel = telInquiry
         ? '전화문의'
-        : (canBuy
-            ? '구매하기'
-            : (canStockSms ? '재입고 알림' : '판매 불가'));
+        : (canBuy ? '구매하기' : (canStockSms ? '재입고 알림' : '판매 불가'));
     VoidCallback? primaryAction;
     if (telInquiry) {
       primaryAction = _callTelInquiry;

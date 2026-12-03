@@ -39,12 +39,15 @@ class _WishListScreenState extends State<WishListScreen> {
   bool _loadFailed = false;
   bool _requiresLogin = false;
   int _visibleCount = _pageSize;
+
   /// 0: 비대면 진료, 1: 스토어, 2: 콘텐츠
   int _selectedTabIndex = 0;
+  final ScrollController _scrollController = ScrollController();
 
   /// 콘텐츠 찜 항목 메타 캐시 (bm_content)
   final Map<int, ContentPost> _contentCache = {};
   final Set<int> _contentLoadingIds = {};
+
   /// 목록·상세 모두 제목이 없는 글. 다시 그리지 않는다.
   final Set<int> _missingContentIds = {};
 
@@ -78,9 +81,8 @@ class _WishListScreenState extends State<WishListScreen> {
       .where((e) => !_isContentWish(e) && _itKindLower(e) != 'prescription')
       .toList();
 
-  List<Map<String, dynamic>> get _contentWishes => _wishList
-      .where(_isContentWish)
-      .where((item) {
+  List<Map<String, dynamic>> get _contentWishes =>
+      _wishList.where(_isContentWish).where((item) {
         final id = _contentIdFromWish(item);
         if (id != null && _missingContentIds.contains(id)) return false;
         final title = _contentTitleOf(item);
@@ -89,8 +91,7 @@ class _WishListScreenState extends State<WishListScreen> {
           return false;
         }
         return title.isNotEmpty;
-      })
-      .toList();
+      }).toList();
 
   void _openProductDetail(String productId, Map<String, dynamic> item) {
     ProductRepository.rememberProductPreviewJson({
@@ -145,12 +146,27 @@ class _WishListScreenState extends State<WishListScreen> {
     _loadWishList();
   }
 
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollToTop() {
+    if (!_scrollController.hasClients) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.jumpTo(0);
+    });
+  }
+
   void _syncVisibleCount() {
     final n = _currentTabList.length;
     _visibleCount = n < _pageSize ? n : _pageSize;
   }
 
-  Future<void> _applyWishRows(List<dynamic> raw, {required bool showSpinner}) async {
+  Future<void> _applyWishRows(List<dynamic> raw,
+      {required bool showSpinner}) async {
     if (!mounted) return;
     final list = raw.map((e) => Map<String, dynamic>.from(e as Map)).toList();
     setState(() {
@@ -264,7 +280,8 @@ class _WishListScreenState extends State<WishListScreen> {
   Future<void> _removeWishItem(String productId) async {
     final id = productId.trim();
     if (id.isEmpty) return;
-    final index = _wishList.indexWhere((e) => (e['it_id']?.toString() ?? '') == id);
+    final index =
+        _wishList.indexWhere((e) => (e['it_id']?.toString() ?? '') == id);
     if (index < 0) return;
     final removed = Map<String, dynamic>.from(_wishList[index]);
     setState(() {
@@ -274,6 +291,8 @@ class _WishListScreenState extends State<WishListScreen> {
     WishService.removeFromLocalList(id);
     try {
       await WishService.removeFromWish(id);
+      if (!mounted) return;
+      AppToastOverlay.show(context, '찜을 해제했습니다.');
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -381,43 +400,44 @@ class _WishListScreenState extends State<WishListScreen> {
       fit: StackFit.expand,
       children: [
         Column(
-      children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            healthDp(context, 20),
-            healthDp(context, 10),
-            healthDp(context, 20),
-            healthDp(context, 20),
-          ),
-          child: _buildTabs(),
-        ),
-        if (list.isEmpty)
-          const Expanded(child: SizedBox.shrink())
-        else
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.only(
-                left: healthDp(context, 20),
-                right: healthDp(context, 20),
-                bottom: healthDp(context, 20),
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                healthDp(context, 20),
+                healthDp(context, 10),
+                healthDp(context, 20),
+                healthDp(context, 20),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < _visibleItems.length; i++) ...[
-                    if (i > 0) SizedBox(height: healthDp(context, 20)),
-                    _buildWishCard(_visibleItems[i]),
-                  ],
-                  if (hasMore) ...[
-                    SizedBox(height: healthDp(context, 20)),
-                    _buildLoadMoreButton(),
-                  ],
-                ],
-              ),
+              child: _buildTabs(),
             ),
-          ),
-      ],
+            if (list.isEmpty)
+              const Expanded(child: SizedBox.shrink())
+            else
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  padding: EdgeInsets.only(
+                    left: healthDp(context, 20),
+                    right: healthDp(context, 20),
+                    bottom: healthDp(context, 20),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < _visibleItems.length; i++) ...[
+                        if (i > 0) SizedBox(height: healthDp(context, 20)),
+                        _buildWishCard(_visibleItems[i]),
+                      ],
+                      if (hasMore) ...[
+                        SizedBox(height: healthDp(context, 20)),
+                        _buildLoadMoreButton(),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+          ],
         ),
         if (list.isEmpty)
           PageCenteredEmptyOverlay(
@@ -441,10 +461,13 @@ class _WishListScreenState extends State<WishListScreen> {
     }) {
       final selected = _selectedTabIndex == index;
       return GestureDetector(
-        onTap: () => setState(() {
-          _selectedTabIndex = index;
-          _syncVisibleCount();
-        }),
+        onTap: () {
+          setState(() {
+            _selectedTabIndex = index;
+            _syncVisibleCount();
+          });
+          _scrollToTop();
+        },
         behavior: HitTestBehavior.opaque,
         child: Container(
           width: double.infinity,
@@ -554,37 +577,37 @@ class _WishListScreenState extends State<WishListScreen> {
           child: imageUrl.isEmpty
               ? const ColoredBox(color: Color(0xFFF5F5F5))
               : ProgressiveNetworkImage(
-            previewUrl: ImageUrlHelper.productPreviewThumbUrl(imageUrl),
-            fullUrl: imageUrl,
-            fit: fit,
-            width: width,
-            height: height,
-            logFetchTiming: true,
-            loadingBuilder: (context, child, loadingProgress) {
-              if (loadingProgress == null) return child;
-              return ColoredBox(
-                color: const Color(0xFFF5F5F5),
-                child: Center(
-                  child: SizedBox(
-                    width: healthDp(context, 28),
-                    height: healthDp(context, 28),
-                    child: CircularProgressIndicator(
-                      strokeWidth: healthDp(context, 2),
-                      color: _pink,
+                  previewUrl: ImageUrlHelper.productPreviewThumbUrl(imageUrl),
+                  fullUrl: imageUrl,
+                  fit: fit,
+                  width: width,
+                  height: height,
+                  logFetchTiming: true,
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return ColoredBox(
+                      color: const Color(0xFFF5F5F5),
+                      child: Center(
+                        child: SizedBox(
+                          width: healthDp(context, 28),
+                          height: healthDp(context, 28),
+                          child: CircularProgressIndicator(
+                            strokeWidth: healthDp(context, 2),
+                            color: _pink,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                  errorBuilder: (_, __, ___) => ColoredBox(
+                    color: const Color(0xFFF0F0F0),
+                    child: Icon(
+                      Icons.image_not_supported,
+                      size: healthDp(context, 48),
+                      color: Colors.grey,
                     ),
                   ),
                 ),
-              );
-            },
-            errorBuilder: (_, __, ___) => ColoredBox(
-              color: const Color(0xFFF0F0F0),
-              child: Icon(
-                Icons.image_not_supported,
-                size: healthDp(context, 48),
-                color: Colors.grey,
-              ),
-            ),
-          ),
         ),
       ),
     );
@@ -710,13 +733,14 @@ class _WishListScreenState extends State<WishListScreen> {
     }
 
     final productId = item['it_id']?.toString() ?? '';
-    final productName = item['product_name']?.toString() ??
-        item['it_name']?.toString() ??
-        '';
+    final productName =
+        item['product_name']?.toString() ?? item['it_name']?.toString() ?? '';
     final subject = item['it_subject']?.toString() ?? '';
     final descriptionLine = (item['it_basic']?.toString() ?? '').trim();
-    final productImage =
-        item['image_url']?.toString() ?? item['it_img1']?.toString() ?? item['it_img']?.toString() ?? '';
+    final productImage = item['image_url']?.toString() ??
+        item['it_img1']?.toString() ??
+        item['it_img']?.toString() ??
+        '';
     final openDetail =
         productId.isEmpty ? null : () => _openProductDetail(productId, item);
 
@@ -736,7 +760,8 @@ class _WishListScreenState extends State<WishListScreen> {
           ),
           _wishCardBody(
             onTextTap: openDetail,
-            onUnwish: productId.isEmpty ? null : () => _removeWishItem(productId),
+            onUnwish:
+                productId.isEmpty ? null : () => _removeWishItem(productId),
             textChildren: [
               _wishMetaText(
                 subject.trim().isNotEmpty ? subject.trim() : '보미오라 한의원',
@@ -765,7 +790,8 @@ class _WishListScreenState extends State<WishListScreen> {
   }
 
   int? _contentIdFromWish(Map<String, dynamic> item) {
-    final raw = item['content_id'] ?? item['wr_id'] ?? item['it_id'] ?? item['itId'];
+    final raw =
+        item['content_id'] ?? item['wr_id'] ?? item['it_id'] ?? item['itId'];
     if (raw is num) return raw.toInt();
     return int.tryParse('${raw ?? ''}');
   }
@@ -823,10 +849,9 @@ class _WishListScreenState extends State<WishListScreen> {
         ? cachedCategory
         : (item['category'] ?? '').toString().trim();
     final title = _contentTitleOf(item);
-    final thumbRaw = (item['thumbnail'] ??
-            item['thumbnail_url'] ??
-            cached?.thumbnailUrl)
-        ?.toString();
+    final thumbRaw =
+        (item['thumbnail'] ?? item['thumbnail_url'] ?? cached?.thumbnailUrl)
+            ?.toString();
     final resolvedThumb = ContentService.resolveThumbnailUrl(
       thumbRaw,
       fallback: '',

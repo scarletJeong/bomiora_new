@@ -669,7 +669,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               widget.productId,
               wiItKind: 'prescription',
             );
-      if (result['success'] == true) return;
+      if (result['success'] == true) {
+        if (wasFavorite && mounted) {
+          AppToastOverlay.show(context, '찜을 해제했습니다.');
+        }
+        return;
+      }
       throw Exception(result['message']?.toString() ?? 'success=false');
     } catch (e) {
       _safeSetState(() {
@@ -1262,8 +1267,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
   }
 
   Widget _buildSupportReviewTabContent() {
-    final hideCoupon = _product?.isInfluencerProduct == true ||
-        _product?.isNoCoupon == true;
+    final hideCoupon =
+        _product?.isInfluencerProduct == true || _product?.isNoCoupon == true;
     return PrescriptionReviewTabPanel(
       reviews: _supporterReviews,
       isLoading: _isLoadingReviews,
@@ -1895,9 +1900,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     final primaryEnabled = telInquiry || canBuy || canStockSms;
     final primaryLabel = telInquiry
         ? '전화문의'
-        : (canBuy
-            ? '처방 예약하기'
-            : (canStockSms ? '재입고 알림' : '판매 불가'));
+        : (canBuy ? '처방 예약하기' : (canStockSms ? '재입고 알림' : '판매 불가'));
     VoidCallback? primaryAction;
     if (telInquiry) {
       primaryAction = _callTelInquiry;
@@ -1931,7 +1934,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  onTap: (_product?.isPurchasable ?? true) ? _toggleFavorite : null,
+                  onTap: (_product?.isPurchasable ?? true)
+                      ? _toggleFavorite
+                      : null,
                   child: SizedBox(
                     width: healthDp(context, 40),
                     height: healthDp(context, 40),
