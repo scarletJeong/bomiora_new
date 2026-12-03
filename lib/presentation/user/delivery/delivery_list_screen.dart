@@ -708,6 +708,7 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
       iconWidget: CenteredEmptyState.assetIcon(
         context,
         AppAssets.emptyDeliveryIcon,
+        slot: 80,
       ),
       message: '$statusText 내역이 없습니다',
     );

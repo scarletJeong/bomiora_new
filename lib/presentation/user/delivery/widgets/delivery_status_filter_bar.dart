@@ -118,7 +118,7 @@ class _DeliveryStatusFilterBarState extends State<DeliveryStatusFilterBar> {
                   child: _productTypeTab(
                     context,
                     key: DeliveryProductType.prescription,
-                    label: '비대면진료',
+                    label: '비대면 진료',
                   ),
                 ),
                 Expanded(
@@ -207,11 +207,11 @@ class _DeliveryStatusFilterBarState extends State<DeliveryStatusFilterBar> {
     );
   }
 
-  /// 선택 시에도 글자 크기 고정 (12)
+  /// 선택 시 14 w700, 미선택 12 w500 (주문내역 스니펫)
   Widget _statusChip(BuildContext context, String key, String label) {
     final selected = _statusKey == key;
     final padH = healthDp(context, 10);
-    final padV = healthDp(context, 2);
+    final padV = selected ? healthDp(context, 4) : healthDp(context, 2);
 
     return GestureDetector(
       onTap: () => _selectStatus(key),
@@ -220,7 +220,7 @@ class _DeliveryStatusFilterBarState extends State<DeliveryStatusFilterBar> {
         padding: EdgeInsets.symmetric(horizontal: padH, vertical: padV),
         decoration: selected
             ? ShapeDecoration(
-                color: _kPink,
+                color: const Color(0xFFFF5B8C),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(healthDp(context, 20)),
                 ),
@@ -233,9 +233,9 @@ class _DeliveryStatusFilterBarState extends State<DeliveryStatusFilterBar> {
           softWrap: false,
           style: TextStyle(
             color: selected ? Colors.white : _kMuted,
-            fontSize: healthSp(context, 12),
+            fontSize: healthSp(context, selected ? 14 : 12),
             fontFamily: 'Gmarket Sans TTF',
-            fontWeight: FontWeight.w500,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             height: 1.2,
           ),
         ),

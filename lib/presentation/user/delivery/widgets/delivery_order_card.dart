@@ -91,12 +91,18 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
 
     return Container(
       margin: EdgeInsets.only(bottom: healthDp(context, 10)),
-      padding: EdgeInsets.all(healthDp(context, 20)),
+      padding: EdgeInsets.symmetric(
+        horizontal: healthDp(context, 14),
+        vertical: healthDp(context, 20),
+      ),
       clipBehavior: Clip.antiAlias,
       decoration: ShapeDecoration(
         color: Colors.white,
         shape: RoundedRectangleBorder(
-          side: BorderSide(width: healthDp(context, 1), color: _kBorder),
+          side: BorderSide(
+            width: healthDp(context, 1),
+            color: const Color(0x7FD2D2D2),
+          ),
           borderRadius: BorderRadius.circular(healthDp(context, 15)),
         ),
       ),
@@ -195,7 +201,7 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
           Container(
             width: double.infinity,
             height: healthDp(context, 1),
-            color: _kBorder,
+            color: const Color(0x7FD2D2D2),
           ),
           SizedBox(height: healthDp(context, 10)),
           Align(
@@ -212,13 +218,13 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                if (order.deliveryFee > 0) ...[
+                if (order.deliveryFee > 0 && isOrderPaymentWaiting(order)) ...[
                   SizedBox(height: healthDp(context, 5)),
                   Text(
-                    '(배송비: ${PriceFormatter.format(order.deliveryFee)}원)',
+                    '(배송비 ${PriceFormatter.format(order.deliveryFee)}원 포함)',
                     style: TextStyle(
-                      color: _kMuted,
-                      fontSize: healthSp(context, 12),
+                      color: const Color(0xFF898383),
+                      fontSize: healthSp(context, 10),
                       fontFamily: 'Gmarket Sans TTF',
                       fontWeight: FontWeight.w500,
                     ),
@@ -343,10 +349,7 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
         borderRadius: BorderRadius.circular(healthDp(context, 8)),
         child: Container(
           width: double.infinity,
-          padding: EdgeInsets.symmetric(
-            horizontal: healthDp(context, 10),
-            vertical: healthDp(context, 7),
-          ),
+          padding: EdgeInsets.all(healthDp(context, 12)),
           decoration: ShapeDecoration(
             shape: RoundedRectangleBorder(
               side: BorderSide(
@@ -357,41 +360,28 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
             ),
           ),
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                width: healthDp(context, 5),
-                height: healthDp(context, 5),
-                decoration: const BoxDecoration(
-                  color: _kPink,
-                  shape: BoxShape.circle,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '추가상품 ${count}개 포함',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: _kPink,
+                      fontSize: healthSp(context, 12),
+                      fontFamily: 'Gmarket Sans TTF',
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
-              SizedBox(width: healthDp(context, 6)),
-              Text(
-                '추가상품 $count개 포함',
-                style: TextStyle(
-                  color: _kPink,
-                  fontSize: healthSp(context, 11),
-                  fontFamily: 'Gmarket Sans TTF',
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                expanded ? '접기' : '펼치기',
-                style: TextStyle(
-                  color: _kPink,
-                  fontSize: healthSp(context, 10),
-                  fontFamily: 'Gmarket Sans TTF',
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              SizedBox(width: healthDp(context, 3)),
               Icon(
                 expanded
                     ? Icons.keyboard_arrow_up
                     : Icons.keyboard_arrow_down,
-                size: healthSp(context, 14),
+                size: healthDp(context, 11),
                 color: _kPink,
               ),
             ],
@@ -453,7 +443,7 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
     return widgets;
   }
 
-  /// 상품 행 — 주문번호와 동일하게 카드 좌측(패딩 20)에 맞춤
+  /// 상품 행 (비대면 가격 12, 일반 14)
   Widget _buildOrderProductLineInk(
     OrderListModel order, {
     required Widget image,
@@ -462,6 +452,7 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
     required String priceText,
     String? moreHint,
   }) {
+    final isRx = order.isPrescriptionOrder;
     return InkWell(
       onTap: () => AppActionGate.protect(() => widget.onOpenDetail(order)),
       child: Row(
@@ -489,19 +480,19 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
                 Text(
                   qtyLine,
                   style: TextStyle(
-                    color: _kMuted,
+                    color: const Color(0xFF898383),
                     fontSize: healthSp(context, 10),
                     fontFamily: 'Gmarket Sans TTF',
                     fontWeight: FontWeight.w500,
-                    letterSpacing: -0.90,
+                    letterSpacing: -0.60,
                   ),
                 ),
                 SizedBox(height: healthDp(context, 5)),
                 Text(
                   priceText,
                   style: TextStyle(
-                    color: _kInk,
-                    fontSize: healthSp(context, 14),
+                    color: isRx ? const Color(0xFF1A1A1E) : _kInk,
+                    fontSize: healthSp(context, isRx ? 12 : 14),
                     fontFamily: 'Gmarket Sans TTF',
                     fontWeight: FontWeight.w500,
                   ),
