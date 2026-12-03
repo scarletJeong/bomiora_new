@@ -367,7 +367,12 @@ class _DeliveryDetailPaymentSectionState
           if (showDeposit && !widget.compact) ...[
             SizedBox(height: healthDp(context, 10)),
             widget.creditCardDesign
-                ? _depositRowCreditDesign(context, bank.bankLine, holder)
+                ? _depositRowCreditDesign(
+                    context,
+                    // 계좌이체는 은행명만, 가상계좌는 은행+번호 (스니펫)
+                    _isVirtual ? bank.bankLine : bank.bankName,
+                    holder,
+                  )
                 : Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
