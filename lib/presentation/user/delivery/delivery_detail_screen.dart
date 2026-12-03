@@ -553,7 +553,7 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
                 gap,
                 DeliveryDetailPaymentSection(
                   order: order,
-                  initiallyExpanded: true,
+                  initiallyExpanded: !consultDone,
                   creditCardDesign: true,
                 ),
               ]

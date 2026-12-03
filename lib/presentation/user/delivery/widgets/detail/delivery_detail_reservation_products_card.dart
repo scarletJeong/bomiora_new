@@ -70,7 +70,7 @@ class DeliveryDetailReservationProductsCard extends StatelessWidget {
               color: const Color(0xFFD2D2D2),
             ),
           ],
-          SizedBox(height: healthDp(context, 20)),
+          SizedBox(height: healthDp(context, asConsultDone ? 30 : 20)),
           DeliveryDetailProductsSection(
             order: order,
             actions: actions,
@@ -79,6 +79,7 @@ class DeliveryDetailReservationProductsCard extends StatelessWidget {
             imageFailureCode: imageFailureCode,
             imageFailureReason: imageFailureReason,
             creditCardDesign: creditCardDesign,
+            smallTitle: asConsultDone,
           ),
         ],
       ),

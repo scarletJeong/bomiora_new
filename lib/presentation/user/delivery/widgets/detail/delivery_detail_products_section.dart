@@ -30,6 +30,7 @@ class DeliveryDetailProductsSection extends StatelessWidget {
     this.imageFailureCode,
     this.imageFailureReason,
     this.creditCardDesign = false,
+    this.smallTitle = false,
   });
 
   final OrderDetailModel order;
@@ -52,6 +53,9 @@ class DeliveryDetailProductsSection extends StatelessWidget {
 
   /// 신용카드 결제완료 디자인 (제목 16·본품 가격 12·옵션 898383)
   final bool creditCardDesign;
+
+  /// 상담완료 합친 카드용 주문상품 제목 12
+  final bool smallTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +84,7 @@ class DeliveryDetailProductsSection extends StatelessWidget {
                 : DeliveryDetailSectionStyle.ink,
             fontSize: healthSp(
               context,
-              creditCardDesign ? 16 : (asCard ? 16 : 12),
+              smallTitle ? 12 : (creditCardDesign ? 16 : (asCard ? 16 : 12)),
             ),
             fontFamily: DeliveryDetailSectionStyle.font,
             fontWeight: FontWeight.w500,
