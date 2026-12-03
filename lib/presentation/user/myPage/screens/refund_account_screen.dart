@@ -406,7 +406,7 @@ class _RefundFormButton extends StatelessWidget {
     if (!filled) {
       fillColor = Colors.white;
     } else if (!canTap) {
-      fillColor = const Color(0xFFD2D2D2);
+      fillColor = const Color(0x7FD2D2D2);
     } else {
       fillColor = const Color(0xFFFF5A8D);
     }
@@ -425,7 +425,7 @@ class _RefundFormButton extends StatelessWidget {
                   ? BorderSide.none
                   : BorderSide(
                       width: borderW,
-                      color: const Color(0xFFD2D2D2),
+                      color: const Color(0x7FD2D2D2),
                     ),
               borderRadius: BorderRadius.circular(radius),
             ),
@@ -527,7 +527,7 @@ class _BoxFieldState extends State<_BoxField> {
       builder: (field) {
         final borderColor = (field.hasError || _focused)
             ? const Color(0xFFFF5A8D)
-            : const Color(0xFFD2D2D2);
+            : const Color(0x7FD2D2D2);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,

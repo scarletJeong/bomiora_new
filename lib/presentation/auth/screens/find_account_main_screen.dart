@@ -714,7 +714,7 @@ class _FindAccountScreenState extends State<FindAccountScreen> {
                       elevation: 0,
                       backgroundColor: _canSubmit
                           ? const Color(0xFFFF5A8D)
-                          : const Color(0xFFD2D2D2),
+                          : const Color(0x7FD2D2D2),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(healthDp(context, 10)),
                       ),
@@ -1010,7 +1010,7 @@ class _FindAccountScreenState extends State<FindAccountScreen> {
                 Divider(
                   height: healthDp(context, 1),
                   thickness: healthDp(context, 0.5),
-                  color: const Color(0xFFD2D2D2),
+                  color: const Color(0x7FD2D2D2),
                 ),
                 SizedBox(height: healthDp(context, 10)),
                 child,
@@ -1128,14 +1128,14 @@ class _FindAccountScreenState extends State<FindAccountScreen> {
             borderRadius: BorderRadius.circular(healthDp(context, 10)),
             borderSide: BorderSide(
               width: healthDp(context, 1),
-              color: hasError ? const Color(0xFFFF5A8D) : const Color(0xFFD2D2D2),
+              color: hasError ? const Color(0xFFFF5A8D) : const Color(0x7FD2D2D2),
             ),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(healthDp(context, 10)),
             borderSide: BorderSide(
               width: healthDp(context, 1),
-              color: hasError ? const Color(0xFFFF5A8D) : const Color(0xFFD2D2D2),
+              color: hasError ? const Color(0xFFFF5A8D) : const Color(0x7FD2D2D2),
             ),
           ),
           focusedBorder: OutlineInputBorder(
@@ -1291,7 +1291,7 @@ class _FindAccountScreenState extends State<FindAccountScreen> {
         shape: RoundedRectangleBorder(
           side: BorderSide(
             width: healthDp(context, 1),
-            color: const Color(0xFFD2D2D2),
+            color: const Color(0x7FD2D2D2),
           ),
           borderRadius: BorderRadius.circular(healthDp(context, 10)),
         ),
@@ -1331,7 +1331,7 @@ class _FindAccountScreenState extends State<FindAccountScreen> {
                   width: healthDp(context, 1),
                   color: focused
                       ? const Color(0xFFFF5A8D)
-                      : const Color(0xFFD2D2D2),
+                      : const Color(0x7FD2D2D2),
                 ),
                 borderRadius: BorderRadius.circular(healthDp(context, 10)),
               ),
@@ -1447,7 +1447,7 @@ class _FindAccountScreenState extends State<FindAccountScreen> {
                         width: healthDp(context, 1),
                         color: _verificationErrorText != null
                             ? const Color(0xFFFF5A8D)
-                            : const Color(0xFFD2D2D2),
+                            : const Color(0x7FD2D2D2),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
@@ -1456,7 +1456,7 @@ class _FindAccountScreenState extends State<FindAccountScreen> {
                         width: healthDp(context, 1),
                         color: _verificationErrorText != null
                             ? const Color(0xFFFF5A8D)
-                            : const Color(0xFFD2D2D2),
+                            : const Color(0x7FD2D2D2),
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
@@ -1472,7 +1472,7 @@ class _FindAccountScreenState extends State<FindAccountScreen> {
                       borderRadius: BorderRadius.circular(healthDp(context, 10)),
                       borderSide: BorderSide(
                         width: healthDp(context, 1),
-                        color: const Color(0xFFD2D2D2),
+                        color: const Color(0x7FD2D2D2),
                       ),
                     ),
                     errorBorder: OutlineInputBorder(
@@ -1631,7 +1631,7 @@ class _FindAccountScreenState extends State<FindAccountScreen> {
                 Divider(
                   height: healthDp(context, 1),
                   thickness: healthDp(context, 0.5),
-                  color: const Color(0xFFD2D2D2),
+                  color: const Color(0x7FD2D2D2),
                 ),
                 SizedBox(height: healthDp(context, 5)),
                 Text(

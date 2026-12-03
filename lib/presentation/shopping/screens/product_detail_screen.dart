@@ -895,7 +895,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
     return Container(
       width: healthDp(context, 0.5),
       height: healthDp(context, 11),
-      color: const Color(0xFFD2D2D2),
+      color: const Color(0x7FD2D2D2),
     );
   }
 
@@ -1928,7 +1928,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(healthDp(context, 10)),
                   side: BorderSide(
-                    color: const Color(0xFFD2D2D2),
+                    color: const Color(0x7FD2D2D2),
                     width: healthDp(context, 0.5),
                   ),
                 ),
@@ -1957,7 +1957,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                   child: Material(
                     color: primaryEnabled
                         ? const Color(0xFFFF5A8D)
-                        : const Color(0xFFD2D2D2),
+                        : const Color(0x7FD2D2D2),
                     borderRadius: BorderRadius.circular(healthDp(context, 10)),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(

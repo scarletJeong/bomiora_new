@@ -93,7 +93,7 @@ class _CartIntegrationScreenState extends State<CartIntegrationScreen> {
               width: healthDp(context, 1),
               color: selected
                   ? const Color(0xFFFF5A8D)
-                  : const Color(0xFFD2D2D2),
+                  : const Color(0x7FD2D2D2),
             ),
           ),
         ),

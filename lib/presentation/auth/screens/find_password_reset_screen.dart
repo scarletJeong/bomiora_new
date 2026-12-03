@@ -286,8 +286,8 @@ class _FindPasswordResetScreenState extends State<FindPasswordResetScreen> {
                           elevation: 0,
                           backgroundColor: _canSubmit
                               ? const Color(0xFFFF5A8D)
-                              : const Color(0xFFD2D2D2),
-                          disabledBackgroundColor: const Color(0xFFD2D2D2),
+                              : const Color(0x7FD2D2D2),
+                          disabledBackgroundColor: const Color(0x7FD2D2D2),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(
                               healthDp(context, 10),
@@ -394,14 +394,14 @@ class _FindPasswordResetScreenState extends State<FindPasswordResetScreen> {
                 borderRadius: BorderRadius.circular(healthDp(context, 10)),
                 borderSide: BorderSide(
                   width: healthDp(context, 1),
-                  color: hasError ? _kError : const Color(0xFFD2D2D2),
+                  color: hasError ? _kError : const Color(0x7FD2D2D2),
                 ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(healthDp(context, 10)),
                 borderSide: BorderSide(
                   width: healthDp(context, 1),
-                  color: hasError ? _kError : const Color(0xFFD2D2D2),
+                  color: hasError ? _kError : const Color(0x7FD2D2D2),
                 ),
               ),
               focusedBorder: OutlineInputBorder(

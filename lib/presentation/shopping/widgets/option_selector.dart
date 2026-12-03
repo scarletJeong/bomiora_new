@@ -977,7 +977,7 @@ class _OptionSelectorBottomSheetState extends State<OptionSelectorBottomSheet> {
                           width: healthDp(context, 45),
                           height: healthDp(context, 4),
                           decoration: ShapeDecoration(
-                            color: const Color(0xFFD2D2D2),
+                            color: const Color(0x7FD2D2D2),
                             shape: RoundedRectangleBorder(
                               borderRadius:
                                   BorderRadius.circular(healthDp(context, 10)),
@@ -1171,9 +1171,9 @@ class _OptionSelectorBottomSheetState extends State<OptionSelectorBottomSheet> {
           dimWhenDisabled: false,
           emptyTextColor: _selectedStep != null
               ? const Color(0xFF898686)
-              : const Color(0xFFD2D2D2),
+              : const Color(0x7FD2D2D2),
           borderColor: _selectedStep != null
-              ? const Color(0xFFD2D2D2)
+              ? const Color(0x7FD2D2D2)
               : const Color(0xFFE6E6E6),
           buttonHeight: dropdownHeight,
           itemFontSizeBase: 14,
@@ -1235,9 +1235,9 @@ class _OptionSelectorBottomSheetState extends State<OptionSelectorBottomSheet> {
             dimWhenDisabled: false,
             emptyTextColor: _hasMainSelection
                 ? const Color(0xFF898686)
-                : const Color(0xFFD2D2D2),
+                : const Color(0x7FD2D2D2),
             borderColor: _hasMainSelection
-                ? const Color(0xFFD2D2D2)
+                ? const Color(0x7FD2D2D2)
                 : const Color(0xFFE6E6E6),
             buttonHeight: dropdownHeight,
             itemFontSizeBase: 14,
@@ -1275,9 +1275,9 @@ class _OptionSelectorBottomSheetState extends State<OptionSelectorBottomSheet> {
             dimWhenDisabled: false,
             emptyTextColor: _hasMainSelection
                 ? const Color(0xFF898686)
-                : const Color(0xFFD2D2D2),
+                : const Color(0x7FD2D2D2),
             borderColor: _hasMainSelection
-                ? const Color(0xFFD2D2D2)
+                ? const Color(0x7FD2D2D2)
                 : const Color(0xFFE6E6E6),
             buttonHeight: dropdownHeight,
             itemFontSizeBase: 14,
@@ -1364,9 +1364,9 @@ class _OptionSelectorBottomSheetState extends State<OptionSelectorBottomSheet> {
                 dimWhenDisabled: false,
                 emptyTextColor: _hasMainSelection
                     ? const Color(0xFF898686)
-                    : const Color(0xFFD2D2D2),
+                    : const Color(0x7FD2D2D2),
                 borderColor: _hasMainSelection
-                    ? const Color(0xFFD2D2D2)
+                    ? const Color(0x7FD2D2D2)
                     : const Color(0xFFE6E6E6),
                 buttonHeight: dropdownHeight,
                 itemFontSizeBase: 14,
@@ -1486,9 +1486,9 @@ class _OptionSelectorBottomSheetState extends State<OptionSelectorBottomSheet> {
           dimWhenDisabled: false,
           emptyTextColor: (_supplyMonthsEnabled || hasSingleStep)
               ? const Color(0xFF898686)
-              : const Color(0xFFD2D2D2),
+              : const Color(0x7FD2D2D2),
           borderColor: (_supplyMonthsEnabled || hasSingleStep)
-              ? const Color(0xFFD2D2D2)
+              ? const Color(0x7FD2D2D2)
               : const Color(0xFFE6E6E6),
           buttonHeight: dropdownHeight,
           itemFontSizeBase: 14,
@@ -1725,7 +1725,7 @@ class _OptionSelectorBottomSheetState extends State<OptionSelectorBottomSheet> {
         ),
         border: Border.all(
           width: 1,
-          color: const Color(0xFFD2D2D2),
+          color: const Color(0x7FD2D2D2),
         ),
       ),
       child: Stack(
@@ -1808,7 +1808,7 @@ class _OptionSelectorBottomSheetState extends State<OptionSelectorBottomSheet> {
         borderRadius: BorderRadius.circular(healthDp(context, 10)),
         border: Border.all(
           width: 1,
-          color: const Color(0xFFD2D2D2),
+          color: const Color(0x7FD2D2D2),
         ),
       ),
       child: Stack(
@@ -1943,7 +1943,7 @@ class _OptionSelectorBottomSheetState extends State<OptionSelectorBottomSheet> {
         ),
         border: Border.all(
           width: 1,
-          color: const Color(0xFFD2D2D2),
+          color: const Color(0x7FD2D2D2),
         ),
       ),
       child: Stack(
@@ -2045,7 +2045,7 @@ class _OptionSelectorBottomSheetState extends State<OptionSelectorBottomSheet> {
         borderRadius: BorderRadius.circular(healthDp(context, 10)),
       ),
       side: BorderSide(
-        color: enabled ? const Color(0xFFFF5A8D) : const Color(0xFFD2D2D2),
+        color: enabled ? const Color(0xFFFF5A8D) : const Color(0x7FD2D2D2),
       ),
     );
   }
@@ -2245,7 +2245,7 @@ class _GeneralQuantityBottomSheetState extends State<GeneralQuantityBottomSheet>
                   width: healthDp(context, 45),
                   height: healthDp(context, 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD2D2D2),
+                    color: const Color(0x7FD2D2D2),
                     borderRadius: BorderRadius.circular(healthDp(context, 10)),
                   ),
                 ),

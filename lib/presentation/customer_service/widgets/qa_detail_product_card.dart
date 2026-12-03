@@ -180,7 +180,7 @@ class _QaDetailProductCardState extends State<QaDetailProductCard> {
         shape: RoundedRectangleBorder(
           side: BorderSide(
             width: healthDp(context, 1),
-            color: const Color(0xFFD2D2D2),
+            color: const Color(0x7FD2D2D2),
           ),
           borderRadius: BorderRadius.circular(healthDp(context, 16)),
         ),
@@ -265,7 +265,7 @@ class _QaDetailProductCardState extends State<QaDetailProductCard> {
               shape: RoundedRectangleBorder(
                 side: BorderSide(
                   width: healthDp(context, 1),
-                  color: const Color(0xFFD2D2D2),
+                  color: const Color(0x7FD2D2D2),
                 ),
               ),
             ),
@@ -456,7 +456,7 @@ class _QaDetailProductCardState extends State<QaDetailProductCard> {
         shape: RoundedRectangleBorder(
           side: BorderSide(
             width: healthDp(context, 1),
-            color: const Color(0xFFD2D2D2),
+            color: const Color(0x7FD2D2D2),
           ),
         ),
       ),

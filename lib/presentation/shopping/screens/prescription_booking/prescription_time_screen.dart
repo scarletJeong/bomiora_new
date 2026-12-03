@@ -1037,7 +1037,7 @@ class _PrescriptionTimeScreenState extends State<PrescriptionTimeScreen> {
               width: healthDp(context, 0.5).clamp(0.5, 1.0),
               color: isSelected
                   ? const Color(0xFFFF5A8D)
-                  : const Color(0xFFD2D2D2),
+                  : const Color(0x7FD2D2D2),
             ),
             borderRadius: BorderRadius.circular(healthDp(context, 18.33)),
           ),
@@ -1275,7 +1275,7 @@ class _PrescriptionTimeScreenState extends State<PrescriptionTimeScreen> {
                             shape: RoundedRectangleBorder(
                               side: BorderSide(
                                 width: healthDp(context, 1),
-                                color: const Color(0xFFD2D2D2),
+                                color: const Color(0x7FD2D2D2),
                               ),
                               borderRadius:
                                   BorderRadius.circular(healthDp(context, 4)),
@@ -1539,7 +1539,7 @@ class _PrescriptionTimeScreenState extends State<PrescriptionTimeScreen> {
                                   width: healthDp(context, 1),
                                   color: isSelected
                                       ? const Color(0xFFFF5A8D)
-                                      : const Color(0xFFD2D2D2),
+                                      : const Color(0x7FD2D2D2),
                                 ),
                                               borderRadius:
                                                   BorderRadius.circular(
@@ -1645,7 +1645,7 @@ class _PrescriptionTimeScreenState extends State<PrescriptionTimeScreen> {
                       return Material(
                         color: canProceed
                             ? const Color(0xFFFF5A8D)
-                            : const Color(0xFFD2D2D2),
+                            : const Color(0x7FD2D2D2),
                         borderRadius:
                             BorderRadius.circular(healthDp(context, 8)),
                         clipBehavior: Clip.antiAlias,

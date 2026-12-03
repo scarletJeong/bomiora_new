@@ -16,7 +16,7 @@ class CheckBox extends StatelessWidget {
 
   static const double _size = 20;
   static const double _iconSize = 16;
-  static const Color _border = Color(0xFFD2D2D2);
+  static const Color _border = Color(0x7FD2D2D2);
   static const Color _check = Color(0xFFFF5A8D);
 
   @override

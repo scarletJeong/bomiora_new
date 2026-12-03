@@ -420,7 +420,7 @@ class HealthProfileWizardBottomBar extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 side: BorderSide(
                     width: healthDp(context, 1),
-                    color: const Color(0xFFD2D2D2)),
+                    color: const Color(0x7FD2D2D2)),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(healthDp(context, 8)),
                 ),
@@ -457,8 +457,8 @@ class HealthProfileWizardBottomBar extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: canProceed
                     ? const Color(0xFFFF5A8D)
-                    : const Color(0xFFD2D2D2),
-                disabledBackgroundColor: const Color(0xFFD2D2D2),
+                    : const Color(0x7FD2D2D2),
+                disabledBackgroundColor: const Color(0x7FD2D2D2),
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(

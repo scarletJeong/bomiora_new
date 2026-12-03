@@ -149,7 +149,10 @@ class DeliveryDetailReservationSection extends StatelessWidget {
           Container(
             width: double.infinity,
             height: healthDp(context, 1),
-            color: const Color(0xFFD2D2D2),
+            // 카드 테두리 색상과 동일 (신규 디자인은 0x7FD2D2D2)
+            color: creditCardDesign
+                ? const Color(0x7FD2D2D2)
+                : DeliveryDetailSectionStyle.border,
           ),
           SizedBox(height: healthDp(context, 20)),
         ],

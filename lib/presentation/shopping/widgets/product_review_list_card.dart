@@ -475,7 +475,7 @@ class _ImageDots extends StatelessWidget {
           height: healthDp(context, 5),
           margin: EdgeInsets.symmetric(horizontal: healthDp(context, 2.5)),
           decoration: BoxDecoration(
-            color: active ? _kPink : const Color(0xFFD2D2D2),
+            color: active ? _kPink : const Color(0x7FD2D2D2),
             borderRadius: BorderRadius.circular(healthDp(context, 20)),
           ),
         );
@@ -1021,7 +1021,7 @@ class ProductReviewLoadMoreButton extends StatelessWidget {
           side: neutral
               ? BorderSide(
                   width: healthDp(context, 0.5),
-                  color: const Color(0xFFD2D2D2),
+                  color: const Color(0x7FD2D2D2),
                 )
               : BorderSide.none,
           shape: RoundedRectangleBorder(

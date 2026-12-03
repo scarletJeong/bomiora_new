@@ -683,7 +683,7 @@ class _BloodPressureListScreenState extends State<BloodPressureListScreen>
                                 monthTextColor: const Color(0xFF898686),
                                 selectedTextColor: const Color(0xFFFF5A8D),
                                 unselectedTextColor: const Color(0xFFB7B7B7),
-                                dividerColor: const Color(0xFFD2D2D2),
+                                dividerColor: const Color(0x7FD2D2D2),
                                 iconColor: const Color(0xFF898686),
                               ),
                               SizedBox(height: healthDp(context, 20)),

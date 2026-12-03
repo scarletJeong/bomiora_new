@@ -216,7 +216,7 @@ class _BenefitCard extends StatelessWidget {
           shape: RoundedRectangleBorder(
             side: BorderSide(
               width: healthDp(context, 1),
-              color: const Color(0xFFD2D2D2),
+              color: const Color(0x7FD2D2D2),
             ),
             borderRadius: BorderRadius.circular(healthDp(context, 10)),
           ),

@@ -7,7 +7,7 @@ abstract final class HealthInputComplete {
   static const String requiredMessage = '모든 칸을 다 입력하셔야합니다.';
   static const String saveFailedMessage = '저장하지 못했습니다.';
   static const Color activeColor = Color(0xFFFF5A8D);
-  static const Color inactiveColor = Color(0xFFD2D2D2);
+  static const Color inactiveColor = Color(0x7FD2D2D2);
 
   static void showRequiredToast(BuildContext context) {
     AppToastOverlay.showAlert(context, requiredMessage);

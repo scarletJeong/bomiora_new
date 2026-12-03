@@ -17,7 +17,7 @@ Widget _cartGrayLine() {
   return const SizedBox(
     width: double.infinity,
     height: 1,
-    child: ColoredBox(color: Color(0xFFD2D2D2)),
+    child: ColoredBox(color: Color(0x7FD2D2D2)),
   );
 }
 

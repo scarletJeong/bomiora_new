@@ -552,7 +552,7 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
                   Container(
                     width: healthDp(context, 1),
                     height: healthDp(context, 14),
-                    color: const Color(0xFFD2D2D2),
+                    color: const Color(0x7FD2D2D2),
                   ),
                   SizedBox(width: healthDp(context, 4)),
                   Container(
@@ -1117,7 +1117,7 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
                 width: healthDp(ctx, 45),
                 height: healthDp(ctx, 5),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD2D2D2),
+                  color: const Color(0x7FD2D2D2),
                   borderRadius: BorderRadius.circular(healthDp(ctx, 10)),
                 ),
               ),
@@ -1128,7 +1128,7 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
                   itemCount: options.length,
                   separatorBuilder: (_, __) => Divider(
                     height: healthDp(ctx, 1),
-                    color: const Color(0xFFD2D2D2),
+                    color: const Color(0x7FD2D2D2),
                   ),
                   itemBuilder: (_, i) {
                     final opt = options[i];
@@ -1196,7 +1196,7 @@ class _Answer6OptionTileState extends State<_Answer6OptionTile> {
                   shape: RoundedRectangleBorder(
                     side: BorderSide(
                       width: 0.30,
-                      color: Color(0xFFD2D2D2),
+                      color: Color(0x7FD2D2D2),
                     ),
                   ),
                 )

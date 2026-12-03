@@ -662,7 +662,7 @@ class _QaItemSelectScreenState extends State<QaItemSelectScreen> {
                   alignment: Alignment.center,
                   decoration: ShapeDecoration(
                     color: _selectedKeys.isEmpty
-                        ? const Color(0xFFD2D2D2)
+                        ? const Color(0x7FD2D2D2)
                         : _pink,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(healthDp(context, 10)),
@@ -781,7 +781,7 @@ class _QaItemSelectScreenState extends State<QaItemSelectScreen> {
               width: healthDp(context, 1),
               color: selected
                   ? const Color(0xFFFF5A8D)
-                  : const Color(0xFFD2D2D2),
+                  : const Color(0x7FD2D2D2),
             ),
           ),
         ),
@@ -921,7 +921,7 @@ class _QaItemSelectScreenState extends State<QaItemSelectScreen> {
     return Container(
       width: double.infinity,
       height: healthDp(context, 1),
-      color: const Color(0xFFD2D2D2),
+      color: const Color(0x7FD2D2D2),
     );
   }
 
@@ -1073,7 +1073,7 @@ class _CheckBox extends StatelessWidget {
         shape: RoundedRectangleBorder(
           side: BorderSide(
             width: healthDp(context, 1),
-            color: selected ? const Color(0xFFFF5A8D) : const Color(0xFFD2D2D2),
+            color: selected ? const Color(0xFFFF5A8D) : const Color(0x7FD2D2D2),
           ),
           borderRadius: BorderRadius.circular(healthDp(context, 4)),
         ),

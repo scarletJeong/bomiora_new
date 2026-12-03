@@ -12,7 +12,7 @@ import '../../../health/health_common/health_responsive_scale.dart';
 const _emphasisColor = Color(0xFFFF5A8D);
 const _secondaryTextColor = Color(0xFF898686);
 const _bodyTextColor = Color(0xFF1A1A1A);
-const _sectionLineColor = Color(0xFFD2D2D2);
+const _sectionLineColor = Color(0x7FD2D2D2);
 const _photoFallbackColor = Color(0xFFF2ECEA);
 
 /// 원장 소개 이미지 (`assets/img/product_main_intro.png`)

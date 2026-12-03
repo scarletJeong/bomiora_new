@@ -89,7 +89,7 @@ class DeliveryDetailDepositCard extends StatelessWidget {
               fontWeight: FontWeight.w500,
             ),
           ),
-          SizedBox(height: healthDp(context, 4)),
+          SizedBox(height: healthDp(context, 2)),
           Text(
             '기한 내 입금 시 주문이 완료됩니다',
             style: TextStyle(
@@ -163,13 +163,14 @@ class DeliveryDetailDepositCard extends StatelessWidget {
                             fontSize: healthSp(context, 12),
                             fontFamily: DeliveryDetailSectionStyle.font,
                             fontWeight: FontWeight.w500,
+                            height: 1.3,
                           ),
                         ),
                       ),
                     ),
                   ],
                 ),
-                SizedBox(height: healthDp(context, 10)),
+                SizedBox(height: healthDp(context, 6)),
                 Text(
                   bank.accountNo.isEmpty ? bank.bankLine : bank.accountNo,
                   style: TextStyle(
@@ -179,7 +180,7 @@ class DeliveryDetailDepositCard extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                SizedBox(height: healthDp(context, 10)),
+                SizedBox(height: healthDp(context, 6)),
                 Row(
                   children: [
                     Expanded(

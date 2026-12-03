@@ -51,7 +51,7 @@ class _SearchListScreenState extends State<SearchListScreen> {
   static const Color _muted = Color(0xFF898686);
   static const Color _pink = Color(0xFFFF5A8D);
   static const Color _border = Color(0x7FD2D2D2);
-  static const Color _divider = Color(0xFFD2D2D2);
+  static const Color _divider = Color(0x7FD2D2D2);
   static const Color _sectionBg = Color(0xFFF9FAFB);
   static const Color _rowBorder = Color(0xFFF3F4F6);
 

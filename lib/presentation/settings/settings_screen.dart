@@ -19,7 +19,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   String _appVersion = '';
   static const String _font = 'Gmarket Sans TTF';
-  static const Color _kBorder = Color(0xFFD2D2D2);
+  static const Color _kBorder = Color(0x7FD2D2D2);
   static const Color _kText = Color(0xFF1A1A1E);
   static const Color _kMuted = Color(0xFF898686);
   static const Color _kPink = Color(0xFFFF5A8D);

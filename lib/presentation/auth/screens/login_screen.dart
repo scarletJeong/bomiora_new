@@ -434,7 +434,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }) {
     final radius = healthDp(context, 7);
     final borderColor =
-        highlightRecent ? const Color(0xFFFFC4D6) : const Color(0xFFD2D2D2);
+        highlightRecent ? const Color(0xFFFFC4D6) : const Color(0x7FD2D2D2);
     final field = SizedBox(
       width: double.infinity,
       height: healthDp(context, 52),
@@ -568,11 +568,11 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(healthDp(context, 7)),
-            borderSide: const BorderSide(color: Color(0xFFD2D2D2)),
+            borderSide: const BorderSide(color: Color(0x7FD2D2D2)),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(healthDp(context, 7)),
-            borderSide: const BorderSide(color: Color(0xFFD2D2D2)),
+            borderSide: const BorderSide(color: Color(0x7FD2D2D2)),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(healthDp(context, 7)),

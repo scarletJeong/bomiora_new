@@ -994,7 +994,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text(
                     '|',
                     style: TextStyle(
-                      color: const Color(0xFFD2D2D2),
+                      color: const Color(0x7FD2D2D2),
                       fontSize: tabFs * 0.62,
                       height: 1.0,
                       fontFamily: 'Gmarket Sans TTF',

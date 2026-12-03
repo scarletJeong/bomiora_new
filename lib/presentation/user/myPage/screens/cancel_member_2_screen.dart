@@ -159,7 +159,7 @@ class _Cancel2MemberScreenState extends State<Cancel2MemberScreen> {
                           shape: RoundedRectangleBorder(
                             side: BorderSide(
                               width: healthDp(context, 1),
-                              color: const Color(0xFFD2D2D2),
+                              color: const Color(0x7FD2D2D2),
                             ),
                             borderRadius:
                                 BorderRadius.circular(healthDp(context, 10)),
@@ -211,7 +211,7 @@ class _Cancel2MemberScreenState extends State<Cancel2MemberScreen> {
                           onPressed: () => Navigator.of(context).maybePop(),
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(
-                              color: const Color(0xFFD2D2D2),
+                              color: const Color(0x7FD2D2D2),
                               width: healthDp(context, 0.5),
                             ),
                             shape: RoundedRectangleBorder(
@@ -243,7 +243,7 @@ class _Cancel2MemberScreenState extends State<Cancel2MemberScreen> {
                               : null,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFFF5A8D),
-                            disabledBackgroundColor: const Color(0xFFD2D2D2),
+                            disabledBackgroundColor: const Color(0x7FD2D2D2),
                             disabledForegroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius:
@@ -298,7 +298,7 @@ class _ReasonTile extends StatelessWidget {
             side: BorderSide(
               width: healthDp(context, 1),
               color:
-                  selected ? const Color(0xFFFF5A8D) : const Color(0xFFD2D2D2),
+                  selected ? const Color(0xFFFF5A8D) : const Color(0x7FD2D2D2),
             ),
             borderRadius: BorderRadius.circular(healthDp(context, 10)),
           ),
@@ -344,7 +344,7 @@ class _RadioDot extends StatelessWidget {
           shape: RoundedRectangleBorder(
             side: BorderSide(
               width: healthDp(context, 2),
-              color: const Color(0xFFD2D2D2),
+              color: const Color(0x7FD2D2D2),
             ),
             borderRadius: BorderRadius.circular(outer),
           ),

@@ -98,7 +98,7 @@ class DeliveryDetailProductsSection extends StatelessWidget {
           Container(
             width: double.infinity,
             height: healthDp(context, 0.5),
-            color: const Color(0xFFD2D2D2),
+            color: const Color(0x7FD2D2D2),
           ),
           SizedBox(height: healthDp(context, 10)),
         ],
@@ -288,7 +288,7 @@ class DeliveryDetailProductsSection extends StatelessWidget {
             shape: RoundedRectangleBorder(
               side: BorderSide(
                 width: healthDp(context, 1),
-                color: const Color(0xFFD2D2D2),
+                color: const Color(0x7FD2D2D2),
               ),
               borderRadius: BorderRadius.circular(healthDp(context, 9999)),
             ),
@@ -340,7 +340,7 @@ class DeliveryDetailProductsSection extends StatelessWidget {
       case DeliveryDetailProductActionStyle.outlineGray:
         bg = Colors.white;
         fg = DeliveryDetailSectionStyle.muted;
-        border = const Color(0xFFD2D2D2);
+        border = const Color(0x7FD2D2D2);
     }
 
     return InkWell(

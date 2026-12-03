@@ -446,7 +446,7 @@ class _BloodSugarChartSectionState extends State<BloodSugarChartSection> {
                   shape: RoundedRectangleBorder(
                     side: BorderSide(
                       width: healthDp(context, 0.5),
-                      color: const Color(0xFFD2D2D2),
+                      color: const Color(0x7FD2D2D2),
                     ),
                     borderRadius: BorderRadius.circular(healthDp(context, 7)),
                   ),

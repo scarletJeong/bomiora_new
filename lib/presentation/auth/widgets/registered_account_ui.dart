@@ -88,7 +88,7 @@ class _RegisteredAccountTile extends StatelessWidget {
             width: healthDp(context, 1),
             color: selected
                 ? const Color(0xFFFF5C8F)
-                : const Color(0xFFD2D2D2),
+                : const Color(0x7FD2D2D2),
           ),
           borderRadius: BorderRadius.circular(healthDp(context, 12)),
         ),
@@ -118,7 +118,7 @@ class _RegisteredAccountTile extends StatelessWidget {
                 width: healthDp(context, 1),
                 color: selected
                     ? const Color(0xFFFF5C8F)
-                    : const Color(0xFFD2D2D2),
+                    : const Color(0x7FD2D2D2),
               ),
             ),
             child: selected

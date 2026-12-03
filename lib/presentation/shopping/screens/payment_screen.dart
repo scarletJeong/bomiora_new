@@ -129,7 +129,7 @@ class PaymentScreen extends StatefulWidget {
 
 const _pink = Color(0xFFFF5A8D);
 const _muted = Color(0xFF898686);
-const _border = Color(0xFFD2D2D2);
+const _border = Color(0x7FD2D2D2);
 const _figmaBrown = Color(0xFF898686);
 const _figmaDark = Color(0xFF1A1A1A);
 const int _minPayableAmount = 3000;

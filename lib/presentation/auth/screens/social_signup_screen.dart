@@ -1078,8 +1078,8 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
                   elevation: 0,
                   backgroundColor: canNext
                       ? const Color(0xFFFF5A8D)
-                      : const Color(0xFFD2D2D2),
-                  disabledBackgroundColor: const Color(0xFFD2D2D2),
+                      : const Color(0x7FD2D2D2),
+                  disabledBackgroundColor: const Color(0x7FD2D2D2),
                   disabledForegroundColor: Colors.white,
                   padding: EdgeInsets.all(healthDp(context, 10)),
                   shape: RoundedRectangleBorder(
@@ -1260,7 +1260,7 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
       );
     }
 
-    final idle = hasError ? const Color(0xFFFF5A8D) : const Color(0xFFD2D2D2);
+    final idle = hasError ? const Color(0xFFFF5A8D) : const Color(0x7FD2D2D2);
     return InputDecoration(
       hintText: hintText,
       hintStyle: TextStyle(
@@ -1295,9 +1295,9 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
         style: ElevatedButton.styleFrom(
           elevation: 0,
           backgroundColor:
-              pink ? const Color(0xFFFF5A8D) : const Color(0xFFD2D2D2),
+              pink ? const Color(0xFFFF5A8D) : const Color(0x7FD2D2D2),
           disabledBackgroundColor:
-              pink ? const Color(0xFFFF5A8D) : const Color(0xFFD2D2D2),
+              pink ? const Color(0xFFFF5A8D) : const Color(0x7FD2D2D2),
           disabledForegroundColor: Colors.white,
           minimumSize: Size(healthDp(context, 76), healthDp(context, 40)),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,

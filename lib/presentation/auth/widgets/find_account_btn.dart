@@ -25,7 +25,7 @@ class FindAccountResultActions extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 side: BorderSide(
                   width: healthDp(context, 0.5),
-                  color: const Color(0xFFD2D2D2),
+                  color: const Color(0x7FD2D2D2),
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(healthDp(context, 10)),

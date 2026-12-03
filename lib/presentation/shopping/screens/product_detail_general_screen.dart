@@ -928,7 +928,7 @@ class _ProductDetailGeneralScreenState extends State<ProductDetailGeneralScreen>
     return Container(
       width: healthDp(context, 0.5),
       height: healthDp(context, 11),
-      color: const Color(0xFFD2D2D2),
+      color: const Color(0x7FD2D2D2),
     );
   }
 
@@ -1813,8 +1813,8 @@ class _ProductDetailGeneralScreenState extends State<ProductDetailGeneralScreen>
                     style: ElevatedButton.styleFrom(
                       backgroundColor: primaryEnabled
                           ? const Color(0xFFFF5A8D)
-                          : const Color(0xFFD2D2D2),
-                      disabledBackgroundColor: const Color(0xFFD2D2D2),
+                          : const Color(0x7FD2D2D2),
+                      disabledBackgroundColor: const Color(0x7FD2D2D2),
                       foregroundColor: Colors.white,
                       disabledForegroundColor: Colors.white,
                       padding: EdgeInsets.zero,

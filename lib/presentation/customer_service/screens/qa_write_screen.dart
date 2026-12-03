@@ -33,7 +33,7 @@ class QaWriteScreen extends StatefulWidget {
 class _QaWriteScreenState extends State<QaWriteScreen> {
   static const Color _pink = Color(0xFFFF5A8D);
   static const Color _ink = Color(0xFF1A1A1A);
-  static const Color _border = Color(0xFFD2D2D2);
+  static const Color _border = Color(0x7FD2D2D2);
   static const String _font = 'Gmarket Sans TTF';
   static const int _maxContentLength = 500;
   static const int _maxImages = 3;
@@ -433,7 +433,7 @@ class _QaWriteScreenState extends State<QaWriteScreen> {
                                       shape: RoundedRectangleBorder(
                                         side: BorderSide(
                                           width: healthDp(context, 1),
-                                          color: const Color(0xFFD2D2D2),
+                                          color: const Color(0x7FD2D2D2),
                                         ),
                                         borderRadius: BorderRadius.circular(
                                           healthDp(context, 10),
@@ -474,7 +474,7 @@ class _QaWriteScreenState extends State<QaWriteScreen> {
                                     decoration: ShapeDecoration(
                                       color: _canOpenItemSelect
                                           ? _pink
-                                          : const Color(0xFFD2D2D2),
+                                          : const Color(0x7FD2D2D2),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(
                                           healthDp(context, 10),
@@ -547,7 +547,7 @@ class _QaWriteScreenState extends State<QaWriteScreen> {
               label: '취소',
               bg: Colors.white,
               fg: const Color(0xFF898686),
-              borderColor: const Color(0xFFD2D2D2),
+              borderColor: const Color(0x7FD2D2D2),
               onTap: () => Navigator.pop(context),
             ),
           ),
@@ -555,7 +555,7 @@ class _QaWriteScreenState extends State<QaWriteScreen> {
           Expanded(
             child: _BottomButton(
               label: '문의하기',
-              bg: _canSubmit ? _pink : const Color(0xFFD2D2D2),
+              bg: _canSubmit ? _pink : const Color(0x7FD2D2D2),
               fg: Colors.white,
               onTap: _sending ? null : _submit,
             ),
@@ -581,7 +581,7 @@ class _QaWriteScreenState extends State<QaWriteScreen> {
             shape: RoundedRectangleBorder(
               side: BorderSide(
                 width: healthDp(context, 1),
-                color: const Color(0xFFD2D2D2),
+                color: const Color(0x7FD2D2D2),
               ),
               borderRadius: BorderRadius.circular(healthDp(context, 7)),
             ),
@@ -654,7 +654,7 @@ class _QaWriteScreenState extends State<QaWriteScreen> {
         _SectionTitle(
           label: '사진 업로드',
           fontSize: 14,
-          barColor: const Color(0xFFD2D2D2),
+          barColor: const Color(0x7FD2D2D2),
           trailing: _isPhotoRequired ? '(필수)' : '(선택)',
           trailingColor: _isPhotoRequired
               ? const Color(0xFFFF5A8D)
@@ -852,7 +852,7 @@ class _LandingDropdown extends StatelessWidget {
       buttonHeight: healthDp(context, 45),
       itemFontSizeBase: 12,
       itemTextAlign: TextAlign.left,
-      borderColor: const Color(0xFFD2D2D2),
+      borderColor: const Color(0x7FD2D2D2),
       backgroundColor:
           enabled ? Colors.white : const Color(0xFFF7F7F7),
       emptyTextColor: const Color(0xFF898686),

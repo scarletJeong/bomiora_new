@@ -147,7 +147,7 @@ class _ReviewSectionState extends State<ReviewSection> {
                 Expanded(
                   child: SizedBox(
                     height: healthDp(context, 1),
-                    child: const ColoredBox(color: Color(0xFFD2D2D2)),
+                    child: const ColoredBox(color: Color(0x7FD2D2D2)),
                   ),
                 ),
                 Padding(
@@ -182,7 +182,7 @@ class _ReviewSectionState extends State<ReviewSection> {
                 Expanded(
                   child: SizedBox(
                     height: healthDp(context, 1),
-                    child: const ColoredBox(color: Color(0xFFD2D2D2)),
+                    child: const ColoredBox(color: Color(0x7FD2D2D2)),
                   ),
                 ),
               ],
