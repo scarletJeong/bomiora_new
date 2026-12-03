@@ -93,8 +93,8 @@ class _DeliveryStatusFilterBarState extends State<DeliveryStatusFilterBar> {
 
   @override
   Widget build(BuildContext context) {
-    final padH = healthDp(context, 27);
-    final tabGap = healthDp(context, 12);
+    final padH = healthDp(context, 20);
+    final chipGap = healthDp(context, 10);
     // 로컬 유형 기준 — 탭 전환 직후 부모 리빌드 전에도 칩 목록이 바로 바뀜
     final entries = _productType == DeliveryProductType.general
         ? DeliveryStatusFilterBar.generalStatusEntries
@@ -105,12 +105,13 @@ class _DeliveryStatusFilterBarState extends State<DeliveryStatusFilterBar> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: double.infinity,
-            decoration: const BoxDecoration(
-              border: Border(
-                bottom: BorderSide(width: 1, color: _kTabBorder),
-              ),
+          // 앱바와 탭 사이 간격
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              padH,
+              healthDp(context, 10),
+              padH,
+              0,
             ),
             child: Row(
               children: [
@@ -131,12 +132,13 @@ class _DeliveryStatusFilterBarState extends State<DeliveryStatusFilterBar> {
               ],
             ),
           ),
+          // 상태 탭과 카드 사이: 필터 하단 10 + 리스트 상단 10 = 20
           Padding(
             padding: EdgeInsets.fromLTRB(
               padH,
               healthDp(context, 16),
               padH,
-              healthDp(context, 16),
+              healthDp(context, 10),
             ),
             child: WebDragScrollConfiguration(
               child: ClipRect(
@@ -145,10 +147,10 @@ class _DeliveryStatusFilterBarState extends State<DeliveryStatusFilterBar> {
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       for (var i = 0; i < entries.length; i++) ...[
-                        if (i > 0) SizedBox(width: tabGap),
+                        if (i > 0) SizedBox(width: chipGap),
                         _statusChip(
                           context,
                           entries[i].key,
@@ -166,58 +168,56 @@ class _DeliveryStatusFilterBarState extends State<DeliveryStatusFilterBar> {
     );
   }
 
+  /// 주문내역 스니펫: 각 탭 하단에 1px 밑줄, 선택만 핑크
   Widget _productTypeTab(
     BuildContext context, {
     required String key,
     required String label,
   }) {
     final selected = _productType == key;
-    final textLineGap = healthDp(context, 10);
-    final underlineH = healthDp(context, 2);
 
     return GestureDetector(
       onTap: () => _selectProductType(key),
       behavior: HitTestBehavior.opaque,
       child: Container(
         width: double.infinity,
-        padding: EdgeInsets.only(top: healthDp(context, 10)),
+        padding: EdgeInsets.only(bottom: healthDp(context, 10)),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              width: healthDp(context, 1),
+              color: selected ? _kPink : _kTabBorder,
+            ),
+          ),
+        ),
         alignment: Alignment.center,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                color: selected ? _kPink : _kMuted,
-                fontSize: healthSp(context, 14),
-                fontFamily: 'Gmarket Sans TTF',
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                height: 1,
-              ),
-            ),
-            SizedBox(height: textLineGap),
-            Container(
-              width: double.infinity,
-              height: underlineH,
-              color: selected ? _kPink : Colors.transparent,
-            ),
-          ],
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? _kPink : _kMuted,
+            fontSize: healthSp(context, 14),
+            fontFamily: 'Gmarket Sans TTF',
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          ),
         ),
       ),
     );
   }
 
-  /// 선택 시 14 w700, 미선택 12 w500 (주문내역 스니펫)
+  /// 주문내역 스니펫: 선택 시 14 w700 핑크 pill, 미선택은 12 w500 텍스트
   Widget _statusChip(BuildContext context, String key, String label) {
     final selected = _statusKey == key;
-    final padH = healthDp(context, 10);
-    final padV = selected ? healthDp(context, 4) : healthDp(context, 2);
 
     return GestureDetector(
       onTap: () => _selectStatus(key),
       behavior: HitTestBehavior.opaque,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: padH, vertical: padV),
+        padding: selected
+            ? EdgeInsets.symmetric(
+                horizontal: healthDp(context, 10),
+                vertical: healthDp(context, 4),
+              )
+            : EdgeInsets.only(bottom: healthDp(context, 3)),
         decoration: selected
             ? ShapeDecoration(
                 color: const Color(0xFFFF5B8C),

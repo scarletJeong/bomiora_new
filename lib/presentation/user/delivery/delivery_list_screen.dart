@@ -31,7 +31,6 @@ class DeliveryListScreen extends StatefulWidget {
   State<DeliveryListScreen> createState() => _DeliveryListScreenState();
 }
 
-
 class _DeliveryListScreenState extends State<DeliveryListScreen> {
   // 주문 데이터
   List<OrderListModel> _allOrders = []; // 지금까지 불러온 주문
@@ -87,7 +86,7 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
     _scrollController.dispose();
     super.dispose();
   }
-  
+
   void _applyRouteArgs() {
     if (_routeArgsApplied) return;
     _routeArgsApplied = true;
@@ -121,7 +120,8 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
       return;
     }
     final gen = ++_ordersLoadGen;
-    final targetCount = fillTo ?? (append ? _visibleCount + _pageSize : _pageSize);
+    final targetCount =
+        fillTo ?? (append ? _visibleCount + _pageSize : _pageSize);
 
     setState(() {
       if (append) {
@@ -131,7 +131,7 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
         _isLoadingMore = false;
       }
     });
-    
+
     try {
       final user = await AuthService.getUser();
       if (user == null) {
@@ -147,9 +147,8 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
       }
       _loggedOut = false;
       final userId = user.id;
-      final orders = append
-          ? List<OrderListModel>.from(_allOrders)
-          : <OrderListModel>[];
+      final orders =
+          append ? List<OrderListModel>.from(_allOrders) : <OrderListModel>[];
       final reviewed = append
           ? Map<String, List<String>>.from(_reviewedItIdsByOd)
           : <String, List<String>>{};
@@ -274,7 +273,8 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
   }
 
   List<OrderListModel> _ordersFromResult(dynamic ordersList) {
-    if (ordersList is List<OrderListModel>) return List<OrderListModel>.from(ordersList);
+    if (ordersList is List<OrderListModel>)
+      return List<OrderListModel>.from(ordersList);
     if (ordersList is! List) return [];
     return ordersList
         .whereType<Map>()
@@ -297,8 +297,7 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
     return fetchedCount >= _fetchSize;
   }
 
-  bool get _canLoadMore =>
-      _displayedOrders.length > _visibleCount || _hasNext;
+  bool get _canLoadMore => _displayedOrders.length > _visibleCount || _hasNext;
 
   List<OrderListModel> get _visibleOrders {
     if (_displayedOrders.length <= _visibleCount) return _displayedOrders;
@@ -399,7 +398,6 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
     }
     return out;
   }
-
 
   /// 필터 적용
   void _applyFilter() {
@@ -519,11 +517,9 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
     if (_loggedOut && !_isLoading) {
       return _buildEmptyStateContent();
     }
-    // 필터를 스크롤 밖에 두면 세로 스크롤과 탭/칩 제스처가 경쟁하지 않음
-    final showLoadFailure = !_isLoading &&
-        !_isLoadingMore &&
-        _loadFailed &&
-        _allOrders.isEmpty;
+    // 탭·칩도 스크롤과 함께 올라가도록 스크롤 안에 둔다 (위로 스크롤하면 다시 보임)
+    final showLoadFailure =
+        !_isLoading && !_isLoadingMore && _loadFailed && _allOrders.isEmpty;
     final showEmpty = !_isLoading &&
         !_isLoadingMore &&
         !_loadFailed &&
@@ -532,97 +528,93 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        DeliveryStatusFilterBar(
-          selectedProductType: _selectedProductType,
-          onProductTypeSelected: _selectProductType,
-          selectedKey: _selectedStatus,
-          onSelected: _selectStatus,
-        ),
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: () => _loadOrders(force: true),
-            color: _kPink,
-            child: CustomScrollView(
-              controller: _scrollController,
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                if (_isLoading)
-                  const SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
-                      child: CircularProgressIndicator(color: _kPink),
+        RefreshIndicator(
+          onRefresh: () => _loadOrders(force: true),
+          color: _kPink,
+          child: CustomScrollView(
+            controller: _scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              // 스크롤과 함께 올라가는 필터 바
+              SliverToBoxAdapter(
+                child: DeliveryStatusFilterBar(
+                  selectedProductType: _selectedProductType,
+                  onProductTypeSelected: _selectProductType,
+                  selectedKey: _selectedStatus,
+                  onSelected: _selectStatus,
+                ),
+              ),
+              if (_isLoading)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: CircularProgressIndicator(color: _kPink),
+                  ),
+                )
+              else if (_displayedOrders.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: _isLoadingMore
+                      ? const Center(
+                          child: CircularProgressIndicator(color: _kPink),
+                        )
+                      : _canLoadMore
+                          ? Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: healthDp(context, 20),
+                              ),
+                              child: Center(child: _buildMoreButton()),
+                            )
+                          : const SizedBox.shrink(),
+                )
+              else
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    healthDp(context, 20),
+                    healthDp(context, 20),
+                    healthDp(context, 20),
+                    healthDp(context, 10),
+                  ),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        final order = _visibleOrders[index];
+                        return DeliveryOrderCard(
+                          order: order,
+                          expandedKeys: _expandedSupplyKeys,
+                          onToggleSupply: _toggleSupply,
+                          onOpenDetail: _navigateToOrderDetail,
+                          onReorder: _reorder,
+                          onInquiry: _openInquiry,
+                          onTrackDelivery: _trackDelivery,
+                          onWriteReview: _writeReview,
+                          canWriteReview: _canWriteReview,
+                          onConfirmPurchase: _confirmPurchase,
+                          onChangeAddress: _changeDeliveryAddress,
+                          onChangeReservation: _changeReservationTimeFromList,
+                          onCancelOrder: _cancelOrderFromList,
+                        );
+                      },
+                      childCount: _visibleOrders.length,
                     ),
-                  )
-                else if (_displayedOrders.isEmpty)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: _isLoadingMore
-                        ? const Center(
-                            child: CircularProgressIndicator(color: _kPink),
-                          )
-                        : _canLoadMore
-                            ? Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: healthDp(context, 27),
-                                ),
-                                child: Center(child: _buildMoreButton()),
-                              )
-                            : const SizedBox.shrink(),
-                  )
-                else
-                  SliverPadding(
+                  ),
+                ),
+              if (!_isLoading && _visibleOrders.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
                     padding: EdgeInsets.fromLTRB(
-                      healthDp(context, 27),
-                      healthDp(context, 10),
-                      healthDp(context, 27),
-                      healthDp(context, 10),
+                      healthDp(context, 20),
+                      0,
+                      healthDp(context, 20),
+                      healthDp(context, 20),
                     ),
-                    sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final order = _visibleOrders[index];
-                          return DeliveryOrderCard(
-                            order: order,
-                            expandedKeys: _expandedSupplyKeys,
-                            onToggleSupply: _toggleSupply,
-                            onOpenDetail: _navigateToOrderDetail,
-                            onReorder: _reorder,
-                            onInquiry: _openInquiry,
-                            onTrackDelivery: _trackDelivery,
-                            onWriteReview: _writeReview,
-                            canWriteReview: _canWriteReview,
-                            onConfirmPurchase: _confirmPurchase,
-                            onChangeAddress: _changeDeliveryAddress,
-                            onChangeReservation: _changeReservationTimeFromList,
-                            onCancelOrder: _cancelOrderFromList,
-                          );
-                        },
-                        childCount: _visibleOrders.length,
-                      ),
-                    ),
+                    child: _canLoadMore || _isLoadingMore
+                        ? _buildMoreButton()
+                        : SizedBox(height: healthDp(context, 8)),
                   ),
-                if (!_isLoading && _visibleOrders.isNotEmpty)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        healthDp(context, 27),
-                        0,
-                        healthDp(context, 27),
-                        healthDp(context, 48),
-                      ),
-                      child: _canLoadMore || _isLoadingMore
-                          ? _buildMoreButton()
-                          : SizedBox(height: healthDp(context, 8)),
-                    ),
-                  ),
-              ],
-            ),
+                ),
+            ],
           ),
-        ),
-      ],
         ),
         if (showLoadFailure)
           PageCenteredEmptyOverlay(
@@ -682,7 +674,6 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
     );
   }
 
-
   Widget _buildEmptyStateContent() {
     if (_loggedOut) {
       return CenteredEmptyState(
@@ -701,9 +692,7 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
         ),
       );
     }
-    final statusText = _selectedStatus == 'all'
-        ? '주문'
-        : _selectedChipLabel();
+    final statusText = _selectedStatus == 'all' ? '주문' : _selectedChipLabel();
     return CenteredEmptyState(
       iconWidget: CenteredEmptyState.assetIcon(
         context,
@@ -724,7 +713,6 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
     }
     return '주문';
   }
-
 
   /// 주문 상세 화면으로 이동 (복귀 시 목록 갱신 — 수령확인/취소 반영)
   Future<void> _navigateToOrderDetail(OrderListModel order) async {
@@ -973,7 +961,6 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
     });
   }
 
-
   Future<void> _writeReview(String odId) async {
     final result = await writeOrderListReview(context, odId);
     if (!mounted || result == null) return;
@@ -989,7 +976,8 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
     if (result.reload) await _loadOrders(force: true);
   }
 
-  void _patchOrder(String odId, OrderListModel Function(OrderListModel) update) {
+  void _patchOrder(
+      String odId, OrderListModel Function(OrderListModel) update) {
     setState(() {
       _allOrders = [
         for (final order in _allOrders)
@@ -1040,7 +1028,6 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
       );
     }
   }
-
 
   /// 예약 시간 변경 — 목록에 있는 예약정보로 팝업만 열고, 저장 후 해당 카드만 갱신
   Future<void> _changeReservationTimeFromList(OrderListModel order) async {
@@ -1119,4 +1106,3 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
     );
   }
 }
-

@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../core/constants/app_assets.dart';
 import '../../../../core/logging/failure_log.dart';
 import '../../../../core/navigation/app_action_gate.dart';
 import '../../../../core/utils/date_formatter.dart';
@@ -85,7 +87,8 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
   Widget build(BuildContext context) {
     return _buildOrderCard(widget.order);
   }
-/// 주문 카드 위젯
+
+  /// 주문 카드 위젯
   Widget _buildOrderCard(OrderListModel order) {
     final statusText = _getOrderStatusText(order);
 
@@ -289,9 +292,8 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
       final group = groups[i];
       final parent = group.parent;
       final children = group.children;
-      final showMoreHint = groups.length == 1 &&
-          children.isEmpty &&
-          order.odCartCount > 1;
+      final showMoreHint =
+          groups.length == 1 && children.isEmpty && order.odCartCount > 1;
       final key = '${order.odId}:${parent.ctId}';
       final expanded = widget.expandedKeys.contains(key);
 
@@ -305,8 +307,7 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
               title: orderItemDisplayTitle(parent),
               qtyLine: orderItemQtyOptionLine(parent),
               priceText: '${PriceFormatter.format(parent.totalPrice)}원',
-              moreHint:
-                  showMoreHint ? '외 ${order.odCartCount - 1}개 상품' : null,
+              moreHint: showMoreHint ? '외 ${order.odCartCount - 1}개 상품' : null,
             ),
             if (children.isNotEmpty) ...[
               SizedBox(height: healthDp(context, 10)),
@@ -365,6 +366,12 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  SvgPicture.asset(
+                    AppAssets.supplyAddExpandProductIcon,
+                    width: healthDp(context, 14),
+                    height: healthDp(context, 14),
+                  ),
+                  SizedBox(width: healthDp(context, 4)),
                   Text(
                     '추가상품 ${count}개 포함',
                     textAlign: TextAlign.center,
@@ -378,9 +385,7 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
                 ],
               ),
               Icon(
-                expanded
-                    ? Icons.keyboard_arrow_up
-                    : Icons.keyboard_arrow_down,
+                expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                 size: healthDp(context, 11),
                 color: _kPink,
               ),
@@ -407,7 +412,8 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
             if (subject.isNotEmpty) ...[
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.symmetric(horizontal: healthDp(context, 10)),
+                padding:
+                    EdgeInsets.symmetric(horizontal: healthDp(context, 10)),
                 child: Text(
                   subject,
                   style: TextStyle(
@@ -426,7 +432,8 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
               if (i > 0) SizedBox(height: healthDp(context, 10)),
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.symmetric(horizontal: healthDp(context, 10)),
+                padding:
+                    EdgeInsets.symmetric(horizontal: healthDp(context, 10)),
                 child: _buildOrderProductLineInk(
                   order,
                   image: _buildProductImageFromItem(items[i]),
@@ -598,7 +605,11 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
     }
 
     if (isOrderCompleted(order)) {
-      final actions = <({String label, Future<void> Function()? onTap, _CardActionStyle style})>[
+      final actions = <({
+        String label,
+        Future<void> Function()? onTap,
+        _CardActionStyle style
+      })>[
         (
           label: '1:1 문의',
           onTap: () => widget.onInquiry(order),
@@ -657,7 +668,11 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
     }
 
     if (isOrderPaid(order)) {
-      final specs = <({String label, Future<void> Function()? onTap, _CardActionStyle style})>[
+      final specs = <({
+        String label,
+        Future<void> Function()? onTap,
+        _CardActionStyle style
+      })>[
         (
           label: '주문취소',
           onTap: () => widget.onCancelOrder(order),
@@ -714,7 +729,13 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
   }
 
   Widget _buildActionRow(
-    List<({String label, Future<void> Function()? onTap, _CardActionStyle style})> specs,
+    List<
+            ({
+              String label,
+              Future<void> Function()? onTap,
+              _CardActionStyle style
+            })>
+        specs,
   ) {
     if (specs.isEmpty) return const SizedBox.shrink();
     final gap = healthDp(context, 10);
@@ -773,9 +794,8 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
         : colors.background.withValues(
             alpha: colors.background == Colors.white ? 1 : 0.45,
           );
-    final fg = enabled
-        ? colors.foreground
-        : colors.foreground.withValues(alpha: 0.45);
+    final fg =
+        enabled ? colors.foreground : colors.foreground.withValues(alpha: 0.45);
     final borderColor = colors.border == null
         ? null
         : (enabled ? colors.border! : colors.border!.withValues(alpha: 0.35));
@@ -872,6 +892,7 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
     if (st.isNotEmpty) return st;
     return et;
   }
+
   /// 상품 이미지 위젯
   Widget _buildProductImage(OrderListModel order) {
     // 첫 번째 상품의 이미지 URL 가져오기
@@ -879,12 +900,13 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
     if (order.items.isNotEmpty && order.items[0].imageUrl != null) {
       imageUrl = order.items[0].imageUrl;
     }
-    
+
     // 이미지 URL 정규화
     final normalizedUrl = imageUrl != null && imageUrl.isNotEmpty
-        ? ImageUrlHelper.normalizeThumbnailUrl(imageUrl, order.items.isNotEmpty ? order.items[0].itId : null)
+        ? ImageUrlHelper.normalizeThumbnailUrl(
+            imageUrl, order.items.isNotEmpty ? order.items[0].itId : null)
         : null;
-    
+
     final thumb = healthDp(context, 72);
     return Container(
       width: thumb,
@@ -937,6 +959,4 @@ class _DeliveryOrderCardState extends State<DeliveryOrderCard> {
       color: _kMuted,
     );
   }
-
-
 }
