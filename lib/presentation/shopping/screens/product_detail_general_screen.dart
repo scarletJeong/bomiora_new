@@ -1622,7 +1622,7 @@ class _ProductDetailGeneralScreenState extends State<ProductDetailGeneralScreen>
                   onPressed: _handleGeneralDetailBack,
                   child: _detailAppBarSvgIcon(
                     AppAssets.appbarBackIcon,
-                    size: 16,
+                    size: 18,
                   ),
                 ),
                 const Spacer(),
@@ -1633,7 +1633,7 @@ class _ProductDetailGeneralScreenState extends State<ProductDetailGeneralScreen>
                   },
                   child: _detailAppBarSvgIcon(
                     AppAssets.appbarHomeIcon,
-                    size: 20,
+                    size: 22,
                   ),
                 ),
                 SizedBox(width: healthDp(context, 8)),
@@ -1646,7 +1646,7 @@ class _ProductDetailGeneralScreenState extends State<ProductDetailGeneralScreen>
                   },
                   child: _detailAppBarSvgIcon(
                     AppAssets.appbarCartIcon,
-                    size: 20,
+                    size: 22,
                   ),
                 ),
               ],
@@ -1675,7 +1675,7 @@ class _ProductDetailGeneralScreenState extends State<ProductDetailGeneralScreen>
     required Widget child,
     required VoidCallback onPressed,
   }) {
-    final tap = healthDp(context, 20);
+    final tap = healthDp(context, 24);
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
