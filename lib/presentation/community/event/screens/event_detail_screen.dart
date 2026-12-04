@@ -143,13 +143,16 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     final prevEvent = _getPrevEvent();
     final nextEvent = _getNextEvent();
 
-    return ListView(
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
       controller: _scrollController,
       padding: EdgeInsets.fromLTRB(
         healthDp(context, 20),
         healthDp(context, 20),
         healthDp(context, 20),
-        healthDp(context, 20),
+        0,
       ),
       children: [
         Center(
@@ -216,22 +219,28 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
           ),
         ),
         SizedBox(height: healthDp(context, 30)),
-        if (prevEvent != null || nextEvent != null)
-          ArticleAdjacentNav(
-            previous: prevEvent == null
-                ? null
-                : ArticleAdjacentItem(
-                    title: prevEvent.wrSubject,
-                    onTap: () => _openEvent(prevEvent.wrId),
-                  ),
-            next: nextEvent == null
-                ? null
-                : ArticleAdjacentItem(
-                    title: nextEvent.wrSubject,
-                    onTap: () => _openEvent(nextEvent.wrId),
-                  ),
-          ),
         _buildListButton(context),
+      ],
+          ),
+        ),
+        if (prevEvent != null || nextEvent != null)
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: healthDp(context, 20)),
+            child: ArticleAdjacentNav(
+              previous: prevEvent == null
+                  ? null
+                  : ArticleAdjacentItem(
+                      title: prevEvent.wrSubject,
+                      onTap: () => _openEvent(prevEvent.wrId),
+                    ),
+              next: nextEvent == null
+                  ? null
+                  : ArticleAdjacentItem(
+                      title: nextEvent.wrSubject,
+                      onTap: () => _openEvent(nextEvent.wrId),
+                    ),
+            ),
+          ),
       ],
     );
   }
@@ -266,7 +275,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                     '목록',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: const Color(0xFFA62854),
+                      color: const Color(0xFFFF5A8D),
                       fontSize: healthSp(context, 14),
                       fontFamily: _font,
                       fontWeight: FontWeight.w700,
@@ -328,6 +337,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             : MediaQuery.sizeOf(context).width - healthDp(context, 40);
         return Html(
           data: processed,
+          shrinkWrap: true,
           extensions: [
             TagExtension(
               tagsToExtend: const {'img'},

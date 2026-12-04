@@ -14,7 +14,7 @@ class ArticleAdjacentItem {
 }
 
 /// 이벤트 상세와 같은 이전글/다음글 행. 공지·이벤트·건강콘텐츠 공통.
-/// Figma 시안: 각 행은 높이 44의 라운디드 박스. 첫 행에만 테두리가 있다.
+/// 좌우 테두리 없이, 두 글 사이 가로선만 둔다.
 class ArticleAdjacentNav extends StatelessWidget {
   static const Color _kBorder = Color(0xFFEEECE9);
   static const Color _kLabel = Color(0xFF57524D);
@@ -51,14 +51,18 @@ class ArticleAdjacentNav extends StatelessWidget {
             context,
             label: '이전글',
             item: previous!,
-            showBorder: true,
+          ),
+        if (previous != null && next != null)
+          Container(
+            width: double.infinity,
+            height: 1,
+            color: _kBorder,
           ),
         if (next != null)
           _buildRow(
             context,
             label: '다음글',
             item: next!,
-            showBorder: false,
           ),
       ],
     );
@@ -68,21 +72,13 @@ class ArticleAdjacentNav extends StatelessWidget {
     BuildContext context, {
     required String label,
     required ArticleAdjacentItem item,
-    required bool showBorder,
   }) {
     return AppClickable(
       onTap: item.onTap,
       child: Container(
         height: _rowHeight,
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        decoration: ShapeDecoration(
-          shape: RoundedRectangleBorder(
-            side: showBorder
-                ? const BorderSide(width: 1, color: _kBorder)
-                : BorderSide.none,
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
+        alignment: Alignment.centerLeft,
         child: Row(
           children: [
             Text(

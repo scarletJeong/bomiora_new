@@ -129,8 +129,16 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
     final hasPrev = prevId != null && prevTitle.isNotEmpty;
     final hasNext = nextId != null && nextTitle.isNotEmpty;
 
-    return ListView(
-      padding: EdgeInsets.all(healthDp(context, 20)),
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+      padding: EdgeInsets.fromLTRB(
+        healthDp(context, 20),
+        healthDp(context, 20),
+        healthDp(context, 20),
+        0,
+      ),
       children: [
         Text(
           formattedTitle,
@@ -149,6 +157,7 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
         Padding(
           padding: EdgeInsets.symmetric(horizontal: healthDp(context, 10)),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: healthDp(context, 20),
             children: [
@@ -160,7 +169,8 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
                       url: ImageUrlHelper.announcementDetailImageUrl(
                         item.imagePath,
                       ),
-                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      fit: BoxFit.fitWidth,
                       preferHtmlElementOnWeb: false,
                       errorBuilder: (_, __, ___) => Container(
                         height: healthDp(context, 180),
@@ -180,22 +190,28 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
           ),
         ),
         SizedBox(height: healthDp(context, 30)),
-        if (hasPrev || hasNext)
-          ArticleAdjacentNav(
-            previous: hasPrev
-                ? ArticleAdjacentItem(
-                    title: prevTitle,
-                    onTap: () => _moveToAdjacent(prevId),
-                  )
-                : null,
-            next: hasNext
-                ? ArticleAdjacentItem(
-                    title: nextTitle,
-                    onTap: () => _moveToAdjacent(nextId),
-                  )
-                : null,
-          ),
         _buildListButton(context),
+      ],
+          ),
+        ),
+        if (hasPrev || hasNext)
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: healthDp(context, 20)),
+            child: ArticleAdjacentNav(
+              previous: hasPrev
+                  ? ArticleAdjacentItem(
+                      title: prevTitle,
+                      onTap: () => _moveToAdjacent(prevId),
+                    )
+                  : null,
+              next: hasNext
+                  ? ArticleAdjacentItem(
+                      title: nextTitle,
+                      onTap: () => _moveToAdjacent(nextId),
+                    )
+                  : null,
+            ),
+          ),
       ],
     );
   }
@@ -211,7 +227,7 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
           AppClickable(
             onTap: () => popToBoardList(context, '/announcement'),
             child: Container(
-              height: 44,
+              height: 28,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: ShapeDecoration(
                 shape: RoundedRectangleBorder(
@@ -230,11 +246,11 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
                     '목록',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: const Color(0xFFA62854),
-                      fontSize: healthSp(context, 14),
+                      color: const Color(0xFFFF5A8D),
+                      fontSize: healthSp(context, 12),
                       fontFamily: 'Gmarket Sans TTF',
-                      fontWeight: FontWeight.w700,
-                      height: 1.43,
+                      fontWeight: FontWeight.w400,
+                      height: 1,
                     ),
                   ),
                 ],
@@ -248,8 +264,10 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
 
   Widget _buildAnnouncementBody(BuildContext context, String rawHtml) {
     final processed = ContentService.prepareContentHtmlForRender(rawHtml);
-    if (processed.trim().isEmpty) {
+    final hasMarkup = RegExp(r'<[a-zA-Z][^>]*>').hasMatch(processed);
+    if (!hasMarkup) {
       final plain = ContentService.normalizeHtmlToText(rawHtml);
+      if (plain.trim().isEmpty) return const SizedBox.shrink();
       return Text(
         plain,
         style: TextStyle(
@@ -270,6 +288,7 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
             : MediaQuery.sizeOf(context).width - horizontalPad;
         return Html(
           data: processed,
+          shrinkWrap: true,
           extensions: [
             TagExtension(
               tagsToExtend: const {'img'},

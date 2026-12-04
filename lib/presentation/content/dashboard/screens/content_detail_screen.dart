@@ -340,7 +340,7 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                     healthDp(context, 20),
                     healthDp(context, 20),
                     healthDp(context, 20),
-                    healthDp(context, 20),
+                    0,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -364,26 +364,6 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                       ],
                       if (!_isLoading) _buildBodyContent(context),
                       SizedBox(height: healthDp(context, 30)),
-                      if (_prevId != null &&
-                              (_prevTitle?.trim().isNotEmpty ?? false) ||
-                          _nextId != null &&
-                              (_nextTitle?.trim().isNotEmpty ?? false))
-                        ArticleAdjacentNav(
-                          previous: _prevId != null &&
-                                  (_prevTitle?.trim().isNotEmpty ?? false)
-                              ? ArticleAdjacentItem(
-                                  title: _prevTitle!,
-                                  onTap: () => _openContent(_prevId!),
-                                )
-                              : null,
-                          next: _nextId != null &&
-                                  (_nextTitle?.trim().isNotEmpty ?? false)
-                              ? ArticleAdjacentItem(
-                                  title: _nextTitle!,
-                                  onTap: () => _openContent(_nextId!),
-                                )
-                              : null,
-                        ),
                       _buildListButton(context),
                     ],
                   ),
@@ -402,6 +382,28 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
               ],
             ),
           ),
+          if (_prevId != null &&
+                  (_prevTitle?.trim().isNotEmpty ?? false) ||
+              _nextId != null && (_nextTitle?.trim().isNotEmpty ?? false))
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: healthDp(context, 20)),
+              child: ArticleAdjacentNav(
+                previous: _prevId != null &&
+                        (_prevTitle?.trim().isNotEmpty ?? false)
+                    ? ArticleAdjacentItem(
+                        title: _prevTitle!,
+                        onTap: () => _openContent(_prevId!),
+                      )
+                    : null,
+                next: _nextId != null &&
+                        (_nextTitle?.trim().isNotEmpty ?? false)
+                    ? ArticleAdjacentItem(
+                        title: _nextTitle!,
+                        onTap: () => _openContent(_nextId!),
+                      )
+                    : null,
+              ),
+            ),
           if (_currentContentId != null) _buildDetailPostNavActions(context),
         ],
       ),
@@ -443,7 +445,7 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                     '목록',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: const Color(0xFFA62854),
+                      color: const Color(0xFFFF5A8D),
                       fontSize: healthSp(context, 14),
                       fontFamily: 'Gmarket Sans TTF',
                       fontWeight: FontWeight.w700,
@@ -691,6 +693,7 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
           width: maxWidth,
           child: Html(
             data: processedHtml,
+            shrinkWrap: true,
             extensions: [
               TagExtension(
                 tagsToExtend: const {'img'},
