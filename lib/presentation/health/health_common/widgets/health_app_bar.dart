@@ -96,7 +96,7 @@ class HealthAppBar extends StatelessWidget
     final maxIcon = healthDp(context, 18).clamp(0.0, barH);
     final iconSize = (leadingIconSize ?? maxIcon).clamp(0.0, maxIcon);
     final leadingSlot = healthDp(context, 40);
-    final titleGap = healthDp(context, 4);
+    final titleGap = healthDp(context, 0);
 
     final titleWidget = Text(
       title,
