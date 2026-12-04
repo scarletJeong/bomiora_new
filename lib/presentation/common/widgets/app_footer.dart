@@ -6,8 +6,6 @@ import '../../../core/constants/app_assets.dart';
 import '../../../data/models/shop_default/company_info_model.dart';
 import '../../../data/services/shop_default_service.dart';
 import '../../health/health_common/health_responsive_scale.dart';
-import '../../settings/policy/screens/privacy_policy_screen.dart';
-import '../../settings/policy/screens/terms_of_service_screen.dart';
 
 class AppFooter extends StatefulWidget {
   const AppFooter({super.key});
@@ -228,26 +226,12 @@ class _AppFooterState extends State<AppFooter> {
             child: Row(
               children: [
                 GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => const TermsOfServiceScreen(),
-                      ),
-                    );
-                  },
+                  onTap: () => Navigator.pushNamed(context, '/terms-of-service'),
                   child: Text('이용약관', style: linkStyle),
                 ),
                 SizedBox(width: healthDp(context, 11.54)),
                 GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => const PrivacyPolicyScreen(),
-                      ),
-                    );
-                  },
+                  onTap: () => Navigator.pushNamed(context, '/privacy-policy'),
                   child: Text('개인정보처리방침', style: linkStyle),
                 ),
               ],

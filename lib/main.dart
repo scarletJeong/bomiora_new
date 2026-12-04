@@ -60,6 +60,8 @@ import 'presentation/content/dashboard/screens/content_list_screen.dart';
 import 'presentation/content/dashboard/screens/content_detail_screen.dart';
 import 'presentation/home/search/search_list_screen.dart';
 import 'presentation/review/screens/review_best_screen.dart';
+import 'presentation/settings/policy/screens/privacy_policy_screen.dart';
+import 'presentation/settings/policy/screens/terms_of_service_screen.dart';
 import 'presentation/common/widgets/dropdown_btn.dart';
 import 'core/utils/inf_code_tracker.dart';
 
@@ -357,6 +359,10 @@ class _BomioraAppState extends State<BomioraApp> {
         // `/order-detail/:odId` 보다 먼저 주문번호 없는 화면이 열리고
         // 그 화면이 주문 목록으로 바꿔 버린다. 상세는 onGenerateRoute만 연다.
         '/announcement': (context) => const AnnouncementListScreen(),
+        '/terms-of-service': (context) => const TermsOfServiceScreen(),
+        '/terms': (context) => const TermsOfServiceScreen(),
+        '/privacy-policy': (context) => const PrivacyPolicyScreen(),
+        '/privacy': (context) => const PrivacyPolicyScreen(),
         '/event': (context) => const EventListScreen(),
         '/content': (context) => const ContentListScreen(),
         '/content/list': (context) => const ContentListScreen(),

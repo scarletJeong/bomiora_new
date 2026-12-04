@@ -4,8 +4,6 @@ import '../common/widgets/app_alert_dialog.dart';
 import '../common/widgets/mobile_layout_wrapper.dart';
 import '../health/health_common/widgets/health_app_bar.dart';
 import 'notification_settings_screen.dart';
-import 'policy/screens/terms_of_service_screen.dart';
-import 'policy/screens/privacy_policy_screen.dart';
 import '../health/health_common/health_responsive_scale.dart';
 
 /// 설정 화면
@@ -96,20 +94,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 context,
                 title: '서비스 이용약관',
                 icon: Icons.description_outlined,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => TermsOfServiceScreen()),
-                ),
+                onTap: () => Navigator.pushNamed(context, '/terms-of-service'),
               ),
               _buildRowItem(
                 context,
                 title: '개인정보처리방침',
                 icon: Icons.privacy_tip_outlined,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const PrivacyPolicyScreen()),
-                ),
+                onTap: () => Navigator.pushNamed(context, '/privacy-policy'),
               ),
             ],
           ),

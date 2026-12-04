@@ -222,7 +222,7 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
     _verifyTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
         timer.cancel();
-        return;
+      return;
       }
       if (_secondsLeft <= 1) {
         timer.cancel();
@@ -272,7 +272,7 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
     if (_emailFocus.hasFocus || !_needsManualEmail || !mounted) return;
     final email = _emailController.text.trim();
     setState(() {
-      if (email.isEmpty) {
+    if (email.isEmpty) {
         _emailErrorText = '이메일을 입력해주세요.';
         _emailSuccessText = null;
         _verifiedEmail = null;
@@ -329,7 +329,7 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
           _emailErrorText = '이미 있는 아이디입니다. 다른 아이디를 입력해 주세요.';
           _emailSuccessText = null;
           _verifiedEmail = null;
-          return;
+      return;
         }
         if (result['success'] != true) {
           _emailErrorText =
@@ -362,7 +362,7 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
         if (_errorText != _phoneInvalidMessage) _errorText = null;
       }
       if (_phoneReadyToSend && _errorText == _phoneInvalidMessage) {
-        _errorText = null;
+      _errorText = null;
       }
     });
   }
@@ -606,13 +606,13 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
       authorizationCode: widget.authorizationCode,
       agreements: agreements ??
           {
-            'terms': _terms,
-            'privacy': _privacy,
-            'marketing': _marketing,
-            'marketingEmail': _marketing,
-            'marketingSms': _marketing,
-            'appPush': _appPush,
-          },
+        'terms': _terms,
+        'privacy': _privacy,
+        'marketing': _marketing,
+        'marketingEmail': _marketing,
+        'marketingSms': _marketing,
+        'appPush': _appPush,
+      },
     );
 
     if (!mounted) return;
@@ -716,7 +716,7 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
 
   Widget _buildLegacySignup() {
     return SafeArea(
-      child: SingleChildScrollView(
+          child: SingleChildScrollView(
             padding: EdgeInsets.all(healthDp(context, 24)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
