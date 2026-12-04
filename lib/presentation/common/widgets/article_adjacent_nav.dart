@@ -14,7 +14,7 @@ class ArticleAdjacentItem {
 }
 
 /// 이벤트 상세와 같은 이전글/다음글 행. 공지·이벤트·건강콘텐츠 공통.
-/// 좌우 테두리 없이, 두 글 사이 가로선만 둔다.
+/// 좌우 테두리 없이, 각 항목 위에 가로선만 둔다.
 class ArticleAdjacentNav extends StatelessWidget {
   static const Color _kBorder = Color(0xFFEEECE9);
   static const Color _kLabel = Color(0xFF57524D);
@@ -42,10 +42,17 @@ class ArticleAdjacentNav extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!hasItems) return const SizedBox.shrink();
 
-    return Column(
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: healthDp(context, 10)),
+      child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Container(
+          width: double.infinity,
+          height: 1,
+          color: _kBorder,
+        ),
         if (previous != null)
           _buildRow(
             context,
@@ -65,6 +72,7 @@ class ArticleAdjacentNav extends StatelessWidget {
             item: next!,
           ),
       ],
+      ),
     );
   }
 
@@ -77,7 +85,7 @@ class ArticleAdjacentNav extends StatelessWidget {
       onTap: item.onTap,
       child: Container(
         height: _rowHeight,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: EdgeInsets.symmetric(horizontal: healthDp(context, 6)),
         alignment: Alignment.centerLeft,
         child: Row(
           children: [

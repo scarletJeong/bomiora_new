@@ -412,8 +412,8 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
 
   Widget _buildListButton(BuildContext context) {
     return Container(
-      height: 56,
-      padding: const EdgeInsets.only(top: 12),
+      height: healthDp(context, 56),
+      padding: EdgeInsets.only(top: healthDp(context, 12)),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -426,15 +426,15 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
             ),
             behavior: HitTestBehavior.opaque,
             child: Container(
-              height: 44,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              height: healthDp(context, 44),
+              padding: EdgeInsets.symmetric(horizontal: healthDp(context, 16)),
               decoration: ShapeDecoration(
                 shape: RoundedRectangleBorder(
-                  side: const BorderSide(
-                    width: 1,
-                    color: Color(0xFFE4C4CF),
+                  side: BorderSide(
+                    width: healthDp(context, 1),
+                    color: const Color(0xFFE4C4CF),
                   ),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(healthDp(context, 8)),
                 ),
               ),
               child: Column(
