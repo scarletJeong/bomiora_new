@@ -224,19 +224,16 @@ class _MyPageScreenState extends State<MyPageScreen> {
   }
 
   Future<void> _openInfluencerAdmin() async {
-    final result = await AuthService.issueInfluencerLoginToken();
-    final loginUrl = result['loginUrl']?.toString() ?? '';
-    if (result['success'] == true && loginUrl.isNotEmpty) {
-      await launchUrl(
-        Uri.parse(loginUrl),
-        mode: LaunchMode.externalApplication,
-      );
-      return;
-    }
-    if (!mounted) return;
+    const url =
+        'https://bomiora0.mycafe24.com/inf_adm/influencer_exhaustion_list.php';
+    final opened = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+    if (opened || !mounted) return;
     AppToastOverlay.show(
       context,
-      result['message']?.toString() ?? '인플루언서 페이지를 열 수 없습니다.',
+      '인플루언서 페이지를 열 수 없습니다.',
     );
   }
 
