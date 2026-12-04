@@ -37,7 +37,6 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
   static const Color _kText = Color(0xFF1A1A1A);
   static const Color _kMuted = Color(0xFF898686);
   static const Color _kBorder = Color(0xFFD2D2D2);
-  static const Color _kPink = Color(0xFFFF5A8D);
 
   bool _loading = true;
   bool _loadFailed = false;
@@ -105,7 +104,7 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
       appBar: const HealthAppBar(title: '공지사항'),
       child: _loading
           ? const Center(
-              child: CircularProgressIndicator(color: const Color(0xFFFF5A8D)))
+              child: CircularProgressIndicator(color: Color(0xFFFF5A8D)))
           : _item == null
               ? CenteredEmptyState(
                   iconWidget: CenteredEmptyState.assetIcon(
@@ -130,122 +129,120 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
     final hasPrev = prevId != null && prevTitle.isNotEmpty;
     final hasNext = nextId != null && nextTitle.isNotEmpty;
 
-    return Column(
+    return ListView(
+      padding: EdgeInsets.all(healthDp(context, 20)),
       children: [
-        Expanded(
-          child: ListView(
-            padding: EdgeInsets.all(healthDp(context, 20)),
+        Text(
+          formattedTitle,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: _kText,
+            fontSize: healthSp(context, 16),
+            fontFamily: 'Gmarket Sans TTF',
+            fontWeight: FontWeight.w500,
+            letterSpacing: healthSp(context, -1.44),
+          ),
+        ),
+        SizedBox(height: healthDp(context, 10)),
+        Container(height: healthDp(context, 1), color: _kBorder),
+        SizedBox(height: healthDp(context, 30)),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: healthDp(context, 10)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: healthDp(context, 20),
             children: [
-              Text(
-                formattedTitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: _kText,
-                  fontSize: healthSp(context, 16),
-                  fontFamily: 'Gmarket Sans TTF',
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: healthSp(context, -1.44),
-                ),
-              ),
-              SizedBox(height: healthDp(context, 10)),
-              Container(height: healthDp(context, 1), color: _kBorder),
-              SizedBox(height: healthDp(context, 30)),
-              Padding(
-                padding:
-                    EdgeInsets.symmetric(horizontal: healthDp(context, 10)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: healthDp(context, 20),
-                  children: [
-                    if (hasImage)
-                      Center(
-                        child: ClipRRect(
-                          borderRadius:
-                              BorderRadius.circular(healthDp(context, 12)),
-                          child: AppNetworkImage(
-                            url: ImageUrlHelper.announcementDetailImageUrl(
-                              item.imagePath,
-                            ),
-                            fit: BoxFit.cover,
-                            preferHtmlElementOnWeb: false,
-                            errorBuilder: (_, __, ___) => Container(
-                              height: healthDp(context, 180),
-                              alignment: Alignment.center,
-                              color: const Color(0xFFF6F6F6),
-                              child: Icon(
-                                Icons.broken_image_outlined,
-                                color: _kMuted,
-                                size: healthDp(context, 32),
-                              ),
-                            ),
-                          ),
+              if (hasImage)
+                Center(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(healthDp(context, 12)),
+                    child: AppNetworkImage(
+                      url: ImageUrlHelper.announcementDetailImageUrl(
+                        item.imagePath,
+                      ),
+                      fit: BoxFit.cover,
+                      preferHtmlElementOnWeb: false,
+                      errorBuilder: (_, __, ___) => Container(
+                        height: healthDp(context, 180),
+                        alignment: Alignment.center,
+                        color: const Color(0xFFF6F6F6),
+                        child: Icon(
+                          Icons.broken_image_outlined,
+                          color: _kMuted,
+                          size: healthDp(context, 32),
                         ),
                       ),
-                    _buildAnnouncementBody(context, item.content),
-                  ],
+                    ),
+                  ),
                 ),
-              ),
-              SizedBox(height: healthDp(context, 30)),
+              _buildAnnouncementBody(context, item.content),
             ],
           ),
         ),
-        // 목록 바로 위. 한 줄만 있어도 빈 칸 없이 줄이 따라붙는다.
+        SizedBox(height: healthDp(context, 30)),
         if (hasPrev || hasNext)
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: healthDp(context, 20)),
-            child: ArticleAdjacentNav(
-              horizontalPaddingBase: 0,
-              verticalPaddingBase: 12,
-              previous: hasPrev
-                  ? ArticleAdjacentItem(
-                      title: prevTitle,
-                      onTap: () => _moveToAdjacent(prevId),
-                    )
-                  : null,
-              next: hasNext
-                  ? ArticleAdjacentItem(
-                      title: nextTitle,
-                      onTap: () => _moveToAdjacent(nextId),
-                    )
-                  : null,
-            ),
+          ArticleAdjacentNav(
+            previous: hasPrev
+                ? ArticleAdjacentItem(
+                    title: prevTitle,
+                    onTap: () => _moveToAdjacent(prevId),
+                  )
+                : null,
+            next: hasNext
+                ? ArticleAdjacentItem(
+                    title: nextTitle,
+                    onTap: () => _moveToAdjacent(nextId),
+                  )
+                : null,
           ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            healthDp(context, 20),
-            0,
-            healthDp(context, 20),
-            healthDp(context, 20),
-          ),
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: AppClickable(
-              onTap: () => popToBoardList(context, '/announcement'),
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: healthDp(context, 15),
-                  vertical: healthDp(context, 6),
-                ),
-                decoration: ShapeDecoration(
-                  color: _kPink,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(healthDp(context, 4)),
+        _buildListButton(context),
+      ],
+    );
+  }
+
+  Widget _buildListButton(BuildContext context) {
+    return Container(
+      height: 56,
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppClickable(
+            onTap: () => popToBoardList(context, '/announcement'),
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: ShapeDecoration(
+                shape: RoundedRectangleBorder(
+                  side: const BorderSide(
+                    width: 1,
+                    color: Color(0xFFE4C4CF),
                   ),
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(
-                  '목록',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: healthSp(context, 14),
-                    fontFamily: 'Gmarket Sans TTF',
-                    fontWeight: FontWeight.w500,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    '목록',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: const Color(0xFFA62854),
+                      fontSize: healthSp(context, 14),
+                      fontFamily: 'Gmarket Sans TTF',
+                      fontWeight: FontWeight.w700,
+                      height: 1.43,
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

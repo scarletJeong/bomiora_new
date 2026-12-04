@@ -340,7 +340,7 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                     healthDp(context, 20),
                     healthDp(context, 20),
                     healthDp(context, 20),
-                    _articleScrollBottomPadding(context),
+                    healthDp(context, 20),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -363,6 +363,28 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                         _buildThumbnail(context),
                       ],
                       if (!_isLoading) _buildBodyContent(context),
+                      SizedBox(height: healthDp(context, 30)),
+                      if (_prevId != null &&
+                              (_prevTitle?.trim().isNotEmpty ?? false) ||
+                          _nextId != null &&
+                              (_nextTitle?.trim().isNotEmpty ?? false))
+                        ArticleAdjacentNav(
+                          previous: _prevId != null &&
+                                  (_prevTitle?.trim().isNotEmpty ?? false)
+                              ? ArticleAdjacentItem(
+                                  title: _prevTitle!,
+                                  onTap: () => _openContent(_prevId!),
+                                )
+                              : null,
+                          next: _nextId != null &&
+                                  (_nextTitle?.trim().isNotEmpty ?? false)
+                              ? ArticleAdjacentItem(
+                                  title: _nextTitle!,
+                                  onTap: () => _openContent(_nextId!),
+                                )
+                              : null,
+                        ),
+                      _buildListButton(context),
                     ],
                   ),
                 ),
@@ -377,32 +399,61 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                       ),
                     ),
                   ),
-                ArticleAdjacentNavOverlay(
-                  controller: _scrollController,
-                  horizontalPaddingBase: 20,
-                  verticalPaddingBase: 12,
-                  iconBase: 16,
-                  labelFontBase: 13,
-                  labelTitleGapBase: 4,
-                  previous: _prevId != null &&
-                          (_prevTitle?.trim().isNotEmpty ?? false)
-                      ? ArticleAdjacentItem(
-                          title: _prevTitle!,
-                          onTap: () => _openContent(_prevId!),
-                        )
-                      : null,
-                  next: _nextId != null &&
-                          (_nextTitle?.trim().isNotEmpty ?? false)
-                      ? ArticleAdjacentItem(
-                          title: _nextTitle!,
-                          onTap: () => _openContent(_nextId!),
-                        )
-                      : null,
-                ),
               ],
             ),
           ),
           if (_currentContentId != null) _buildDetailPostNavActions(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildListButton(BuildContext context) {
+    return Container(
+      height: 56,
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GestureDetector(
+            onTap: () => popToBoardList(
+              context,
+              '/content/list',
+              aliases: const ['/content'],
+            ),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: ShapeDecoration(
+                shape: RoundedRectangleBorder(
+                  side: const BorderSide(
+                    width: 1,
+                    color: Color(0xFFE4C4CF),
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    '목록',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: const Color(0xFFA62854),
+                      fontSize: healthSp(context, 14),
+                      fontFamily: 'Gmarket Sans TTF',
+                      fontWeight: FontWeight.w700,
+                      height: 1.43,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -452,9 +503,8 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           GestureDetector(
-            onTap: (_wishBusy || _currentContentId == null)
-                ? null
-                : _toggleWish,
+            onTap:
+                (_wishBusy || _currentContentId == null) ? null : _toggleWish,
             behavior: HitTestBehavior.opaque,
             child: _buildActionIcon(
               size: iconSz,
@@ -489,36 +539,6 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
               ),
             ),
           ],
-          const Spacer(),
-          GestureDetector(
-            onTap: () => popToBoardList(
-              context,
-              '/content/list',
-              aliases: const ['/content'],
-            ),
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: healthDp(context, 15),
-                vertical: healthDp(context, 6),
-              ),
-              decoration: ShapeDecoration(
-                color: _pink,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(healthDp(context, 4)),
-                ),
-              ),
-              child: Text(
-                '목록',
-                style: TextStyle(
-                  fontSize: healthSp(context, 14),
-                  color: Colors.white,
-                  fontFamily: 'Gmarket Sans TTF',
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -537,26 +557,6 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
         letterSpacing: healthSp(context, -1.44),
       ),
     );
-  }
-
-  bool get _hasPreviousArticle =>
-      _prevId != null && (_prevTitle?.trim().isNotEmpty ?? false);
-
-  bool get _hasNextArticle =>
-      _nextId != null && (_nextTitle?.trim().isNotEmpty ?? false);
-
-  /// 이전글/다음글이 본문 위에 겹치므로, 그 높이만큼 더 스크롤되게 한다.
-  double _articleScrollBottomPadding(BuildContext context) {
-    final base = healthDp(context, 40);
-    final nav = ArticleAdjacentNav.reservedHeight(
-      context,
-      hasPrevious: _hasPreviousArticle,
-      hasNext: _hasNextArticle,
-      verticalPaddingBase: 12,
-      iconBase: 16,
-      labelFontBase: 13,
-    );
-    return base + nav;
   }
 
   void _openContent(int targetId) {
@@ -602,7 +602,8 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
   String _bodyImageUrl(String rawSrc) {
     final safe = ImageUrlHelper.toWebSafeImageUrl(rawSrc);
     final thumbKey = ImageUrlHelper.browserImageSrc(
-      ContentService.resolveThumbnailUrl(_thumbnailUrl, fallback: _thumbnailUrl),
+      ContentService.resolveThumbnailUrl(_thumbnailUrl,
+          fallback: _thumbnailUrl),
     );
     final srcKey = ImageUrlHelper.browserImageSrc(safe);
     if (thumbKey.isNotEmpty && thumbKey == srcKey) {
