@@ -65,8 +65,7 @@ dependencies:
   fl_chart: ^0.68.0
   kakao_flutter_sdk: ^1.10.0
   flutter_naver_login: ^2.1.1
-  sign_in_with_apple: ^6.1.4
-  
+
   # SVG 이미지 지원
   flutter_svg: ^2.0.9
   share_plus: ^12.0.2

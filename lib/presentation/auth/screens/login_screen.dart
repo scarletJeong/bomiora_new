@@ -5,7 +5,6 @@ import '../../../core/logging/failure_log.dart';
 import '../../../core/utils/age_verification.dart';
 import '../../../data/repositories/auth/auth_repository.dart';
 import '../../../data/services/auth_service.dart';
-import '../../../data/services/apple_auth_service.dart';
 import '../../../data/services/kakao_auth_service.dart';
 import '../../../data/services/last_login_via_service.dart';
 import '../../../data/services/naver_auth_service.dart';
@@ -321,12 +320,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 imagePath: AppAssets.loginKakao,
                 onTap: _isLoading ? null : _handleKakaoLogin,
                 showRecentBadge: _lastLoginVia == LastLoginViaService.kakao,
-              ),
-              SizedBox(width: healthDp(context, 10)),
-              _buildSocialIconButton(
-                imagePath: AppAssets.loginApple,
-                onTap: _isLoading ? null : _handleAppleLogin,
-                showRecentBadge: _lastLoginVia == LastLoginViaService.apple,
               ),
             ],
           ),
@@ -847,8 +840,6 @@ class _LoginScreenState extends State<LoginScreen> {
     String? gender,
     String? birthday,
     String? profileImageUrl,
-    String? identityToken,
-    String? authorizationCode,
     Map<String, dynamic>? prefill,
   }) async {
     final p = prefill != null ? NodeValueParser.normalizeMap(prefill) : null;
@@ -873,8 +864,6 @@ class _LoginScreenState extends State<LoginScreen> {
         'gender': firstText(gender, p?['gender']),
         'birthday': firstText(birthday, p?['birthday']),
         'profileImageUrl': firstText(profileImageUrl, p?['profileImageUrl']),
-        'identityToken': identityToken,
-        'authorizationCode': authorizationCode,
       },
     );
   }
@@ -889,8 +878,6 @@ class _LoginScreenState extends State<LoginScreen> {
     String? profileImageUrl,
     String? gender,
     String? birthday,
-    String? identityToken,
-    String? authorizationCode,
   }) async {
     if (result['success'] == true) {
       await _completeSocialLogin(
@@ -911,8 +898,6 @@ class _LoginScreenState extends State<LoginScreen> {
         gender: gender,
         birthday: birthday,
         profileImageUrl: profileImageUrl,
-        identityToken: identityToken,
-        authorizationCode: authorizationCode,
         prefill: result['prefill'] is Map
             ? Map<String, dynamic>.from(result['prefill'] as Map)
             : null,
@@ -930,9 +915,6 @@ class _LoginScreenState extends State<LoginScreen> {
       case 'naver':
       case '네이버':
         return '네이버';
-      case 'apple':
-      case 'Apple':
-        return 'Apple';
       default:
         return '카카오';
     }
@@ -1204,60 +1186,6 @@ class _LoginScreenState extends State<LoginScreen> {
       birthday: naverData['birthday']?.toString(),
       profileImageUrl: naverData['profileImageUrl']?.toString(),
     );
-  }
-
-  Future<void> _handleAppleLogin() async {
-    if (!_beginLoading()) return;
-
-    var done = false;
-    try {
-      final appleResult = await AppleAuthService.login();
-      if (!appleResult['success']) {
-        if (!mounted) return;
-        if (appleResult['cancelled'] != true) {
-          await _showSocialFailure('Apple', appleResult);
-        }
-        return;
-      }
-
-      final appleData = appleResult['data'] as Map<String, dynamic>;
-      final appleId = appleData['appleId']?.toString() ?? '';
-      if (appleId.isEmpty) {
-        await FailureLog.record(
-          code: 'auth.socialLogin',
-          mbId: '',
-          reason: 'Apple 사용자 정보를 가져오지 못했습니다.',
-          detail: {'provider': 'Apple'},
-        );
-        if (!mounted) return;
-        AppToastOverlay.show(context, 'Apple 사용자 정보를 가져오지 못했습니다.');
-        return;
-      }
-
-      final email = appleData['email']?.toString();
-      final name = appleData['name']?.toString();
-      final result = await AuthRepository.loginWithApple(
-        appleId: appleId,
-        email: email,
-        name: name,
-        identityToken: appleData['identityToken']?.toString(),
-        authorizationCode: appleData['authorizationCode']?.toString(),
-      );
-
-      done = await _handleSocialAuthResult(
-        result,
-        provider: 'apple',
-        identifier: appleId,
-        email: email,
-        name: name,
-        identityToken: appleData['identityToken']?.toString(),
-        authorizationCode: appleData['authorizationCode']?.toString(),
-      );
-    } catch (e) {
-      await _reportSocialLoginFailure('Apple', e);
-    } finally {
-      if (!done) _endLoading();
-    }
   }
 
   Future<void> _handleNaverLogin() async {

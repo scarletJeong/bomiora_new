@@ -111,7 +111,7 @@ Route<dynamic>? _socialSignupRoute(RouteSettings settings) {
       .toString()
       .trim()
       .toLowerCase();
-  final provider = raw == 'naver' || raw == 'apple' ? raw : 'kakao';
+  final provider = raw == 'naver' ? raw : 'kakao';
 
   String? queryValue(String key) {
     final fromRoute = uri?.queryParameters[key];
@@ -136,8 +136,6 @@ Route<dynamic>? _socialSignupRoute(RouteSettings settings) {
       gender: args?['gender']?.toString(),
       birthday: args?['birthday']?.toString(),
       profileImageUrl: args?['profileImageUrl']?.toString(),
-      identityToken: args?['identityToken']?.toString(),
-      authorizationCode: args?['authorizationCode']?.toString(),
     ),
   );
 }
