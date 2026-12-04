@@ -28,6 +28,8 @@ class SocialSignupScreen extends StatefulWidget {
   final String? gender;
   final String? birthday;
   final String? profileImageUrl;
+  final String? identityToken;
+  final String? authorizationCode;
 
   const SocialSignupScreen({
     super.key,
@@ -39,6 +41,8 @@ class SocialSignupScreen extends StatefulWidget {
     this.gender,
     this.birthday,
     this.profileImageUrl,
+    this.identityToken,
+    this.authorizationCode,
   });
 
   @override
@@ -50,6 +54,7 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
   final _hp2 = TextEditingController();
   final _hp3 = TextEditingController();
   late final TextEditingController _emailController;
+  final _nameController = TextEditingController();
 
   final _codeController = TextEditingController();
 
@@ -57,6 +62,7 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
   final _hp2Focus = FocusNode();
   final _hp3Focus = FocusNode();
   final _emailFocus = FocusNode();
+  final _nameFocus = FocusNode();
   final _codeFocus = FocusNode();
 
   bool _terms = false;
@@ -65,6 +71,7 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
   bool _appPush = false;
   bool _isLoading = false;
   String? _errorText;
+  String? _nameErrorText;
   String? _emailErrorText;
   String? _emailSuccessText;
   String? _verifiedEmail;
@@ -81,19 +88,37 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
 
   bool get _isKakao => widget.provider.toLowerCase() == 'kakao';
   bool get _isNaver => widget.provider.toLowerCase() == 'naver';
-  bool get _usesDesignedSignup => _isKakao || _isNaver;
+  bool get _isApple => widget.provider.toLowerCase() == 'apple';
+  bool get _usesDesignedSignup => _isKakao || _isNaver || _isApple;
 
-  /// 네이버가 이메일을 주지 않은 경우.
+  /// 가려진 Apple 메일(비공개 릴레이)은 없는 주소로 본다.
+  bool _isHiddenAppleEmail(String? raw) {
+    final email = (raw ?? '').trim().toLowerCase();
+    if (email.isEmpty) return true;
+    return email.endsWith('@privaterelay.appleid.com');
+  }
+
+  /// 네이버가 이메일을 주지 않았거나, Apple이 주소를 가리거나 비운 경우.
   bool get _needsManualEmail =>
-      _isNaver && (widget.email ?? '').trim().isEmpty;
+      (_isNaver && (widget.email ?? '').trim().isEmpty) ||
+      (_isApple && _isHiddenAppleEmail(widget.email));
+
+  bool get _needsManualName =>
+      _isApple &&
+      (widget.name ?? '').trim().isEmpty &&
+      (widget.nickname ?? '').trim().isEmpty;
 
   String get _phoneStepGuide {
+    if (_needsManualName && _needsManualEmail) {
+      return '이름, 이메일과 휴대폰 번호를 입력해 주세요.';
+    }
+    if (_needsManualName) return '이름과 휴대폰 번호를 입력해 주세요.';
     if (_needsManualEmail) return '이메일과 휴대폰 번호를 입력해 주세요.';
     return '휴대폰 번호를 인증해 주세요.';
   }
 
   bool get _showEmailField => !_usesDesignedSignup &&
-      (widget.email == null || widget.email!.trim().isEmpty);
+      (_isApple || (widget.email == null || widget.email!.trim().isEmpty));
 
   static final _emailFormat = RegExp(
     r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$",
@@ -107,6 +132,9 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
   }
 
   bool get _emailReady => !_needsManualEmail || _isEmailVerified;
+
+  bool get _nameReady =>
+      !_needsManualName || _nameController.text.trim().isNotEmpty;
 
   bool get _canCheckEmail {
     if (_isLoading || _isCheckingEmail || _isEmailVerified) return false;
@@ -139,7 +167,9 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
       text: _needsManualEmail ? '' : (widget.email ?? ''),
     );
     _emailController.addListener(_onEmailChanged);
+    _nameController.addListener(_onNameChanged);
     _emailFocus.addListener(_onEmailFocusChanged);
+    _nameFocus.addListener(_onNameFocusChanged);
     _codeFocus.addListener(_onCodeFocusChanged);
   }
 
@@ -149,14 +179,18 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
     _hp2.dispose();
     _hp3.dispose();
     _emailController.removeListener(_onEmailChanged);
+    _nameController.removeListener(_onNameChanged);
     _emailController.dispose();
+    _nameController.dispose();
     _codeController.dispose();
     _verifyTimer?.cancel();
     _hp1Focus.dispose();
     _hp2Focus.dispose();
     _hp3Focus.dispose();
     _emailFocus.removeListener(_onEmailFocusChanged);
+    _nameFocus.removeListener(_onNameFocusChanged);
     _emailFocus.dispose();
+    _nameFocus.dispose();
     _codeFocus.removeListener(_onCodeFocusChanged);
     _codeFocus.dispose();
     super.dispose();
@@ -217,6 +251,21 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
         _emailErrorText = null;
       }
     });
+  }
+
+  void _onNameChanged() {
+    if (!_needsManualName || !mounted) return;
+    final name = _nameController.text.trim();
+    setState(() {
+      if (name.isNotEmpty) _nameErrorText = null;
+    });
+  }
+
+  void _onNameFocusChanged() {
+    if (_nameFocus.hasFocus || !_needsManualName || !mounted) return;
+    if (_nameController.text.trim().isEmpty) {
+      setState(() => _nameErrorText = '이름을 입력해주세요.');
+    }
   }
 
   void _onEmailFocusChanged() {
@@ -333,10 +382,12 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
       _otpVerifiedDigits = null;
     });
 
+    final typedName = _nameController.text.trim();
     final providedName = (widget.name ?? widget.nickname ?? '').trim();
+    final name = typedName.isNotEmpty ? typedName : providedName;
     final send = await AuthRepository.otpSend(
       purpose: 'social_signup',
-      name: providedName.isEmpty ? '회원' : providedName,
+      name: name.isEmpty ? '회원' : name,
       phone: _formatPhone(digits),
     );
     if (!mounted) return;
@@ -405,6 +456,10 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
 
   void _goToKakaoAgreement() {
     if (!_kakaoPhoneVerified) return;
+    if (_needsManualName && _nameController.text.trim().isEmpty) {
+      setState(() => _nameErrorText = '이름을 입력해주세요.');
+      return;
+    }
     if (_needsManualEmail && !_isEmailVerified) {
       final email = _emailController.text.trim();
       setState(() {
@@ -515,9 +570,12 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
     }
 
     final providedName = (widget.name ?? widget.nickname ?? '').trim();
-    final name = providedName.isNotEmpty ? providedName : email.split('@').first;
+    final name = _needsManualName
+        ? _nameController.text.trim()
+        : (providedName.isNotEmpty ? providedName : email.split('@').first);
     if (name.isEmpty) {
       setState(() {
+        _nameErrorText = '이름을 입력해주세요.';
         if (_usesDesignedSignup) _kakaoStep = _KakaoSignupStep.phone;
         _errorText = '이름을 입력해주세요.';
       });
@@ -544,6 +602,8 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
       gender: widget.gender,
       birthday: widget.birthday,
       profileImageUrl: widget.profileImageUrl,
+      identityToken: widget.identityToken,
+      authorizationCode: widget.authorizationCode,
       agreements: agreements ??
           {
             'terms': _terms,
@@ -639,7 +699,7 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
     return MobileAppLayoutWrapper(
       backgroundColor: Colors.white,
       appBar: HealthAppBar(
-        title: '소셜 회원가입',
+        title: _isApple ? 'Apple 회원가입' : '소셜 회원가입',
         leadingIconSize: healthDp(context, 24),
         onBack: _usesDesignedSignup ? _handleKakaoBack : null,
       ),
@@ -815,6 +875,7 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
   Widget _buildKakaoPhoneStep() {
     final canNext = _kakaoPhoneVerified &&
         _emailReady &&
+        _nameReady &&
         !_isLoading &&
         !_isCheckingEmail;
     final hasError = _errorText != null && _errorText!.isNotEmpty;
@@ -851,6 +912,10 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
                   ),
                 ),
                 SizedBox(height: healthDp(context, 30)),
+                if (_needsManualName) ...[
+                  _buildManualNameField(),
+                  SizedBox(height: healthDp(context, 10)),
+                ],
                 if (_needsManualEmail) ...[
                   _buildManualEmailField(),
                   SizedBox(height: healthDp(context, 10)),
@@ -1040,6 +1105,50 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
             ),
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildManualNameField() {
+    final hasError = _nameErrorText != null && _nameErrorText!.isNotEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('이름', style: _kakaoFieldLabelStyle()),
+        SizedBox(height: healthDp(context, 5)),
+        SizedBox(
+          height: healthDp(context, 40),
+          child: TextField(
+            controller: _nameController,
+            focusNode: _nameFocus,
+            textInputAction: TextInputAction.next,
+            autocorrect: false,
+            expands: true,
+            maxLines: null,
+            textAlignVertical: TextAlignVertical.center,
+            cursorColor: const Color(0xFF1A1A1A),
+            inputFormatters: [
+              LengthLimitingTextInputFormatter(20),
+            ],
+            style: _kakaoInputStyle(),
+            decoration: _kakaoInputDecoration(
+              hintText: '이름을 입력해주세요',
+              hasError: hasError,
+            ),
+          ),
+        ),
+        if (hasError) ...[
+          SizedBox(height: healthDp(context, 2)),
+          Text(
+            _nameErrorText!,
+            style: TextStyle(
+              color: const Color(0xFFFF5A8D),
+              fontSize: healthSp(context, 10),
+              fontFamily: 'Gmarket Sans TTF',
+              fontWeight: FontWeight.w300,
+            ),
+          ),
+        ],
       ],
     );
   }

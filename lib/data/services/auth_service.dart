@@ -10,8 +10,10 @@ import '../../core/network/api_client.dart';
 import '../../core/network/api_endpoints.dart';
 import '../../core/utils/node_value_parser.dart';
 import 'fcm_service_stub.dart' if (dart.library.io) 'fcm_service.dart';
+import 'apple_auth_service.dart';
 import 'cart_service.dart';
 import 'kakao_auth_service.dart';
+import 'last_login_via_service.dart';
 import 'naver_auth_service.dart';
 import 'point_service.dart';
 import 'prescription_purchase_history_service.dart';
@@ -207,6 +209,15 @@ class AuthService {
 
     try {
       await NaverAuthService.logout();
+    } catch (_) {}
+
+    try {
+      final via = await LastLoginViaService.load();
+      final appleLogin =
+          userId.startsWith('apple_') || via == LastLoginViaService.apple;
+      if (appleLogin) {
+        await AppleAuthService.logout();
+      }
     } catch (_) {}
   }
 
