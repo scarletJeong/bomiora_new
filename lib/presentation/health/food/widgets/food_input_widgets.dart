@@ -1288,7 +1288,6 @@ class _MealPhotoThumbnail extends StatelessWidget {
             fit: BoxFit.cover,
             width: size,
             height: size,
-            preferHtmlElementOnWeb: false,
             errorBuilder: (_, __, ___) =>
                 const ColoredBox(color: Color(0xFF6C6C6C)),
           );

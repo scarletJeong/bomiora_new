@@ -158,7 +158,6 @@ class _ReviewPhotoViewerState extends State<ReviewPhotoViewer> {
                         fit: BoxFit.cover,
                         width: double.infinity,
                         height: double.infinity,
-                        preferHtmlElementOnWeb: false,
                         errorBuilder: (_, __, ___) => const ColoredBox(
                           color: Color(0xFF2A2A2A),
                           child: Center(
@@ -224,7 +223,6 @@ class _ReviewPhotoViewerState extends State<ReviewPhotoViewer> {
                             width: thumb,
                             height: thumb,
                             fit: BoxFit.cover,
-                            preferHtmlElementOnWeb: false,
                             errorBuilder: (_, __, ___) =>
                                 const ColoredBox(color: Color(0xFF2A2A2A)),
                           ),

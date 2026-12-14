@@ -209,7 +209,6 @@ Widget buildProductDetailHtml({
                     fit: BoxFit.fitWidth,
                     alignment: Alignment.topCenter,
                     decodeWidthLogical: contentWidth,
-                    preferHtmlElementOnWeb: false,
                     evictOnDispose: false,
                     errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                   ),
@@ -334,7 +333,6 @@ Widget buildProductDetailBlock({
         fit: BoxFit.fitWidth,
         alignment: Alignment.topCenter,
         decodeWidthLogical: width,
-        preferHtmlElementOnWeb: false,
         evictOnDispose: true,
         errorBuilder: (_, __, ___) => const SizedBox.shrink(),
       );

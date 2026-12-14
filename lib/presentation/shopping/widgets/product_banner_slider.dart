@@ -493,7 +493,6 @@ class _ProductBannerSliderState extends State<ProductBannerSlider> {
             height: bannerH,
             decodeWidthLogical: bannerW,
             decodeHeightLogical: bannerH,
-            preferHtmlElementOnWeb: false,
             errorBuilder: (_, error, __) {
               _logImageFailure(imageUrl, error);
               return _buildFallbackPage(context, bannerH);

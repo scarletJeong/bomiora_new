@@ -415,7 +415,6 @@ class _ReviewCardImage extends StatelessWidget {
       width: double.infinity,
       height: decodeHeightLogical,
       decodeHeightLogical: decodeHeightLogical,
-      preferHtmlElementOnWeb: false,
       errorBuilder: (_, error, __) {
         _logFailure(url, error, product: product);
         final fallback = fallbackUrl;

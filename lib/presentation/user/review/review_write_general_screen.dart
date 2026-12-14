@@ -559,7 +559,6 @@ class _ReviewWriteGeneralScreenState extends State<ReviewWriteGeneralScreen> {
         width: size,
         height: size,
         fit: BoxFit.cover,
-        preferHtmlElementOnWeb: false,
         errorBuilder: (_, __, ___) => _imagePlaceholder(size),
       );
     }
@@ -1171,7 +1170,6 @@ class _ReviewWriteGeneralScreenState extends State<ReviewWriteGeneralScreen> {
             width: side,
             height: side,
             fit: BoxFit.cover,
-            preferHtmlElementOnWeb: false,
             errorBuilder: (_, __, ___) => fallback(),
           ),
         );
@@ -1225,7 +1223,6 @@ class _ReviewWriteGeneralScreenState extends State<ReviewWriteGeneralScreen> {
                     width: healthDp(context, 64),
                     height: healthDp(context, 64),
                     fit: BoxFit.cover,
-                    preferHtmlElementOnWeb: false,
                     errorBuilder: (_, __, ___) => Container(
                       color: const Color(0xFFE9E9E9),
                       child: Icon(

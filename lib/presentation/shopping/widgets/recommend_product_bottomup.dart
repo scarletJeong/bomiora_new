@@ -611,7 +611,6 @@ class RecommendSquareProductCard extends StatelessWidget {
                         fit: BoxFit.cover,
                         decodeWidthLogical: imageSize,
                         decodeHeightLogical: pictureHeight,
-                        preferHtmlElementOnWeb: false,
                         errorBuilder: (_, error, __) {
                           _logImageFailure(product, error);
                           return _imagePlaceholder(context);

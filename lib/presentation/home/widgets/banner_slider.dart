@@ -303,7 +303,6 @@ class _BannerSliderState extends State<BannerSlider> {
             height: bannerH,
             decodeWidthLogical: bannerW,
             decodeHeightLogical: bannerH,
-            preferHtmlElementOnWeb: false,
             onSettled: onSettled,
             errorBuilder: (_, error, __) {
               _logImageFailure(imageUrl, error);

@@ -605,7 +605,6 @@ class _TodayDietScreenState extends State<TodayDietScreen>
             fit: BoxFit.cover,
             width: thumbW,
             height: thumbH,
-            preferHtmlElementOnWeb: false,
             errorBuilder: (_, __, ___) =>
                 const ColoredBox(color: Color(0xFF6C6C6C)),
           ),

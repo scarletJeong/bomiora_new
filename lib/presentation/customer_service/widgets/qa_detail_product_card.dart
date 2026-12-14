@@ -329,7 +329,6 @@ class _QaDetailProductCardState extends State<QaDetailProductCard> {
                           width: healthDp(context, 56),
                           height: healthDp(context, 56),
                           fit: BoxFit.cover,
-                          preferHtmlElementOnWeb: false,
                           errorBuilder: (_, __, ___) => Icon(
                             Icons.image_outlined,
                             size: healthDp(context, 20),

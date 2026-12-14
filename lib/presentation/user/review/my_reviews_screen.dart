@@ -543,7 +543,6 @@ class _MyReviewsScreenState extends State<MyReviewsScreen> {
                 width: side,
                 height: side,
                 fit: BoxFit.cover,
-                preferHtmlElementOnWeb: false,
                 errorBuilder: (_, __, ___) => _imagePlaceholder(),
               )
             : _imagePlaceholder(),
@@ -580,7 +579,6 @@ class _MyReviewsScreenState extends State<MyReviewsScreen> {
             width: side,
             height: side,
             fit: BoxFit.cover,
-            preferHtmlElementOnWeb: false,
             errorBuilder: (_, __, ___) => _imagePlaceholder(),
           ),
         ),
@@ -1052,7 +1050,6 @@ class _MyReviewsScreenState extends State<MyReviewsScreen> {
                           width: healthDp(context, 40),
                           height: healthDp(context, 40),
                           fit: BoxFit.cover,
-                          preferHtmlElementOnWeb: false,
                           errorBuilder: (_, __, ___) => Container(
                             color: _kBorderSoft,
                             child: Icon(

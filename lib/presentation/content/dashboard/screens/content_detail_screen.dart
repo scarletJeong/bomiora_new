@@ -639,7 +639,6 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
                 fit: BoxFit.cover,
                 alignment: Alignment.center,
                 decodeWidthLogical: width,
-                preferHtmlElementOnWeb: false,
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
             ),

@@ -23,7 +23,7 @@ class AppNetworkImage extends StatefulWidget {
   final VoidCallback? onSettled;
 
   /// 웹에서 DOM `<img>` 플랫폼 뷰를 우선할지 여부.
-  /// 클리핑·내부 스크롤이 있는 상세 HTML에서는 false로 사용한다.
+  /// Cafe24 정적 호스트는 CORS가 없어 CanvasKit XHR이 실패하므로 웹 기본은 true.
   final bool preferHtmlElementOnWeb;
 
   /// 위젯이 화면에서 제거될 때 웹 이미지 캐시도 해제한다.
@@ -80,6 +80,8 @@ class AppNetworkImage extends StatefulWidget {
   }) async {
     final trimmed = url.trim();
     if (trimmed.isEmpty) return;
+    // 웹 NetworkImage 프리캐시는 XHR이라 Cafe24 CORS에 막힌다. 표시는 HtmlElement가 담당.
+    if (kIsWeb) return;
 
     final screenW = MediaQuery.sizeOf(context).width;
     final logicalW = resolveLogical(
@@ -156,7 +158,6 @@ class ProgressiveNetworkImage extends StatelessWidget {
         alignment: alignment,
         decodeWidthLogical: decodeWidthLogical,
         decodeHeightLogical: decodeHeightLogical,
-        preferHtmlElementOnWeb: false,
         onSettled: onSettled,
         errorBuilder: errorBuilder,
         loadingBuilder: loadingBuilder,
@@ -174,7 +175,6 @@ class ProgressiveNetworkImage extends StatelessWidget {
             url: previewUrl,
             fit: fit,
             alignment: alignment,
-            preferHtmlElementOnWeb: false,
             onSettled: onSettled,
             errorBuilder: errorBuilder,
             loadingBuilder: loadingBuilder,
@@ -186,7 +186,6 @@ class ProgressiveNetworkImage extends StatelessWidget {
             alignment: alignment,
             decodeWidthLogical: decodeWidthLogical,
             decodeHeightLogical: decodeHeightLogical,
-            preferHtmlElementOnWeb: false,
             errorBuilder: (_, __, ___) => const SizedBox.shrink(),
             loadingBuilder: (_, child, progress) =>
                 progress == null ? child : const SizedBox.shrink(),

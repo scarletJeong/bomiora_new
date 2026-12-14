@@ -741,7 +741,6 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen>
           width: size,
           height: size,
           fit: BoxFit.cover,
-          preferHtmlElementOnWeb: false,
           errorBuilder: (_, __, ___) => _buildProfileAvatarPlaceholder(context),
         );
       }

@@ -282,7 +282,6 @@ class _DeliverySelectListState extends State<DeliverySelectList> {
                       decodeWidthLogical: thumbW,
                       decodeHeightLogical: thumbH,
                       fit: BoxFit.cover,
-                      preferHtmlElementOnWeb: false,
                       errorBuilder: (_, __, ___) => Icon(
                         Icons.image_outlined,
                         color: _kMuted,

@@ -5,39 +5,15 @@ import '../network/api_client.dart';
 /// 이미지 URL 정규화 헬퍼
 ///
 /// **Cafe24 `data/` 정적 파일** (상품·리뷰·배너·미러 업로드 등)
-/// → 앱(네이티브): 본서버 Cafe24(`bomiora.cafe24.com`) 직링크
-/// → 웹: CORS 우회를 위해 API(`bomiora.net`) `/api/proxy/image?url=` 사용
+/// → 앱·웹 공통: 본서버 Cafe24(`bomiora.cafe24.com`) 직링크
+/// → 웹 CanvasKit XHR CORS는 [AppNetworkImage] `WebHtmlElementStrategy.prefer`
+///   (DOM `<img>`)로 우회. AWS→Cafe24 프록시는 HTML 415가 잦아 웹에서는 쓰지 않음.
 ///
 /// **Node API 정적** (`/api/health/...`, `/api/user/reviews/images/...` 등)
 /// → [ApiClient.baseUrl] origin
 class ImageUrlHelper {
   /// 정적 파일 실제 호스트 (본서버). bomiora.net/data 는 SPA HTML이라 쓰지 않음.
   static const _cafe24CanonicalHost = 'https://bomiora.cafe24.com';
-  static const _imageCdnBaseUrl =
-      String.fromEnvironment('IMAGE_CDN_BASE_URL', defaultValue: '');
-  static const _productImageFormatVersion = 'webp-v1';
-
-  static String get _imageDeliveryBaseUrl {
-    final configured = _imageCdnBaseUrl.trim();
-    final base = configured.isEmpty ? ApiClient.baseUrl : configured;
-    return base.replaceFirst(RegExp(r'/+$'), '');
-  }
-
-  static String _proxyImageUrl(
-    String source, {
-    int? width,
-    bool optimizedOriginal = false,
-  }) {
-    final query = <String, String>{
-      'url': source,
-      if (width != null) 'w': '$width',
-      if (optimizedOriginal) 'format': 'webp',
-      if (optimizedOriginal) 'v': _productImageFormatVersion,
-    };
-    return Uri.parse('$_imageDeliveryBaseUrl/api/proxy/image')
-        .replace(queryParameters: query)
-        .toString();
-  }
 
   /// placehold.co 개발용 플레이스홀더 (기본 응답은 SVG → [Image.network] 디코드 실패).
   static String placeholdCo(int width, int height) {
@@ -385,41 +361,9 @@ class ImageUrlHelper {
     return _webProxyIfNeeded(u);
   }
 
-  static bool _hostNeedsCorsProxy(String host) {
-    final h = host.toLowerCase();
-    if (h.isEmpty) return false;
-    if (h == 'localhost' || h == '127.0.0.1') return false;
-    // API 도메인 자체 정적은 프록시 불필요. Cafe24 정적 호스트는 CORS 우회 필요.
-    if (h == 'bomiora.net' || h == 'www.bomiora.net') return false;
-    if (h == 'bomiora.cafe24.com' ||
-        h.endsWith('.mycafe24.com') ||
-        h.endsWith('.cafe24.com')) {
-      return true;
-    }
-    if (h == 'bomiora.kr' || h == 'www.bomiora.kr') return true;
-    if (h.endsWith('.godohosting.com')) return true;
-    return false;
-  }
-
-  /// Cafe24 `/data/editor/` 는 서버 fetch 시 GNUBoard HTML이 내려와 프록시가 415를 냄.
-  /// 브라우저 `<img>` 직링크만 이미지가 나옴.
-  static bool _isCafe24EditorPath(String absolute) {
-    final path = Uri.tryParse(absolute)?.path.toLowerCase() ?? '';
-    return path.contains('/data/editor/');
-  }
-
+  /// 예전 `/api/proxy/image` 래핑이 들어오면 벗긴 뒤 정규화한다.
   static String _webProxyIfNeeded(String absolute) {
-    if (!kIsWeb) return absolute;
-    if (absolute.contains('/api/proxy/image')) return absolute;
-    if (_isCafe24EditorPath(absolute)) return absolute;
-    final uri = Uri.tryParse(absolute);
-    if (uri == null || uri.host.isEmpty) return absolute;
-    if (!_hostNeedsCorsProxy(uri.host)) return absolute;
-    final optimizedOriginal = uri.path.toLowerCase().contains('/data/item/');
-    return _proxyImageUrl(
-      absolute,
-      optimizedOriginal: optimizedOriginal,
-    );
+    return unwrapProxyImageUrlIfAny(absolute);
   }
 
   /// 상품 카드. 상세와 같이 원본 해상도 WebP 주소를 쓴다.
@@ -436,7 +380,7 @@ class ImageUrlHelper {
     return contentListThumbUrl(url, width: 1000, maxWidth: 1200);
   }
 
-  /// 목록 썸네일. 원본이 수 MB여도 가로 [width]px jpeg로 받는다.
+  /// 목록/상세 썸네일. 웹은 Cafe24 직링크(DOM img). 리사이즈 프록시는 쓰지 않음.
   static String contentListThumbUrl(
     String url, {
     int width = 160,
@@ -444,17 +388,7 @@ class ImageUrlHelper {
   }) {
     final direct = browserImageSrc(url);
     if (direct.isEmpty) return '';
-    // editor 이미지는 프록시하면 HTML이 내려와 415 → 직링크
-    if (_isCafe24EditorPath(direct)) {
-      return toWebSafeImageUrl(direct);
-    }
-    final w = width.clamp(32, maxWidth);
-    if (direct.contains('/api/proxy/image')) {
-      if (direct.contains('w=')) return direct;
-      final join = direct.contains('?') ? '&' : '?';
-      return '$direct${join}w=$w';
-    }
-    return _proxyImageUrl(direct, width: w);
+    return toWebSafeImageUrl(direct);
   }
 
   /// 프록시 쿼리를 벗긴 원본 주소.
@@ -465,8 +399,7 @@ class ImageUrlHelper {
     return raw;
   }
 
-  /// 웹 CanvasKit은 교차출처 이미지를 XHR로 받아 CORS가 필요함.
-  /// Cafe24·외부 CDN은 프록시로 우회.
+  /// 웹/앱 공통으로 Cafe24 등 정적 URL을 정규화한다. (웹도 직링크)
   static String toWebSafeImageUrl(String url) {
     var raw = unwrapProxyImageUrlIfAny(url.trim());
     if (raw.isEmpty) return url;

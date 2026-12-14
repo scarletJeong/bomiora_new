@@ -391,7 +391,6 @@ class _EventListScreenState extends State<EventListScreen> {
                                 width: double.infinity,
                                 height: healthDp(context, 200),
                                 decodeHeightLogical: healthDp(context, 200),
-                                preferHtmlElementOnWeb: false,
                                 errorBuilder: (_, __, ___) =>
                                     const ColoredBox(color: Color(0xFFF4F4F4)),
                               ),

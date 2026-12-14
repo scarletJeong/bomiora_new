@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 
@@ -1201,7 +1201,6 @@ class _ProductSelectRow extends StatelessWidget {
                         width: thumb,
                         height: thumb,
                         fit: BoxFit.cover,
-                        preferHtmlElementOnWeb: false,
                         errorBuilder: (_, __, ___) => Icon(
                           Icons.image_outlined,
                           color: Colors.grey.shade500,

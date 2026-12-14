@@ -223,7 +223,6 @@ class DeliveryDetailProductsSection extends StatelessWidget {
                   decodeWidthLogical: thumb,
                   decodeHeightLogical: thumb,
                   fit: BoxFit.cover,
-                  preferHtmlElementOnWeb: false,
                   errorBuilder: (_, error, __) {
                     logDetailProductImage(
                       reportImageFailure: reportImageFailure,

@@ -307,7 +307,6 @@ class _QaDetailScreenState extends State<QaDetailScreen> {
       width: w,
       height: h,
       fit: BoxFit.cover,
-      preferHtmlElementOnWeb: false,
       errorBuilder: (_, __, ___) => broken,
     );
   }

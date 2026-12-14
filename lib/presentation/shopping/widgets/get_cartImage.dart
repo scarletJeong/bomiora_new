@@ -147,7 +147,6 @@ class _CartItemThumbnailState extends State<CartItemThumbnail> {
               fit: BoxFit.cover,
               decodeWidthLogical: w,
               decodeHeightLogical: w,
-              preferHtmlElementOnWeb: false,
               errorBuilder: (_, error, __) {
                 _logImageFailure(url, error);
                 _fallbackFromProductApi();

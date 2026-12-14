@@ -379,7 +379,6 @@ class _TodayMealItemCard extends StatelessWidget {
                   fit: BoxFit.cover,
                   width: double.infinity,
                   height: double.infinity,
-                  preferHtmlElementOnWeb: false,
                   errorBuilder: (_, __, ___) =>
                       const ColoredBox(color: Color(0xFF6C6C6C)),
                 )

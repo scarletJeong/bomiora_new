@@ -345,7 +345,6 @@ class _ReviewWriteScreenState extends State<ReviewWriteScreen> {
         width: side,
         height: side,
         fit: BoxFit.cover,
-        preferHtmlElementOnWeb: false,
         errorBuilder: (_, __, ___) => fallback(),
       ),
     );
@@ -422,7 +421,6 @@ class _ReviewWriteScreenState extends State<ReviewWriteScreen> {
         width: size,
         height: size,
         fit: BoxFit.cover,
-        preferHtmlElementOnWeb: false,
         errorBuilder: (_, __, ___) => _draftImagePlaceholder(size),
       );
     }

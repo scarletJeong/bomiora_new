@@ -742,7 +742,6 @@ class _BestReviewCardState extends State<_BestReviewCard> {
                                   height: imageSize,
                                   decodeWidthLogical: imageSize,
                                   decodeHeightLogical: imageSize,
-                                  preferHtmlElementOnWeb: false,
                                   errorBuilder: (_, __, ___) =>
                                       const ColoredBox(
                                           color: Color(0xFFE0E0E0)),

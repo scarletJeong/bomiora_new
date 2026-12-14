@@ -171,7 +171,6 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
                       ),
                       width: double.infinity,
                       fit: BoxFit.fitWidth,
-                      preferHtmlElementOnWeb: false,
                       errorBuilder: (_, __, ___) => Container(
                         height: healthDp(context, 180),
                         alignment: Alignment.center,

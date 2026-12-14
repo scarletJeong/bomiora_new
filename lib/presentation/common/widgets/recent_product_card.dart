@@ -106,7 +106,6 @@ class RecentProductCard extends StatelessWidget {
                               height: side,
                               decodeWidthLogical: side,
                               decodeHeightLogical: side,
-                              preferHtmlElementOnWeb: false,
                               errorBuilder: (_, error, __) {
                                 _logImageFailure(url, error);
                                 return _imagePlaceholder(context);
