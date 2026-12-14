@@ -119,11 +119,6 @@ class ImageUrlHelper {
     raw = raw.replaceFirst(RegExp(r'^/+'), '');
     final lower = raw.toLowerCase();
 
-    // FTP/서버 경로 `bomiora0/www/data/event/...` → 공개 URL `/data/event/...`
-    if (lower.startsWith('bomiora0/www/data/event/')) {
-      final fileName = raw.substring('bomiora0/www/data/event/'.length);
-      return convertToLocalUrl('$_cafe24EventImageBase$fileName');
-    }
     if (lower.startsWith('www/data/event/')) {
       final fileName = raw.substring('www/data/event/'.length);
       return convertToLocalUrl('$_cafe24EventImageBase$fileName');
@@ -1009,9 +1004,7 @@ class ImageUrlHelper {
   }
 
   /// 메인 홈 리뷰 이미지 URL 변환 (data/mainreview 경로 사용)
-  /// 입력 예:
-  /// - 1686290723/7KO864Sk66W0_01.gif
-  /// - /bomiora0/www/data/mainreview/1686290723/7KO864Sk66W0_01.gif (옛 경로)
+  /// 입력 예: 1686290723/7KO864Sk66W0_01.gif
   static String getMainReviewImageUrl(String? imageUrl) {
     const fallbackPath = '/data/item/no_img.png';
     if (imageUrl == null || imageUrl.trim().isEmpty) {
@@ -1028,13 +1021,7 @@ class ImageUrlHelper {
       return convertToLocalUrl(raw);
     }
 
-    // 절대/상대 경로 혼재 정리
     raw = raw
-        .replaceFirst(
-            RegExp(r'^/bomiora0/www/data/mainreview/', caseSensitive: false),
-            '')
-        .replaceFirst(
-            RegExp(r'^bomiora0/www/data/mainreview/', caseSensitive: false), '')
         .replaceFirst(RegExp(r'^/data/mainreview/', caseSensitive: false), '')
         .replaceFirst(RegExp(r'^data/mainreview/', caseSensitive: false), '');
 

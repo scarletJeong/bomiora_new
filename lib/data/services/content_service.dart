@@ -129,10 +129,6 @@ class ContentService {
 
     if (source.startsWith('/')) {
       final noSlash = source.replaceFirst(RegExp(r'^/+'), '');
-      if (noSlash.startsWith('bomiora0/www/data/content/')) {
-        final fileName = noSlash.substring('bomiora0/www/data/content/'.length);
-        return _toWebSafeImageUrl('$_contentThumbBase$fileName');
-      }
       if (noSlash.startsWith('www/data/content/')) {
         final fileName = noSlash.substring('www/data/content/'.length);
         return _toWebSafeImageUrl('$_contentThumbBase$fileName');
@@ -153,11 +149,6 @@ class ContentService {
     }
 
     final normalized = source.replaceFirst(RegExp(r'^/+'), '');
-    if (normalized.startsWith('bomiora0/www/data/content/')) {
-      final fileName =
-          normalized.substring('bomiora0/www/data/content/'.length);
-      return _toWebSafeImageUrl('$_contentThumbBase$fileName');
-    }
     if (normalized.startsWith('www/data/content/')) {
       final fileName = normalized.substring('www/data/content/'.length);
       return _toWebSafeImageUrl('$_contentThumbBase$fileName');
