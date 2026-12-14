@@ -51,8 +51,8 @@ class ContentService {
   }
 
   /// Cafe24 업로드 썸네일 실제 경로 (HTML이 아닌 이미지 바이트가 내려오는 경로)
-  static const String _contentThumbBase =
-      'https://bomiora0.mycafe24.com/data/content/';
+  static String get _contentThumbBase =>
+      '${ImageUrlHelper.imageBaseUrl}/data/content/';
 
   static String? _extractFirstImageSrc(String raw) {
     final text = raw.trim();
@@ -138,14 +138,14 @@ class ContentService {
         return _toWebSafeImageUrl('$_contentThumbBase$fileName');
       }
       if (noSlash.startsWith('data/')) {
-        return _toWebSafeImageUrl('https://bomiora0.mycafe24.com/$noSlash');
+        return _toWebSafeImageUrl('${ImageUrlHelper.imageBaseUrl}/$noSlash');
       }
       if (noSlash.startsWith('content/')) {
         final fileName = noSlash.substring('content/'.length);
         return _toWebSafeImageUrl('$_contentThumbBase$fileName');
       }
       if (noSlash.startsWith('www/')) {
-        return _toWebSafeImageUrl('https://bomiora0.mycafe24.com/$noSlash');
+        return _toWebSafeImageUrl('${ImageUrlHelper.imageBaseUrl}/$noSlash');
       }
       if (noSlash.startsWith('uploads/')) {
         return '${ApiClient.baseUrl}/$noSlash';
@@ -167,10 +167,10 @@ class ContentService {
       return _toWebSafeImageUrl('$_contentThumbBase$fileName');
     }
     if (normalized.startsWith('data/')) {
-      return _toWebSafeImageUrl('https://bomiora0.mycafe24.com/$normalized');
+      return _toWebSafeImageUrl('${ImageUrlHelper.imageBaseUrl}/$normalized');
     }
     if (normalized.startsWith('www/')) {
-      return _toWebSafeImageUrl('https://bomiora0.mycafe24.com/$normalized');
+      return _toWebSafeImageUrl('${ImageUrlHelper.imageBaseUrl}/$normalized');
     }
     if (normalized.startsWith('uploads/')) {
       return '${ApiClient.baseUrl}/$normalized';

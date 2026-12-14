@@ -10,12 +10,26 @@ String _productDetailImageUrl(String rawUrl) {
     rawUrl.trim().replaceAll('&amp;', '&'),
   );
   final uri = Uri.tryParse(source);
-  if (uri != null &&
-      (uri.host == 'bomiora.kr' || uri.host == 'www.bomiora.kr') &&
-      uri.path.toLowerCase().startsWith('/data/editor/')) {
-    source = uri
-        .replace(scheme: 'https', host: 'bomiora0.mycafe24.com', port: null)
-        .toString();
+  if (uri != null && uri.host.isNotEmpty) {
+    final host = uri.host.toLowerCase();
+    final canonicalHost = Uri.parse(ImageUrlHelper.imageBaseUrl).host;
+    final needsRewrite = host != canonicalHost &&
+        (host.endsWith('.cafe24.com') ||
+            host.endsWith('.mycafe24.com') ||
+            host == 'bomiora.kr' ||
+            host == 'www.bomiora.kr' ||
+            host == 'bomiora.net' ||
+            host == 'www.bomiora.net');
+    if (needsRewrite) {
+      source = uri
+          .replace(scheme: 'https', host: canonicalHost, port: null)
+          .toString();
+    }
+  }
+  // /data/editor/ 는 서버 프록시 시 HTML(415) → Cafe24 직링크
+  final path = Uri.tryParse(source)?.path.toLowerCase() ?? '';
+  if (path.contains('/data/editor/')) {
+    return ImageUrlHelper.toWebSafeImageUrl(source);
   }
   return ImageUrlHelper.contentListThumbUrl(
     source,
@@ -99,7 +113,7 @@ String _rewriteHtmlImageSrc(String html) {
     (match) {
       final quote = match.group(1) ?? '"';
       final path = match.group(2) ?? '';
-      return 'src=$quote${_productDetailImageUrl('https://bomiora0.mycafe24.com$path')}$quote';
+      return 'src=$quote${_productDetailImageUrl('${ImageUrlHelper.imageBaseUrl}$path')}$quote';
     },
   );
 

@@ -225,7 +225,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
 
   Future<void> _openInfluencerAdmin() async {
     const url =
-        'https://bomiora0.mycafe24.com/inf_adm/influencer_exhaustion_list.php';
+        'https://bomiora.cafe24.com/inf_adm/influencer_exhaustion_list.php';
     final opened = await launchUrl(
       Uri.parse(url),
       mode: LaunchMode.externalApplication,

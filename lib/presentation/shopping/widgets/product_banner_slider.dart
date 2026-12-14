@@ -327,7 +327,7 @@ class _ProductBannerSliderState extends State<ProductBannerSlider> {
       'www.bomiora.net',
       'bomiora.kr',
       'www.bomiora.kr',
-      'bomiora0.mycafe24.com',
+      'bomiora.cafe24.com',
       'localhost',
       '127.0.0.1',
     };

@@ -5,14 +5,14 @@ import '../network/api_client.dart';
 /// 이미지 URL 정규화 헬퍼
 ///
 /// **Cafe24 `data/` 정적 파일** (상품·리뷰·배너·미러 업로드 등)
-/// → 앱(네이티브): `https://bomiora0.mycafe24.com/...` 직링크
-/// → 웹: Flutter가 XHR로 이미지를 받아 Cafe24 CORS가 없으면 실패하므로
-///   같은 API의 `/api/proxy/image?url=` 로 우회
+/// → 앱(네이티브): 본서버 Cafe24(`bomiora.cafe24.com`) 직링크
+/// → 웹: CORS 우회를 위해 API(`bomiora.net`) `/api/proxy/image?url=` 사용
 ///
 /// **Node API 정적** (`/api/health/...`, `/api/user/reviews/images/...` 등)
 /// → [ApiClient.baseUrl] origin
 class ImageUrlHelper {
-  static const _cafe24CanonicalHost = 'https://bomiora0.mycafe24.com';
+  /// 정적 파일 실제 호스트 (본서버). bomiora.net/data 는 SPA HTML이라 쓰지 않음.
+  static const _cafe24CanonicalHost = 'https://bomiora.cafe24.com';
   static const _imageCdnBaseUrl =
       String.fromEnvironment('IMAGE_CDN_BASE_URL', defaultValue: '');
   static const _productImageFormatVersion = 'webp-v1';
@@ -102,43 +102,12 @@ class ImageUrlHelper {
     return src;
   }
 
-  /// 이미지 베이스 URL을 반환
-  static String get imageBaseUrl {
-    if (kIsWeb) {
-      // 웹 환경: 현재 origin 사용 (Uri.base 사용)
-      try {
-        final currentHost = Uri.base.host;
+  /// 이미지 베이스 URL을 반환 (본서버 Cafe24 정적 오리진)
+  static String get imageBaseUrl => _cafe24CanonicalHost;
 
-        // localhost인 경우 로컬 웹 서버 사용 (XAMPP)
-        if (currentHost == 'localhost' ||
-            currentHost == '127.0.0.1' ||
-            currentHost.isEmpty) {
-          return 'https://bomiora0.mycafe24.com';
-        }
-        // Cafe24 개발 서버 환경 - 같은 도메인 사용 (CORS 해결)
-        else if (currentHost.contains('mycafe24.com')) {
-          return 'https://$currentHost';
-        } else {
-          // 프로덕션: 실제 도메인 - TODO: 프로덕션 도메인 설정
-          // return 'https://bomiora.kr';
-          return 'https://bomiora0.mycafe24.com';
-        }
-      } catch (e) {
-        // 오류 시 프로덕션 URL 반환 - TODO: 프로덕션 도메인 설정
-        // return 'https://bomiora.kr';
-        return 'https://bomiora0.mycafe24.com';
-      }
-    } else {
-      // 모바일/데스크톱: 프로덕션 URL 사용 - TODO: 프로덕션 도메인 설정
-      // return 'https://bomiora.kr';
-      return 'https://bomiora0.mycafe24.com';
-    }
-  }
+  static String get _cafe24EventImageBase => '$_cafe24CanonicalHost/data/event/';
 
-  static const _cafe24EventImageBase =
-      'https://bomiora0.mycafe24.com/data/event/';
-
-  /// DB `image_path` 예: `event/e_xxx.png` → `https://bomiora0.mycafe24.com/data/event/e_xxx.png`
+  /// DB `image_path` 예: `event/e_xxx.png` → Cafe24 `/data/event/e_xxx.png`
   static String resolveEventImageUrl(String? path) {
     if (path == null || path.isEmpty) return '';
     var raw = path.trim();
@@ -160,7 +129,7 @@ class ImageUrlHelper {
       return convertToLocalUrl('$_cafe24EventImageBase$fileName');
     }
     if (lower.startsWith('data/event/')) {
-      return convertToLocalUrl('https://bomiora0.mycafe24.com/$raw');
+      return convertToLocalUrl('$_cafe24CanonicalHost/$raw');
     }
     if (lower.startsWith('event/')) {
       final fileName = raw.substring('event/'.length);
@@ -184,8 +153,8 @@ class ImageUrlHelper {
     return contentListThumbUrl(full, width: 1200, maxWidth: 1200);
   }
 
-  static const _cafe24BannerImageBase =
-      'https://bomiora0.mycafe24.com/data/banner/';
+  static String get _cafe24BannerImageBase =>
+      '$_cafe24CanonicalHost/data/banner/';
 
   /// DB `image_path` (`banner/...`, `assets/...`, 절대 URL)
   static String resolveBannerImageUrl(String? path) {
@@ -403,10 +372,19 @@ class ImageUrlHelper {
       return _webProxyIfNeeded('$_cafe24CanonicalHost/data/item/no_img.png');
     }
 
-    if (u.contains('bomiora.kr') ||
-        u.contains('www.bomiora.kr') ||
-        u.contains('bomiora0.mycafe24.com')) {
-      return _webProxyIfNeeded(_cafe24CanonicalUrl(Uri.parse(u).path));
+    final host = Uri.tryParse(u)?.host.toLowerCase() ?? '';
+    final rewriteHost = host == 'bomiora.kr' ||
+        host == 'www.bomiora.kr' ||
+        host == 'bomiora.net' ||
+        host == 'www.bomiora.net' ||
+        host == 'bomiora.cafe24.com' ||
+        host.endsWith('.mycafe24.com') ||
+        host.endsWith('.cafe24.com');
+    if (rewriteHost) {
+      final path = Uri.tryParse(u)?.path ?? '';
+      if (path.isNotEmpty) {
+        return _webProxyIfNeeded(_cafe24CanonicalUrl(path));
+      }
     }
 
     return _webProxyIfNeeded(u);
@@ -416,8 +394,11 @@ class ImageUrlHelper {
     final h = host.toLowerCase();
     if (h.isEmpty) return false;
     if (h == 'localhost' || h == '127.0.0.1') return false;
+    // API 도메인 자체 정적은 프록시 불필요. Cafe24 정적 호스트는 CORS 우회 필요.
     if (h == 'bomiora.net' || h == 'www.bomiora.net') return false;
-    if (h == 'bomiora0.mycafe24.com' || h.endsWith('.mycafe24.com')) {
+    if (h == 'bomiora.cafe24.com' ||
+        h.endsWith('.mycafe24.com') ||
+        h.endsWith('.cafe24.com')) {
       return true;
     }
     if (h == 'bomiora.kr' || h == 'www.bomiora.kr') return true;
@@ -468,6 +449,10 @@ class ImageUrlHelper {
   }) {
     final direct = browserImageSrc(url);
     if (direct.isEmpty) return '';
+    // editor 이미지는 프록시하면 HTML이 내려와 415 → 직링크
+    if (_isCafe24EditorPath(direct)) {
+      return toWebSafeImageUrl(direct);
+    }
     final w = width.clamp(32, maxWidth);
     if (direct.contains('/api/proxy/image')) {
       if (direct.contains('w=')) return direct;
@@ -826,7 +811,7 @@ class ImageUrlHelper {
     if (isQaApiImagePath(uri.path) || isQaApiImagePath(fullUrl)) {
       if (uri.path.toLowerCase().contains('/data/qa_images/')) {
         if (uri.hasScheme) return fullUrl;
-        return convertToLocalUrl('https://bomiora0.mycafe24.com${uri.path}');
+        return convertToLocalUrl('$_cafe24CanonicalHost${uri.path}');
       }
       return '${ApiClient.baseUrl}${uri.path}';
     }
@@ -1017,18 +1002,16 @@ class ImageUrlHelper {
         return 'https://$currentHost/data/itemuse/$path';
       }
 
-      // bomiora.net 등 — mycafe24 canonical 직링크
-      return convertToLocalUrl('https://bomiora.kr/data/itemuse/$path');
+      return convertToLocalUrl('$_cafe24CanonicalHost/data/itemuse/$path');
     }
 
-    return convertToLocalUrl('https://bomiora.kr/data/itemuse/$path');
+    return convertToLocalUrl('$_cafe24CanonicalHost/data/itemuse/$path');
   }
 
   /// 메인 홈 리뷰 이미지 URL 변환 (data/mainreview 경로 사용)
   /// 입력 예:
   /// - 1686290723/7KO864Sk66W0_01.gif
-  /// - /bomiora0/www/data/mainreview/1686290723/7KO864Sk66W0_01.gif
-  /// - https://bomiora0.mycafe24.com/www/data/mainreview/...
+  /// - /bomiora0/www/data/mainreview/1686290723/7KO864Sk66W0_01.gif (옛 경로)
   static String getMainReviewImageUrl(String? imageUrl) {
     const fallbackPath = '/data/item/no_img.png';
     if (imageUrl == null || imageUrl.trim().isEmpty) {
@@ -1068,9 +1051,9 @@ class ImageUrlHelper {
       if (currentHost.contains('mycafe24.com')) {
         return 'https://$currentHost/data/mainreview/$raw';
       }
-      return convertToLocalUrl('https://bomiora.kr/data/mainreview/$raw');
+      return convertToLocalUrl('$_cafe24CanonicalHost/data/mainreview/$raw');
     }
 
-    return convertToLocalUrl('https://bomiora.kr/data/mainreview/$raw');
+    return convertToLocalUrl('$_cafe24CanonicalHost/data/mainreview/$raw');
   }
 }
