@@ -32,9 +32,11 @@ class QaInquiry {
   /// 본문에 첨부된 이미지 URL (백엔드 `image_urls`)
   final List<String> imageUrls;
 
-  // 답변 여부 (wr_is_comment = 1 이면 답변 있음)
-  bool get hasReply => wrIsComment == 1;
-  bool get latestAnswered => latestWrIsComment == 1;
+  // 답변 여부: wr_7/wr_reply 본문 또는 API가 내려준 플래그
+  bool get hasReply =>
+      wrIsComment == 1 || wrReply.trim().isNotEmpty;
+  bool get latestAnswered =>
+      latestWrIsComment == 1 || hasReply;
 
   // HTML 포함 여부 (wr_option에 'html1' 또는 'html2' 포함)
   bool get isHtml => wrOption?.contains('html') ?? false;
