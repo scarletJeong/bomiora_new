@@ -576,9 +576,11 @@ class _QaWriteScreenState extends State<QaWriteScreen> {
       children: [
         const _SectionTitle(label: '문의 내용', fontSize: 14),
         SizedBox(height: healthDp(context, 8)),
+        // expands TextField는 PC 웹에서 휠을 가로채 페이지 스크롤이 막힘.
+        // 고정 최소높이 + 줄 수 증가로 부모 SingleChildScrollView만 스크롤되게 함.
         Container(
           width: double.infinity,
-          height: healthDp(context, 207),
+          constraints: BoxConstraints(minHeight: healthDp(context, 207)),
           padding: EdgeInsets.all(healthDp(context, 14)),
           decoration: ShapeDecoration(
             color: Colors.white,
@@ -593,40 +595,39 @@ class _QaWriteScreenState extends State<QaWriteScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: TextField(
-                  controller: _contentController,
-                  focusNode: _contentFocus,
-                  enabled: !_sending,
-                  maxLines: null,
-                  expands: true,
-                  maxLength: _maxContentLength,
-                  keyboardType: TextInputType.multiline,
-                  textAlignVertical: TextAlignVertical.top,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    border: InputBorder.none,
-                    counterText: '',
-                    contentPadding: EdgeInsets.zero,
-                    hintText:
-                        '문의 하실 내용을 구체적으로 적어주시면 정확하고 빠른 답변이 가능합니다.',
-                    hintStyle: TextStyle(
-                      color: const Color(0xFF898686),
-                      fontSize: healthSp(context, 12),
-                      fontFamily: _font,
-                      fontWeight: FontWeight.w300,
-                      height: 1.67,
-                      letterSpacing: healthSp(context, -0.60),
-                    ),
-                  ),
-                  style: TextStyle(
-                    color: const Color(0xFF1A1A1A),
+              TextField(
+                controller: _contentController,
+                focusNode: _contentFocus,
+                enabled: !_sending,
+                minLines: 8,
+                maxLines: null,
+                maxLength: _maxContentLength,
+                keyboardType: TextInputType.multiline,
+                textAlignVertical: TextAlignVertical.top,
+                scrollPhysics: const NeverScrollableScrollPhysics(),
+                decoration: InputDecoration(
+                  isDense: true,
+                  border: InputBorder.none,
+                  counterText: '',
+                  contentPadding: EdgeInsets.zero,
+                  hintText:
+                      '문의 하실 내용을 구체적으로 적어주시면 정확하고 빠른 답변이 가능합니다.',
+                  hintStyle: TextStyle(
+                    color: const Color(0xFF898686),
                     fontSize: healthSp(context, 12),
                     fontFamily: _font,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w300,
                     height: 1.67,
                     letterSpacing: healthSp(context, -0.60),
                   ),
+                ),
+                style: TextStyle(
+                  color: const Color(0xFF1A1A1A),
+                  fontSize: healthSp(context, 12),
+                  fontFamily: _font,
+                  fontWeight: FontWeight.w500,
+                  height: 1.67,
+                  letterSpacing: healthSp(context, -0.60),
                 ),
               ),
               Align(
