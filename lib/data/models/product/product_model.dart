@@ -28,8 +28,23 @@ class ProductCertification {
     10: '기관10',
   };
 
+  /// bomiora.net/img 는 SPA HTML이라 깨짐 → Cafe24 정적 경로 사용
   static String agencyImageUrl(int id) =>
-      'https://bomiora.net/img/detail/agency$id.png';
+      '${ImageUrlHelper.imageBaseUrl}/img/detail/agency$id.png';
+
+  static String _normalizeAgencyImageUrl(String? raw, int id) {
+    final u = (raw ?? '').trim();
+    if (u.isEmpty) return agencyImageUrl(id);
+    final lower = u.toLowerCase();
+    if (lower.contains('bomiora.net/img/detail/agency') ||
+        lower.contains('/img/detail/agency')) {
+      final match = RegExp(r'agency(\d+)\.png', caseSensitive: false)
+          .firstMatch(u);
+      final n = int.tryParse(match?.group(1) ?? '') ?? id;
+      return agencyImageUrl(n);
+    }
+    return u;
+  }
 
   factory ProductCertification.fromJson(Map<String, dynamic> json) {
     final id = NodeValueParser.asInt(json['id']) ??
@@ -38,9 +53,11 @@ class ProductCertification {
     final label = NodeValueParser.asString(json['label'])?.trim() ??
         _fallbackLabels[id] ??
         '기관$id';
-    final imageUrl = NodeValueParser.asString(json['imageUrl'])?.trim() ??
-        NodeValueParser.asString(json['image_url'])?.trim() ??
-        agencyImageUrl(id);
+    final imageUrl = _normalizeAgencyImageUrl(
+      NodeValueParser.asString(json['imageUrl']) ??
+          NodeValueParser.asString(json['image_url']),
+      id,
+    );
     return ProductCertification(id: id, label: label, imageUrl: imageUrl);
   }
 
