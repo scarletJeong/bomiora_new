@@ -384,7 +384,10 @@ class _DeliveryAddressChangePopupState
     final result = await showDialog<int>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => _AddressFormDialog(existing: existing),
+      builder: (ctx) => _AddressFormDialog(
+        existing: existing,
+        addressCount: _addresses.length,
+      ),
     );
     // 취소 시 null. 저장 성공 시 adId(또는 0=목록 마지막 선택)
     if (!mounted || result == null) return;
@@ -792,8 +795,10 @@ enum _SubjectPreset { none, home, office, custom }
 /// 없으면 신규 등록 모드([AddressService.addAddress]).
 class _AddressFormDialog extends StatefulWidget {
   final Map<String, dynamic>? existing;
+  /// 현재 목록 개수. 0(신규 첫 등록) 또는 수정 시 1개면 기본배송지 고정.
+  final int addressCount;
 
-  const _AddressFormDialog({this.existing});
+  const _AddressFormDialog({this.existing, this.addressCount = 0});
 
   @override
   State<_AddressFormDialog> createState() => _AddressFormDialogState();
@@ -820,6 +825,10 @@ class _AddressFormDialogState extends State<_AddressFormDialog>
 
   bool get _isEdit => widget.existing != null;
 
+  bool get _mustKeepDefault =>
+      (!_isEdit && widget.addressCount <= 0) ||
+      (_isEdit && widget.addressCount == 1);
+
   @override
   void initState() {
     super.initState();
@@ -829,6 +838,9 @@ class _AddressFormDialogState extends State<_AddressFormDialog>
     _addr2Controller.addListener(_onFormChanged);
     _subjectController.addListener(_onFormChanged);
     _loadExisting();
+    if (_mustKeepDefault) {
+      _isDefault = true;
+    }
   }
 
   void _onFormChanged() {
@@ -966,11 +978,12 @@ class _AddressFormDialogState extends State<_AddressFormDialog>
           ? ''
           : _subjectController.text.trim();
 
+      final defaultFlag = (_mustKeepDefault || _isDefault) ? 1 : 0;
       final payload = {
         'mbId': user.id,
         'adSubject': subject,
-        'adDefault': _isDefault ? 1 : 0,
-        'ad_default': _isDefault ? 1 : 0,
+        'adDefault': defaultFlag,
+        'ad_default': defaultFlag,
         'adName': _nameController.text.trim(),
         'adTel': _phoneController.text.trim(),
         'adHp': _phoneController.text.trim(),
@@ -1251,7 +1264,14 @@ class _AddressFormDialogState extends State<_AddressFormDialog>
 
   Widget _defaultCheckbox(BuildContext context) {
     return InkWell(
-      onTap: () => setState(() => _isDefault = !_isDefault),
+      onTap: () {
+        if (_mustKeepDefault) {
+          if (!_isDefault) setState(() => _isDefault = true);
+          AppToastOverlay.showAlert(context, '기본 배송지는 1개 존재해야됩니다.');
+          return;
+        }
+        setState(() => _isDefault = !_isDefault);
+      },
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: healthDp(context, 5)),
         child: Row(
