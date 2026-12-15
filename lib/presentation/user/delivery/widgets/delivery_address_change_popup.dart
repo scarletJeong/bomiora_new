@@ -623,6 +623,11 @@ class _DeliveryAddressChangePopupState extends State<DeliveryAddressChangePopup>
           ? ''
           : _subjectController.text.trim();
 
+      final zipDigits =
+          _zipController.text.trim().replaceAll(RegExp(r'\D'), '');
+      final zip1 =
+          zipDigits.length >= 5 ? zipDigits.substring(0, 3) : zipDigits;
+      final zip2 = zipDigits.length >= 5 ? zipDigits.substring(3) : '';
       final payload = {
         'mbId': user.id,
         'adSubject': subject,
@@ -631,8 +636,8 @@ class _DeliveryAddressChangePopupState extends State<DeliveryAddressChangePopup>
         'adName': _nameController.text.trim(),
         'adTel': _phoneController.text.trim(),
         'adHp': _phoneController.text.trim(),
-        'adZip1': _zipController.text.trim().replaceAll(RegExp(r'\D'), ''),
-        'adZip2': '',
+        'adZip1': zip1,
+        'adZip2': zip2,
         'adAddr1': _addr1Controller.text.trim(),
         'adAddr2': _addr2Controller.text.trim(),
         'adAddr3': _addr3.trim(),

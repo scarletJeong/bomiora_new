@@ -345,16 +345,15 @@ extension _PaymentDelivery on _PaymentScreenState {
 
 
   Map<String, String> _splitZipForApi(String raw) {
-    var t = raw.replaceAll(RegExp(r'\s'), '');
-    if (t.isEmpty) return {'zip1': '', 'zip2': ''};
-    if (t.contains('-')) {
-      final i = t.indexOf('-');
-      return {'zip1': t.substring(0, i), 'zip2': t.substring(i + 1)};
+    final digits = raw.replaceAll(RegExp(r'\D'), '');
+    if (digits.isEmpty) return {'zip1': '', 'zip2': ''};
+    if (digits.length >= 5) {
+      return {
+        'zip1': digits.substring(0, 3),
+        'zip2': digits.substring(3),
+      };
     }
-    if (t.length == 5) {
-      return {'zip1': t.substring(0, 3), 'zip2': t.substring(3)};
-    }
-    return {'zip1': t, 'zip2': ''};
+    return {'zip1': digits, 'zip2': ''};
   }
 
   /// 기본 배송지로 저장하기로 한 경우만 결과를 본다. 실패하면 false.
