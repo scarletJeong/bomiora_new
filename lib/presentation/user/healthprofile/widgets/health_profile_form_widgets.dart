@@ -438,16 +438,9 @@ class HealthProfileWizardBottomBar extends StatelessWidget {
           child: SizedBox(
             height: healthDp(context, 45),
             child: FilledButton(
-              onPressed: session.isLoading
+              onPressed: (session.isLoading || !canProceed)
                   ? null
                   : () {
-                      if (!canProceed) {
-                        AppToastOverlay.showAlert(
-                          context,
-                          last ? '모든 문진표를 작성해야합니다' : '이 단계의 항목을 입력해주세요',
-                        );
-                        return;
-                      }
                       if (last) {
                         onSubmit();
                       } else {
@@ -459,6 +452,7 @@ class HealthProfileWizardBottomBar extends StatelessWidget {
                     ? const Color(0xFFFF5A8D)
                     : const Color(0xFFD2D2D2),
                 disabledBackgroundColor: const Color(0xFFD2D2D2),
+                disabledForegroundColor: Colors.white,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -487,13 +481,16 @@ class HealthProfileSectionSubmitBar extends StatelessWidget {
     super.key,
     required this.session,
     required this.onSubmit,
+    this.enabled = true,
   });
 
   final HealthProfileFormSession session;
   final VoidCallback onSubmit;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
+    final canSubmit = enabled && !session.isLoading;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         healthDp(context, 20),
@@ -505,9 +502,12 @@ class HealthProfileSectionSubmitBar extends StatelessWidget {
         width: double.infinity,
         height: healthDp(context, 40),
         child: ElevatedButton(
-          onPressed: session.isLoading ? null : onSubmit,
+          onPressed: canSubmit ? onSubmit : null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFFF5A8D),
+            backgroundColor:
+                canSubmit ? const Color(0xFFFF5A8D) : const Color(0xFFD2D2D2),
+            disabledBackgroundColor: const Color(0xFFD2D2D2),
+            disabledForegroundColor: Colors.white,
             foregroundColor: Colors.white,
             padding: EdgeInsets.zero,
             minimumSize: Size(double.infinity, healthDp(context, 40)),

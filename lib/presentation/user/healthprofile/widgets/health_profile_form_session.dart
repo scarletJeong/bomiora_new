@@ -179,6 +179,8 @@ class HealthProfileFormSession extends ChangeNotifier {
 
     if (existingProfile != null) {
       loadExistingData(existingProfile!);
+      if (_disposed) return;
+      notifyListeners();
       return;
     }
     if (user == null) {
@@ -311,8 +313,12 @@ class HealthProfileFormSession extends ChangeNotifier {
     } else {
       formData['answer_3'] = profile.answer3;
     }
-    formData['answer_4'] = profile.answer4;
-    formData['answer_5'] = profile.answer5;
+    formData['answer_4'] = _cappedMeasureOrRaw(profile.answer4);
+    formData['answer_5'] = _cappedMeasureOrRaw(profile.answer5);
+    formData['answer_3'] = _cappedMeasureOrRaw(
+      formData['answer_3']?.toString() ?? profile.answer3,
+    );
+    _clampGoalWeightToCurrentMinusOne();
     formData['answer_6'] =
         HealthProfileFormCommon.normalizeDietPeriodOption(profile.answer6);
     formData['answer_7'] =
@@ -621,6 +627,35 @@ class HealthProfileFormSession extends ChangeNotifier {
 
   static const double bodyMeasureMax = 350;
 
+  static String formatBodyMeasure(double value) {
+    if (value == value.roundToDouble()) return value.toStringAsFixed(0);
+    return value.toStringAsFixed(1);
+  }
+
+  /// 350 초과면 `"350"` 등으로 깎은 문자열. 조정이 없으면 null.
+  static String? capBodyMeasureText(String? raw) {
+    final text = (raw ?? '').replaceAll(',', '').trim();
+    if (text.isEmpty) return null;
+    final value = double.tryParse(text);
+    if (value == null || value <= bodyMeasureMax) return null;
+    return formatBodyMeasure(bodyMeasureMax);
+  }
+
+  String _cappedMeasureOrRaw(String? raw) {
+    final text = (raw ?? '').trim();
+    if (text.isEmpty) return text;
+    return capBodyMeasureText(text) ?? text.replaceAll(',', '');
+  }
+
+  void _clampGoalWeightToCurrentMinusOne() {
+    final maxGoal = maxAllowedGoalWeight();
+    final goal = double.tryParse(
+      (formData['answer_3']?.toString() ?? '').replaceAll(',', ''),
+    );
+    if (maxGoal == null || goal == null || goal <= maxGoal) return;
+    formData['answer_3'] = formatBodyMeasure(maxGoal);
+  }
+
   /// 키·현재 체중·목표 체중. 비어 있으면 null. 0 이하와 350 초과는 저장하지 않는다.
   static String? measureRangeError(String? raw) {
     final text = (raw ?? '').replaceAll(',', '').trim();
@@ -631,6 +666,7 @@ class HealthProfileFormSession extends ChangeNotifier {
     return null;
   }
 
+  /// 목표 체중은 현재 체중보다 최소 1kg 낮아야 한다.
   bool isGoalWeightTooHigh() {
     final current = double.tryParse(
       (formData['answer_5']?.toString() ?? '').replaceAll(',', ''),
@@ -639,7 +675,16 @@ class HealthProfileFormSession extends ChangeNotifier {
       (formData['answer_3']?.toString() ?? '').replaceAll(',', ''),
     );
     if (current == null || goal == null) return false;
-    return goal >= current;
+    return goal > current - 1;
+  }
+
+  /// 목표 체중 상한(현재 − 1kg). 현재 체중이 없거나 1 이하면 null.
+  double? maxAllowedGoalWeight() {
+    final current = double.tryParse(
+      (formData['answer_5']?.toString() ?? '').replaceAll(',', ''),
+    );
+    if (current == null || current <= 1) return null;
+    return current - 1;
   }
 
   bool shouldShowQuestion(HealthProfileQuestion question) {
@@ -858,11 +903,13 @@ class HealthProfileFormSession extends ChangeNotifier {
 
   bool _nonEmptyString(dynamic v) => (v?.toString().trim().isNotEmpty ?? false);
 
-  /// 비어 있으면 null. 8자리가 아니거나 달력에 없는 날, 미래 날짜면 이유를 돌려준다.
+  /// 비어 있으면 null(필수 여부는 isWizardStepFilled). 8자리가 아니거나 달력/미래면 이유.
   String? birthInputError([String? raw]) {
     final text = (raw ?? formData['answer_1']?.toString() ?? '').trim();
     if (text.isEmpty) return null;
-    if (text.length != 8) return '생년월일 8자리를 입력해주세요';
+    if (!RegExp(r'^\d{8}$').hasMatch(text)) {
+      return '생년월일 8자리를 입력해주세요';
+    }
     final y = int.tryParse(text.substring(0, 4));
     final m = int.tryParse(text.substring(4, 6));
     final d = int.tryParse(text.substring(6, 8));
@@ -890,6 +937,11 @@ class HealthProfileFormSession extends ChangeNotifier {
     final ms = formData['birth_month']?.toString().trim() ?? '';
     final ds = formData['birth_day']?.toString().trim() ?? '';
     if (ys.length != 4 || ms.length != 2 || ds.length != 2) return false;
+    if (!RegExp(r'^\d{4}$').hasMatch(ys) ||
+        !RegExp(r'^\d{2}$').hasMatch(ms) ||
+        !RegExp(r'^\d{2}$').hasMatch(ds)) {
+      return false;
+    }
     return birthInputError('$ys$ms$ds') == null;
   }
 

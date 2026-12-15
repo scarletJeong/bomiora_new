@@ -74,7 +74,27 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
   }
 
   void _onSession() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    _syncMeasureControllersFromSession();
+    setState(() {});
+  }
+
+  void _syncMeasureControllersFromSession() {
+    void sync(TextEditingController c, String key) {
+      final next = (session.formData[key]?.toString() ?? '').trim();
+      if (c.text == next) return;
+      // 초기 로드·세션 반영만 (입력 중 덮어쓰기 방지: 값이 비었을 때만 채움)
+      if (c.text.isEmpty && next.isNotEmpty) {
+        c.value = TextEditingValue(
+          text: next,
+          selection: TextSelection.collapsed(offset: next.length),
+        );
+      }
+    }
+
+    sync(_heightController, 'answer_4');
+    sync(_weightController, 'answer_5');
+    sync(_goalWeightController, 'answer_3');
   }
 
   void _unbindSession() {
@@ -99,10 +119,23 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
   bool _goalWeightHintVisible = false;
   Timer? _goalWeightHintTimer;
 
+  late final TextEditingController _heightController;
+  late final TextEditingController _weightController;
+  late final TextEditingController _goalWeightController;
+
   @override
   void initState() {
     super.initState();
     _bindSession();
+    _heightController = TextEditingController(
+      text: (session.formData['answer_4']?.toString() ?? '').trim(),
+    );
+    _weightController = TextEditingController(
+      text: (session.formData['answer_5']?.toString() ?? '').trim(),
+    );
+    _goalWeightController = TextEditingController(
+      text: (session.formData['answer_3']?.toString() ?? '').trim(),
+    );
   }
 
   @override
@@ -115,6 +148,9 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
   @override
   void dispose() {
     _goalWeightHintTimer?.cancel();
+    _heightController.dispose();
+    _weightController.dispose();
+    _goalWeightController.dispose();
     _removeAnswer6MenuOverlay();
     _hideBmiGuideOverlay();
     _unbindSession();
@@ -149,7 +185,11 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
       isSectionEdit: isSectionEdit,
       editScreenTitle: widget.editScreenTitle,
       pinnedBottom: isSectionEdit
-          ? HealthProfileSectionSubmitBar(session: session, onSubmit: _submit)
+          ? HealthProfileSectionSubmitBar(
+              session: session,
+              onSubmit: _submit,
+              enabled: session.isWizardStepFilled(0),
+            )
           : null,
       child: Form(
         key: _formKey,
@@ -496,6 +536,8 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
             suffix: 'cm',
             requiredMsg: '키를 입력해주세요',
             allowDecimal: true,
+            controller: _heightController,
+            capAtMax: true,
           ),
         ),
         if (bmi != null && bmiCat != null) ...[
@@ -616,7 +658,9 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
                   suffix: 'kg',
                   requiredMsg: '현재 체중을 입력해주세요',
                   allowDecimal: true,
-                  onAfterChanged: _checkGoalWeightAgainstCurrent,
+                  controller: _weightController,
+                  capAtMax: true,
+                  onAfterChanged: _syncGoalWeightWithCurrent,
                 ),
               ),
             ),
@@ -629,10 +673,13 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
                   suffix: 'kg',
                   requiredMsg: '목표 체중을 입력해주세요',
                   allowDecimal: true,
+                  controller: _goalWeightController,
+                  capAtMax: true,
                   forcePinkBorder: _goalWeightInvalid,
-                  transientErrorText:
-                      _goalWeightHintVisible ? '현재 체중보다 낮게만 입력해주세요' : null,
-                  onAfterChanged: _checkGoalWeightAgainstCurrent,
+                  transientErrorText: _goalWeightHintVisible
+                      ? '현재 체중보다 최소 1kg 낮게 입력해주세요'
+                      : null,
+                  onAfterChanged: _syncGoalWeightWithCurrent,
                 ),
               ),
             ),
@@ -780,18 +827,38 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
     );
   }
 
-  void _checkGoalWeightAgainstCurrent() {
-    final tooHigh = session.isGoalWeightTooHigh();
-    if (tooHigh) {
-      _goalWeightHintTimer?.cancel();
-      setState(() {
-        _goalWeightInvalid = true;
-        _goalWeightHintVisible = true;
-      });
-      _goalWeightHintTimer = Timer(const Duration(seconds: 2), () {
-        if (!mounted) return;
-        setState(() => _goalWeightHintVisible = false);
-      });
+  void _showGoalWeightHint() {
+    _goalWeightHintTimer?.cancel();
+    setState(() {
+      _goalWeightInvalid = true;
+      _goalWeightHintVisible = true;
+    });
+    _goalWeightHintTimer = Timer(const Duration(seconds: 2), () {
+      if (!mounted) return;
+      setState(() => _goalWeightHintVisible = false);
+    });
+  }
+
+  /// 목표 체중 ≤ 현재 − 1kg. 넘치면 즉시 보정.
+  void _syncGoalWeightWithCurrent() {
+    final maxGoal = session.maxAllowedGoalWeight();
+    final goalRaw =
+        (session.formData['answer_3']?.toString() ?? '').replaceAll(',', '');
+    final goal = double.tryParse(goalRaw);
+    if (maxGoal != null && goal != null && goal > maxGoal) {
+      final fixed = HealthProfileFormSession.formatBodyMeasure(maxGoal);
+      if (_goalWeightController.text != fixed) {
+        _goalWeightController.value = TextEditingValue(
+          text: fixed,
+          selection: TextSelection.collapsed(offset: fixed.length),
+        );
+      }
+      session.formData['answer_3'] = fixed;
+      _showGoalWeightHint();
+      return;
+    }
+    if (session.isGoalWeightTooHigh()) {
+      _showGoalWeightHint();
       return;
     }
     _goalWeightHintTimer?.cancel();
@@ -810,6 +877,8 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
     required String requiredMsg,
     bool allowDecimal = false,
     bool forcePinkBorder = false,
+    bool capAtMax = false,
+    TextEditingController? controller,
     String? transientErrorText,
     VoidCallback? onAfterChanged,
   }) {
@@ -825,7 +894,7 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
           if (range != null) return range;
         }
         if (questionId == 'answer_3' && session.isGoalWeightTooHigh()) {
-          return '현재 체중보다 낮게만 입력해주세요';
+          return '현재 체중보다 최소 1kg 낮게 입력해주세요';
         }
         return null;
       },
@@ -877,7 +946,9 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
                               Expanded(
                                 child: KeyboardLiftOnFocus(
                                   child: TextFormField(
-                                    initialValue: state.value,
+                                    controller: controller,
+                                    initialValue:
+                                        controller == null ? state.value : null,
                                     textAlignVertical: TextAlignVertical.center,
                                     keyboardType: allowDecimal
                                         ? const TextInputType.numberWithOptions(
@@ -913,10 +984,31 @@ class _HealthProfileForm1State extends State<HealthProfileForm1Screen> {
                                       ),
                                     ),
                                     onChanged: (v) {
-                                      state.didChange(v);
+                                      var next = v;
+                                      if (capAtMax) {
+                                        final capped =
+                                            HealthProfileFormSession
+                                                .capBodyMeasureText(v);
+                                        if (capped != null) {
+                                          next = capped;
+                                          if (controller != null &&
+                                              controller.text != capped) {
+                                            controller.value =
+                                                TextEditingValue(
+                                              text: capped,
+                                              selection:
+                                                  TextSelection.collapsed(
+                                                offset: capped.length,
+                                              ),
+                                            );
+                                          }
+                                        }
+                                      }
+                                      state.didChange(next);
                                       if (!mounted) return;
                                       setState(() {
-                                        session.formData[questionId] = v.trim();
+                                        session.formData[questionId] =
+                                            next.trim();
                                       });
                                       onAfterChanged?.call();
                                     },
