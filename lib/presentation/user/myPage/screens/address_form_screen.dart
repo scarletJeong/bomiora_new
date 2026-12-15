@@ -94,7 +94,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
     final list = loaded.items.map(ShippingAddress.fromMap).toList();
 
     if (widget.address == null) {
-      // 최초 등록: 기본배송지 체크 필수
+      // 최초 등록(목록 0개 → 저장 후 1개): 기본배송지 필수
       final isFirst = list.isEmpty;
       setState(() {
         _mustKeepDefault = isFirst;
@@ -105,17 +105,16 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
       return;
     }
 
-    // 수정: 이 주소가 유일한 기본배송지면 해제 불가
-    if (_wasDefault) {
-      final otherDefaultExists = list.any((a) {
-        if (!a.isDefault) return false;
-        return a.id != widget.address!.id;
-      });
-      setState(() {
-        _mustKeepDefault = !otherDefaultExists;
-        if (_mustKeepDefault) _isDefault = true;
-      });
-    }
+    // 수정: 배송지가 1개뿐이면 무조건 기본배송지
+    final soleAddress = list.length == 1;
+    final otherDefaultExists = list.any((a) {
+      if (!a.isDefault) return false;
+      return a.id != widget.address!.id;
+    });
+    setState(() {
+      _mustKeepDefault = soleAddress || (_wasDefault && !otherDefaultExists);
+      if (_mustKeepDefault) _isDefault = true;
+    });
   }
 
   void _onDefaultChanged(bool wantDefault) {
@@ -416,10 +415,12 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
 
       final zipParts = _splitZipForApi(_zipController.text.trim());
       int defaultFlag = _isDefault ? 1 : 0;
-      // 최초 등록 또는 유일한 기본배송지는 무조건 유지
-      if (_mustKeepDefault) {
-        defaultFlag = 1;
-      } else if (!_isDefault && widget.address == null && existing.isEmpty) {
+      // 최초 등록 · 배송지 1개 · 유일한 기본배송지는 무조건 유지
+      final soleOnEdit =
+          widget.address != null && existing.length == 1;
+      if (_mustKeepDefault ||
+          soleOnEdit ||
+          (!_isDefault && widget.address == null && existing.isEmpty)) {
         defaultFlag = 1;
       }
 
