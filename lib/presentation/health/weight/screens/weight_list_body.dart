@@ -1,7 +1,7 @@
 part of 'weight_list_screen.dart';
 
 extension _WeightListBody on _WeightListScreenState {
-  // 6. 눈바디 이미지
+  // 6. 눈바디 이미지 (상세: 보기 전용 — 입력/삭제는 체중 입력 화면에서)
   Widget _buildBodyImages() {
     final frontImagePath = selectedRecord?.frontImagePath;
     final sideImagePath = selectedRecord?.sideImagePath;
@@ -15,21 +15,13 @@ extension _WeightListBody on _WeightListScreenState {
             SizedBox(
               width: side,
               height: side,
-              child: PhotoSourceAnchor(
-                canOpen: _canAddBodyPhoto,
-                onImageSelected: (image) => _applyPickedImage('front', image),
-                child: _buildImageContainer('정면사진', frontImagePath),
-              ),
+              child: _buildImageContainer('정면사진', frontImagePath),
             ),
             SizedBox(width: gap),
             SizedBox(
               width: side,
               height: side,
-              child: PhotoSourceAnchor(
-                canOpen: _canAddBodyPhoto,
-                onImageSelected: (image) => _applyPickedImage('side', image),
-                child: _buildImageContainer('측면사진', sideImagePath),
-              ),
+              child: _buildImageContainer('측면사진', sideImagePath),
             ),
           ],
         );
@@ -37,7 +29,6 @@ extension _WeightListBody on _WeightListScreenState {
     );
   }
 
-  // 이미지 컨테이너 위젯
   Widget _buildImageContainer(String label, String? imagePath) {
     final raw = imagePath?.trim();
     final networkUrl = (raw != null &&
@@ -59,77 +50,60 @@ extension _WeightListBody on _WeightListScreenState {
         kIsWeb && raw != null && raw.startsWith('blob:') ? raw : null;
     final hasImage = networkUrl != null || localPath != null || blobUrl != null;
 
-    return Container(
-          width: double.infinity,
-          height: double.infinity,
-          decoration: BoxDecoration(
-            color: hasImage ? Colors.grey[100] : Colors.grey[200],
-            borderRadius: BorderRadius.circular(healthDp(context, 12)),
-            border: Border.all(
-              color: hasImage ? Colors.grey[300]! : Colors.grey[200]!,
-              width: healthDp(context, 1),
-            ),
+    return GestureDetector(
+      onTap: hasImage
+          ? () => _openBodyPhotoViewer(
+                label: label,
+                networkUrl: networkUrl,
+                blobUrl: blobUrl,
+                localPath: localPath,
+              )
+          : null,
+      child: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: BoxDecoration(
+          color: hasImage ? Colors.grey[100] : Colors.grey[200],
+          borderRadius: BorderRadius.circular(healthDp(context, 12)),
+          border: Border.all(
+            color: hasImage ? Colors.grey[300]! : Colors.grey[200]!,
+            width: healthDp(context, 1),
           ),
-          child: hasImage
-              ? Stack(
-                  children: [
-                    // 이미지 표시
-                    ClipRRect(
-                      borderRadius:
-                          BorderRadius.circular(healthDp(context, 12)),
-                      child: (networkUrl != null || blobUrl != null)
-                          ? Image.network(
-                              networkUrl ?? blobUrl!,
-                              width: double.infinity,
-                              height: double.infinity,
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) {
-                                return _buildImagePlaceholder(label);
-                              },
-                            )
-                          : Image.file(
-                              File(localPath!),
-                              width: double.infinity,
-                              height: double.infinity,
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) {
-                                return _buildImagePlaceholder(label);
-                              },
-                            ),
-                    ),
-                    // 삭제 버튼
-                    Positioned(
-                      top: healthDp(context, 4),
-                      right: healthDp(context, 4),
-                      child: GestureDetector(
-                        onTap: () => _deleteImage(raw!),
-                        child: Container(
-                          padding: EdgeInsets.all(healthDp(context, 4)),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.6),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.close,
-                            color: Colors.white,
-                            size: healthDp(context, 16),
-                          ),
-                        ),
+        ),
+        child: hasImage
+            ? ClipRRect(
+                borderRadius: BorderRadius.circular(healthDp(context, 12)),
+                child: (networkUrl != null || blobUrl != null)
+                    ? Image.network(
+                        networkUrl ?? blobUrl!,
+                        width: double.infinity,
+                        height: double.infinity,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) {
+                          return _buildImagePlaceholder(label);
+                        },
+                      )
+                    : Image.file(
+                        File(localPath!),
+                        width: double.infinity,
+                        height: double.infinity,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) {
+                          return _buildImagePlaceholder(label);
+                        },
                       ),
-                    ),
-                  ],
-                )
-              : _buildImagePlaceholder(label),
+              )
+            : _buildImagePlaceholder(label),
+      ),
     );
   }
 
-  // 이미지 플레이스홀더
   Widget _buildImagePlaceholder(String label) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(
-          Icons.add_photo_alternate_outlined,
+          Icons.photo_outlined,
           size: healthDp(context, 40),
           color: Colors.grey[400],
         ),
@@ -147,108 +121,79 @@ extension _WeightListBody on _WeightListScreenState {
     );
   }
 
-  bool _canAddBodyPhoto() {
-    if (selectedRecord?.frontImagePath != null &&
-        selectedRecord?.sideImagePath != null) {
-      AppToastOverlay.showAlert(
-        context,
-        '하루에 최대 2장까지 등록할 수 있습니다.',
-      );
-      return false;
-    }
-    return true;
-  }
-
-  Future<void> _applyPickedImage(String type, XFile? image) async {
-    if (image == null) return;
-    try {
-      String? imageUrl;
-
-      if (kIsWeb) {
-        imageUrl = await WeightRepository.uploadImage(image);
-      } else {
-        final File imageFile = File(image.path);
-        imageUrl = await WeightRepository.uploadImage(imageFile);
-      }
-
-      if (imageUrl == null || imageUrl.trim().isEmpty) {
-        if (mounted) {
-          AppToastOverlay.showAlert(context, '사진을 업로드하지 못했습니다.');
-        }
-        return;
-      }
-
-      if (selectedRecord != null) {
-        final updatedRecord = selectedRecord!.copyWith(
-          frontImagePath:
-              type == 'front' ? imageUrl : selectedRecord!.frontImagePath,
-          sideImagePath:
-              type == 'side' ? imageUrl : selectedRecord!.sideImagePath,
-        );
-
-        final saved = await WeightRepository.updateWeightRecord(updatedRecord);
-        if (!mounted) return;
-        if (!saved.success) {
-          AppToastOverlay.showAlert(context, '사진을 업로드하지 못했습니다.');
-          return;
-        }
-        notifyHealthDataChanged(HealthRefreshDomain.weight);
-        _loadData();
-      } else {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => WeightInputScreen(
-              recordContextDate: selectedDate,
-              initialImages: {
-                'front': type == 'front' ? imageUrl : null,
-                'side': type == 'side' ? imageUrl : null,
-              },
+  void _openBodyPhotoViewer({
+    required String label,
+    String? networkUrl,
+    String? blobUrl,
+    String? localPath,
+  }) {
+    final remote = networkUrl ?? blobUrl;
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.9),
+      builder: (ctx) {
+        return GestureDetector(
+          onTap: () => Navigator.of(ctx).pop(),
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            body: SafeArea(
+              child: Stack(
+                children: [
+                  Center(
+                    child: InteractiveViewer(
+                      minScale: 1,
+                      maxScale: 4,
+                      child: remote != null
+                          ? Image.network(
+                              remote,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => Icon(
+                                Icons.broken_image_outlined,
+                                color: Colors.white54,
+                                size: healthDp(context, 48),
+                              ),
+                            )
+                          : Image.file(
+                              File(localPath!),
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => Icon(
+                                Icons.broken_image_outlined,
+                                color: Colors.white54,
+                                size: healthDp(context, 48),
+                              ),
+                            ),
+                    ),
+                  ),
+                  Positioned(
+                    top: healthDp(context, 8),
+                    left: healthDp(context, 16),
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: healthSp(context, 14),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: healthDp(context, 4),
+                    right: healthDp(context, 8),
+                    child: IconButton(
+                      onPressed: () => Navigator.of(ctx).pop(),
+                      icon: Icon(
+                        Icons.close,
+                        color: Colors.white,
+                        size: healthDp(context, 24),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
-      }
-    } catch (e) {
-      if (mounted) {
-        AppToastOverlay.showAlert(context, '사진을 업로드하지 못했습니다.');
-      }
-    }
-  }
-
-  // 이미지 삭제
-  Future<void> _deleteImage(String imagePath) async {
-    try {
-      // 확인 다이얼로그
-      final confirmed = await showHealthDeletePopup(
-        context: context,
-        title: '이미지 삭제',
-        message: '이미지를 삭제하시겠습니까?',
-      );
-
-      if (confirmed == true && selectedRecord != null) {
-        // 파일 시스템에서 이미지 삭제
-        await ImagePickerUtils.deleteImageFile(imagePath);
-
-        // 데이터베이스에서 이미지 경로 제거
-        final updatedRecord = selectedRecord!.copyWith(
-          clearFrontImage: imagePath == selectedRecord!.frontImagePath,
-          clearSideImage: imagePath == selectedRecord!.sideImagePath,
-        );
-
-        final saved = await WeightRepository.updateWeightRecord(updatedRecord);
-        if (!saved.success) {
-          if (mounted) {
-            AppToastOverlay.showAlert(context, '사진을 삭제하지 못했습니다.');
-          }
-          return;
-        }
-        notifyHealthDataChanged(HealthRefreshDomain.weight);
-        _loadData(); // 데이터 새로고침
-      }
-    } catch (e) {
-      if (mounted) {
-        AppToastOverlay.showAlert(context, '사진을 삭제하지 못했습니다.');
-      }
-    }
+      },
+    );
   }
 }
