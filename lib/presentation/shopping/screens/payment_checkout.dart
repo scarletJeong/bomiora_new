@@ -204,6 +204,9 @@ extension _PaymentCheckout on _PaymentScreenState {
               'tel': _phoneController.text.trim(),
               'hp': _phoneController.text.trim(),
               'zip': _zipController.text.trim(),
+              // char(3)+char(3) 대비: 서버가 다시 나눠도, 클라이언트가 먼저 3+2로 보냄
+              'zip1': _splitZipForApi(_zipController.text.trim())['zip1'] ?? '',
+              'zip2': _splitZipForApi(_zipController.text.trim())['zip2'] ?? '',
               'addr1': _addressController.text.trim(),
               'addr2': _detailAddressController.text.trim(),
               'addr3': _addr3ForOrder.trim(),

@@ -317,13 +317,9 @@ extension _PaymentDelivery on _PaymentScreenState {
     return '$z1$z2';
   }
 
-  String _formatPostalCodeDisplay(String postalCode) {
-    final t = _postalDigits(postalCode);
-    if (t.length == 5) {
-      return '${t.substring(0, 3)}-${t.substring(3)}';
-    }
-    return t;
-  }
+  /// 표시·전송 모두 숫자만 (DB char(3)+char(3) 분리 전 원본 5자리 유지)
+  String _formatPostalCodeDisplay(String postalCode) =>
+      _postalDigits(postalCode);
 
   String _formatPhoneDisplay(String raw) {
     final digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
