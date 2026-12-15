@@ -211,6 +211,7 @@ class ApiEndpoints {
   // 문의 관련
   // 1:1 문의 (QA)
   static const String qaList = '/api/qa/list';
+  static const String qaByOrder = '/api/qa/by-order';
   static const String qaDetail = '/api/qa';
   static const String qaCreate = '/api/qa/create';
   static const String qaUploadImage = '/api/qa/upload-image';

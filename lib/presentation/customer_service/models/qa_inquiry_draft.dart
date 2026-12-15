@@ -1,6 +1,7 @@
 ﻿import 'dart:convert';
 
 import '../../../data/models/delivery/delivery_model.dart';
+import '../../../data/models/qa/qa_inquiry_model.dart';
 
 /// 문의 상세 상품 카드에 그릴 한 줄(본품 또는 추가상품)
 class QaInquiryCardItem {
@@ -472,4 +473,43 @@ class QaInquiryDraft {
         item: order.products.isNotEmpty ? order.products.first : null,
         fallbackPrice: order.totalPrice,
       );
+
+  /// 종료된 문의 상세 → 재문의 시 기존 카드·주문 정보 프리필
+  factory QaInquiryDraft.fromInquiry(QaInquiry inquiry) {
+    final cardMap = decodeCardMap(inquiry.wrContent);
+    final odFromCard = (cardMap?['od'] ?? '').toString().trim();
+    final odId = odFromCard.isNotEmpty
+        ? odFromCard
+        : (inquiry.subjectOrderId ?? '').trim();
+    final cards = parseCardItems(inquiry.wrContent);
+    final major = inquiry.inquiryTypeBadgeKey.trim().isNotEmpty
+        ? canonicalInquiryType(inquiry.inquiryTypeBadgeKey)
+        : null;
+    final detail = (inquiry.wr6 ?? '').trim().isNotEmpty
+        ? inquiry.wr6!.trim()
+        : (inquiry.inquiryDetailLabel.trim().isNotEmpty
+            ? inquiry.inquiryDetailLabel.trim()
+            : null);
+    final first = cards.isNotEmpty ? cards.first : null;
+    final category = inquiry.inquiryCategoryLabel.trim().isNotEmpty
+        ? inquiry.inquiryCategoryLabel.trim()
+        : (odId.isNotEmpty ? '주문' : '상품');
+    return QaInquiryDraft(
+      category: category,
+      majorCategory: major,
+      detailCategory: detail,
+      itId: inquiry.subjectProductCode,
+      productName: first?.name ?? inquiry.subjectProductName ?? '상품',
+      brandName: first?.vendor ?? inquiry.subjectBrandName,
+      imageUrl: first?.imageUrl ?? inquiry.subjectImageUrl,
+      price: first?.price ?? inquiry.subjectPrice,
+      odId: odId.isEmpty ? null : odId,
+      orderDate: inquiry.subjectOrderDate,
+      optionText: first?.optionText ?? inquiry.subjectOptionText,
+      itSubject: first?.maker ?? inquiry.subjectItSubject,
+      selectTabLabel: odId.isNotEmpty ? '주문/배송' : inquiry.subjectTabLabel,
+      selectedByOrderNumber: odId.isNotEmpty,
+      cardItems: cards,
+    );
+  }
 }

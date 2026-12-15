@@ -21,6 +21,7 @@ import 'widgets/delivery_address_change_popup.dart';
 import 'widgets/order_flow_dialogs.dart';
 import '../../health/health_common/health_responsive_scale.dart';
 import '../../customer_service/models/qa_inquiry_draft.dart';
+import '../../customer_service/qa_order_inquiry_nav.dart';
 import '../../common/widgets/app_toast_overlay.dart';
 
 /// 주문내역 화면
@@ -51,6 +52,8 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
   static const int _fetchSize = 80;
   String _selectedProductType = DeliveryProductType.prescription;
   String _selectedStatus = 'all';
+  int _prescriptionOpenCount = 0;
+  int _generalOpenCount = 0;
   final ScrollController _scrollController = ScrollController();
 
   static const Color _kPink = Color(0xFFFF5A8D);
@@ -187,6 +190,8 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
           hasNext = true;
           break;
         }
+
+        _applyOpenCountsFromResult(result);
 
         final pageOrders = _ordersFromResult(result['orders']);
         pageOrders.sort((a, b) => b.orderDateTime.compareTo(a.orderDateTime));
@@ -408,6 +413,20 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
     return orders.where(_matchesCurrentFilter).length;
   }
 
+  int _statusCountNum(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse('$value'.trim()) ?? 0;
+  }
+
+  /// 탭 배지: 진행중(취소·결제대기·배송완료 제외)
+  void _applyOpenCountsFromResult(Map<String, dynamic> result) {
+    final counts = result['statusCounts'];
+    if (counts is! Map) return;
+    _prescriptionOpenCount = _statusCountNum(counts['open_prescription']);
+    _generalOpenCount = _statusCountNum(counts['open_general']);
+  }
+
   bool _matchesCurrentFilter(OrderListModel order) {
     final typeMatches = _selectedProductType == DeliveryProductType.prescription
         ? order.isPrescriptionOrder
@@ -542,6 +561,8 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
                   onProductTypeSelected: _selectProductType,
                   selectedKey: _selectedStatus,
                   onSelected: _selectStatus,
+                  prescriptionOpenCount: _prescriptionOpenCount,
+                  generalOpenCount: _generalOpenCount,
                 ),
               ),
               if (_isLoading)
@@ -820,11 +841,7 @@ class _DeliveryListScreenState extends State<DeliveryListScreen> {
       }
     }
     if (!mounted) return;
-    await Navigator.pushNamed(
-      context,
-      '/qa/write',
-      arguments: draft,
-    );
+    await openOrderInquiry(context: context, draft: draft);
   }
 
   /// 결제대기중·결제완료 목록에서 주문 취소

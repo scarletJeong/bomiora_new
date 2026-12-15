@@ -112,6 +112,14 @@ class _QaWriteScreenState extends State<QaWriteScreen> {
     _selectedProduct = widget.prefilledDraft ?? widget.draft ?? fromRoute;
     // named route arguments 로만 draft가 올 때도 잠금 (widget.draft 는 비어 있음)
     _productLocked = _selectedProduct?.hasTarget == true;
+    final major = (_selectedProduct?.majorCategory ?? '').trim();
+    if (major.isNotEmpty) {
+      _selectedInquiryType = QaInquiryDraft.canonicalInquiryType(major);
+    }
+    final detail = (_selectedProduct?.detailCategory ?? '').trim();
+    if (detail.isNotEmpty && !_isEtcInquiry) {
+      _selectedDetailType = detail;
+    }
     _contentController.addListener(() {
       if (mounted) setState(() {});
     });

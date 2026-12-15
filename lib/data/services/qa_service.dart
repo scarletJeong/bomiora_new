@@ -233,6 +233,45 @@ class QaService {
     return '문의 목록 조회에 실패했습니다. ($statusCode)';
   }
 
+  /// 주문번호로 등록된 최신 1:1 문의 (없으면 null)
+  static Future<QaInquiry?> findByOrderId(String odId) async {
+    final orderId = odId.trim();
+    if (orderId.isEmpty) return null;
+    final user = await AuthService.getUser();
+    if (user == null) {
+      throw Exception('로그인이 필요합니다.');
+    }
+    final response = await ApiClient.get(
+      '${ApiEndpoints.qaByOrder}'
+      '?mb_id=${Uri.encodeComponent(user.id)}'
+      '&od_id=${Uri.encodeComponent(orderId)}',
+    );
+    dynamic body;
+    try {
+      body = json.decode(response.body);
+    } catch (_) {
+      throw Exception('주문 문의 응답을 읽지 못했습니다. (${response.statusCode})');
+    }
+    if (response.statusCode == 200 &&
+        body is Map &&
+        body['success'] == true) {
+      final data = body['data'];
+      if (data == null) return null;
+      if (data is Map) {
+        return QaInquiry.fromJson(Map<String, dynamic>.from(data));
+      }
+      return null;
+    }
+    final msg = body is Map
+        ? (body['message'] ?? body['error'] ?? '').toString().trim()
+        : '';
+    throw Exception(
+      msg.isNotEmpty
+          ? msg
+          : '주문 문의 조회에 실패했습니다. (${response.statusCode})',
+    );
+  }
+
   static Future<void> _prefetchVisibleDetails(List<QaInquiry> list) async {
     final ids = list
         .map((e) => e.wrId)

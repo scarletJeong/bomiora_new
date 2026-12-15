@@ -16,6 +16,7 @@ import '../../common/widgets/load_failure_notice.dart';
 import '../../common/widgets/mobile_layout_wrapper.dart';
 import '../../health/health_common/health_responsive_scale.dart';
 import '../../health/health_common/widgets/health_app_bar.dart';
+import '../models/qa_inquiry_draft.dart';
 import '../widgets/qa_detail_product_card.dart';
 
 class QaDetailScreen extends StatefulWidget {
@@ -352,41 +353,113 @@ class _QaDetailScreenState extends State<QaDetailScreen> {
 
     final headline = root.inquiryDetailLabel.trim();
 
-    return ListView(
-      padding: EdgeInsets.all(healthDp(context, 20)),
+    return Column(
       children: [
-        if (_productImageFailed)
-          LoadFailureNotice(
-            message: '상품 이미지를 불러오지 못했습니다.',
-            onRetry: _resolveProductCardExtras,
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.all(healthDp(context, 20)),
+            children: [
+              if (_productImageFailed)
+                LoadFailureNotice(
+                  message: '상품 이미지를 불러오지 못했습니다.',
+                  onRetry: _resolveProductCardExtras,
+                ),
+              QaDetailProductCard(
+                inquiry: root,
+                fallbackImageUrl: _resolvedImageUrl,
+              ),
+              SizedBox(height: healthDp(context, 24)),
+              _buildTextSection(
+                context,
+                title: '문의 내용',
+                headline: headline,
+                body: root.displayQuestionText,
+                trailing: dateTime,
+                photos: photos,
+              ),
+              SizedBox(height: healthDp(context, 24)),
+              if (answered)
+                _buildTextSection(
+                  context,
+                  title: '답변 내용',
+                  body: _answerTextFor(root),
+                  trailing: _answerDateFor(root),
+                )
+              else if (_repliesFailed)
+                _buildReplyFailure(context)
+              else
+                _buildPendingAnswer(context),
+              if (root.isClosed) SizedBox(height: healthDp(context, 24)),
+            ],
           ),
-        QaDetailProductCard(
-          inquiry: root,
-          fallbackImageUrl: _resolvedImageUrl,
         ),
-        SizedBox(height: healthDp(context, 24)),
-        _buildTextSection(
-          context,
-          title: '문의 내용',
-          headline: headline,
-          body: root.displayQuestionText,
-          trailing: dateTime,
-          photos: photos,
-        ),
-        SizedBox(height: healthDp(context, 24)),
-        if (answered)
-          _buildTextSection(
-            context,
-            title: '답변 내용',
-            body: _answerTextFor(root),
-            trailing: _answerDateFor(root),
-          )
-        else if (_repliesFailed)
-          _buildReplyFailure(context)
-        else
-          _buildPendingAnswer(context),
+        if (root.isClosed) _buildReInquiryBar(context, root),
       ],
     );
+  }
+
+  Widget _buildReInquiryBar(BuildContext context, QaInquiry root) {
+    return SafeArea(
+      top: false,
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.fromLTRB(
+          healthDp(context, 20),
+          healthDp(context, 10),
+          healthDp(context, 20),
+          healthDp(context, 12),
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border(
+            top: BorderSide(
+              width: healthDp(context, 1),
+              color: const Color(0xFFEEEEEE),
+            ),
+          ),
+        ),
+        child: SizedBox(
+          width: double.infinity,
+          height: healthDp(context, 44),
+          child: ElevatedButton(
+            onPressed: () => _openReInquiry(root),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _pink,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(healthDp(context, 8)),
+              ),
+            ),
+            child: Text(
+              '재문의',
+              style: TextStyle(
+                fontSize: healthSp(context, 14),
+                fontFamily: _font,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openReInquiry(QaInquiry root) async {
+    final draft = QaInquiryDraft.fromInquiry(root);
+    final result = await Navigator.pushNamed(
+      context,
+      '/qa/write',
+      arguments: draft,
+    );
+    if (!mounted) return;
+    if (result == true || (result is int && result > 0)) {
+      if (result is int && result > 0) {
+        await Navigator.pushReplacementNamed(context, '/qa/$result');
+      } else {
+        await _load();
+      }
+    }
   }
 
   String _formatInquiryDateTime(String raw) {

@@ -17,6 +17,7 @@ import '../../common/widgets/app_toast_overlay.dart';
 import '../../common/widgets/centered_empty_state.dart';
 import '../../common/widgets/mobile_layout_wrapper.dart';
 import '../../customer_service/models/qa_inquiry_draft.dart';
+import '../../customer_service/qa_order_inquiry_nav.dart';
 import '../../health/health_common/health_responsive_scale.dart';
 import '../../health/health_common/widgets/health_app_bar.dart';
 import '../../shopping/screens/prescription_booking/prescription_profile_screen.dart';
@@ -1179,10 +1180,10 @@ class _DeliveryDetailScreenState extends State<DeliveryDetailScreen> {
 
   Future<void> _openInquiry() async {
     final order = _orderDetail;
-    await Navigator.pushNamed(
-      context,
-      '/qa/write',
-      arguments: order != null ? QaInquiryDraft.fromOrderDetail(order) : null,
+    if (order == null) return;
+    await openOrderInquiry(
+      context: context,
+      draft: QaInquiryDraft.fromOrderDetail(order),
     );
   }
 

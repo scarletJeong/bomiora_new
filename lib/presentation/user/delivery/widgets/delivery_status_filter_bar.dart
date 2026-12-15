@@ -17,12 +17,18 @@ class DeliveryStatusFilterBar extends StatefulWidget {
     required this.onProductTypeSelected,
     required this.selectedKey,
     required this.onSelected,
+    this.prescriptionOpenCount = 0,
+    this.generalOpenCount = 0,
   });
 
   final String selectedProductType;
   final ValueChanged<String> onProductTypeSelected;
   final String selectedKey;
   final ValueChanged<String> onSelected;
+
+  /// 진행중 주문 수 (취소·결제대기·배송완료 제외)
+  final int prescriptionOpenCount;
+  final int generalOpenCount;
 
   static const List<MapEntry<String, String>> prescriptionStatusEntries = [
     MapEntry('all', '전체'),
@@ -120,6 +126,7 @@ class _DeliveryStatusFilterBarState extends State<DeliveryStatusFilterBar> {
                     context,
                     key: DeliveryProductType.prescription,
                     label: '비대면 진료',
+                    count: widget.prescriptionOpenCount,
                   ),
                 ),
                 Expanded(
@@ -127,6 +134,7 @@ class _DeliveryStatusFilterBarState extends State<DeliveryStatusFilterBar> {
                     context,
                     key: DeliveryProductType.general,
                     label: '일반상품',
+                    count: widget.generalOpenCount,
                   ),
                 ),
               ],
@@ -173,8 +181,11 @@ class _DeliveryStatusFilterBarState extends State<DeliveryStatusFilterBar> {
     BuildContext context, {
     required String key,
     required String label,
+    required int count,
   }) {
     final selected = _productType == key;
+    final safeCount = count < 0 ? 0 : count;
+    final title = '$label $safeCount';
 
     return GestureDetector(
       onTap: () => _selectProductType(key),
@@ -192,7 +203,7 @@ class _DeliveryStatusFilterBarState extends State<DeliveryStatusFilterBar> {
         ),
         alignment: Alignment.center,
         child: Text(
-          label,
+          title,
           style: TextStyle(
             color: selected ? _kPink : _kMuted,
             fontSize: healthSp(context, 14),
