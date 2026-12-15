@@ -50,8 +50,10 @@ class _QaWriteScreenState extends State<QaWriteScreen> {
   QaInquiryDraft? _selectedProduct;
   bool _sending = false;
 
-  bool get _isLockedProduct =>
-      (widget.prefilledDraft ?? widget.draft)?.hasTarget == true;
+  /// 주문내역 등에서 상품이 이미 정해진 진입 — 유형 바꿔도 상품 유지·선택 UI 비활성
+  bool _productLocked = false;
+
+  bool get _isLockedProduct => _productLocked;
 
   bool get _hasInquiryType => (_selectedInquiryType ?? '').trim().isNotEmpty;
 
@@ -108,6 +110,8 @@ class _QaWriteScreenState extends State<QaWriteScreen> {
     final routeArgs = ModalRoute.of(context)?.settings.arguments;
     final fromRoute = routeArgs is QaInquiryDraft ? routeArgs : null;
     _selectedProduct = widget.prefilledDraft ?? widget.draft ?? fromRoute;
+    // named route arguments 로만 draft가 올 때도 잠금 (widget.draft 는 비어 있음)
+    _productLocked = _selectedProduct?.hasTarget == true;
     _contentController.addListener(() {
       if (mounted) setState(() {});
     });
