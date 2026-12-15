@@ -51,6 +51,8 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
   /// 주소 검색 직후 상세주소 칸 핑크 테두리 강조
   bool _highlightDetailAddress = false;
   _SubjectPreset _subjectPreset = _SubjectPreset.none;
+  String _addr3 = '';
+  String _jibeon = '';
 
   @override
   void initState() {
@@ -176,7 +178,9 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
         phoneDigits.length > 11 ? phoneDigits.substring(0, 11) : phoneDigits;
     _zipController.text = address.postalCode;
     _address1Controller.text = address.addr1.trim();
-    _address2Controller.text = address.detailAddress;
+    _address2Controller.text = address.addr2.trim();
+    _addr3 = address.addr3.trim();
+    _jibeon = address.jibeon.trim();
     _wasDefault = address.isDefault;
     _isDefault = _wasDefault;
     _showDetailAddress = _address1Controller.text.trim().isNotEmpty;
@@ -293,6 +297,8 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
       _zipController.text = displayZip;
       _address1Controller.text = parsed.address;
       _address2Controller.text = '';
+      _addr3 = parsed.addr3;
+      _jibeon = parsed.jibeon;
       _showDetailAddress = true;
       _highlightDetailAddress = true;
     });
@@ -436,8 +442,8 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
         'adZip2': zipParts['zip2'] ?? '',
         'adAddr1': _address1Controller.text.trim(),
         'adAddr2': _address2Controller.text.trim(),
-        'adAddr3': '',
-        'adJibeon': '',
+        'adAddr3': _addr3.trim(),
+        'adJibeon': _jibeon.trim(),
         'adMemo': '',
       };
 

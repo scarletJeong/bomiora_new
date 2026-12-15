@@ -14,20 +14,41 @@ import 'mobile_layout_wrapper.dart';
 const double _kPostcodeDialogMaxWidth = 650;
 const String _kPostcodeRouteName = 'daum_postcode_search';
 
-/// 다음 주소 검색 결과에서 저장용 우편번호와 화면 표시용 주소를 나눈다.
-/// 참고항목은 기본 주소에 붙이고, 상세주소에는 넣지 않는다.
-({String postalCode, String address}) daumSelectedAddress(
+/// 다음 주소 검색 결과 → 주문/배송지 필드.
+/// - address: 기본주소(도로명/지번)만 — 상세주소(addr2)와 합치지 않음
+/// - addr3: 참고항목 `(동, 건물명)` — 웹 주문서 `od_addr3`와 동일
+/// - jibeon: `R`(도로명) / `N`(지번) — 웹 `od_addr_jibeon`
+({
+  String postalCode,
+  String address,
+  String addr3,
+  String jibeon,
+}) daumSelectedAddress(
   Map<String, dynamic> selected,
 ) {
   final postalCode = (selected['postalCode'] ?? '').toString().trim();
   final roadAddress = (selected['roadAddress'] ?? '').toString().trim();
   final jibunAddress = (selected['jibunAddress'] ?? '').toString().trim();
   final extraAddress = (selected['extraAddress'] ?? '').toString().trim();
+  final userType =
+      (selected['userSelectedType'] ?? selected['addressType'] ?? '')
+          .toString()
+          .trim()
+          .toUpperCase();
   final baseAddress = roadAddress.isNotEmpty ? roadAddress : jibunAddress;
-  final address = extraAddress.isEmpty || baseAddress.contains(extraAddress)
-      ? baseAddress
-      : '$baseAddress $extraAddress';
-  return (postalCode: postalCode, address: address);
+  // Daum: R=도로명, J=지번 → 그누보드/카페24는 N|R
+  final jibeon = (userType == 'J' || userType == 'N')
+      ? 'N'
+      : (roadAddress.isNotEmpty ? 'R' : (jibunAddress.isNotEmpty ? 'N' : 'R'));
+  final addr3 = extraAddress.isEmpty
+      ? ''
+      : (extraAddress.startsWith('(') ? extraAddress : '($extraAddress)');
+  return (
+    postalCode: postalCode,
+    address: baseAddress,
+    addr3: addr3,
+    jibeon: jibeon,
+  );
 }
 
 Future<Map<String, dynamic>?> showDaumPostcodeSearchDialog(
@@ -231,6 +252,10 @@ class _DaumPostcodeDialogState extends State<_DaumPostcodeDialog> {
       'roadAddress': road,
       'jibunAddress': jibun,
       'extraAddress': (payload['extraAddress'] ?? '').toString().trim(),
+      'buildingName': (payload['buildingName'] ?? '').toString().trim(),
+      'userSelectedType':
+          (payload['userSelectedType'] ?? '').toString().trim(),
+      'addressType': (payload['addressType'] ?? '').toString().trim(),
     });
   }
 

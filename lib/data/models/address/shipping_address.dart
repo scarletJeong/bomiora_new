@@ -12,6 +12,7 @@ class ShippingAddress {
   final String addr1;
   final String addr2;
   final String addr3;
+  final String jibeon;
   final String memo;
   final bool isDefault;
 
@@ -26,6 +27,7 @@ class ShippingAddress {
     this.addr1 = '',
     this.addr2 = '',
     this.addr3 = '',
+    this.jibeon = '',
     this.memo = '',
     this.isDefault = false,
   });
@@ -71,6 +73,7 @@ class ShippingAddress {
       addr1: text(['addr1', 'adAddr1', 'ad_addr1']),
       addr2: text(['addr2', 'adAddr2', 'ad_addr2']),
       addr3: text(['addr3', 'adAddr3', 'ad_addr3']),
+      jibeon: text(['jibeon', 'adJibeon', 'ad_jibeon']),
       memo: text(['memo', 'adMemo', 'ad_memo']),
       isDefault: isDefault,
     );
@@ -89,6 +92,7 @@ class ShippingAddress {
       'adAddr1': addr1,
       'adAddr2': addr2,
       'adAddr3': addr3,
+      'adJibeon': jibeon,
       'adMemo': memo,
       'adDefault': isDefault ? 1 : 0,
     };

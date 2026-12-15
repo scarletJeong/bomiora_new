@@ -78,6 +78,8 @@ class _DeliveryAddressChangePopupState extends State<DeliveryAddressChangePopup>
   final _zipController = TextEditingController();
   final _addr1Controller = TextEditingController();
   final _addr2Controller = TextEditingController();
+  String _addr3 = '';
+  String _jibeon = '';
 
   _SubjectPreset _subjectPreset = _SubjectPreset.none;
   bool _isDefault = false;
@@ -419,6 +421,8 @@ class _DeliveryAddressChangePopupState extends State<DeliveryAddressChangePopup>
     _zipController.clear();
     _addr1Controller.clear();
     _addr2Controller.clear();
+    _addr3 = '';
+    _jibeon = '';
     _subjectPreset = _SubjectPreset.none;
     _isDefault = false;
     _wasDefault = false;
@@ -430,9 +434,13 @@ class _DeliveryAddressChangePopupState extends State<DeliveryAddressChangePopup>
     _editingAddress = m;
     _nameController.text = (m['adName'] ?? '').toString().trim();
     _phoneController.text = (m['adHp'] ?? m['adTel'] ?? '').toString().trim();
-    _zipController.text = (m['adZip1'] ?? '').toString().trim();
+    final z1 = (m['adZip1'] ?? '').toString().replaceAll(RegExp(r'\D'), '');
+    final z2 = (m['adZip2'] ?? '').toString().replaceAll(RegExp(r'\D'), '');
+    _zipController.text = z1.length >= 5 ? z1 : '$z1$z2';
     _addr1Controller.text = (m['adAddr1'] ?? '').toString().trim();
     _addr2Controller.text = (m['adAddr2'] ?? '').toString().trim();
+    _addr3 = (m['adAddr3'] ?? '').toString().trim();
+    _jibeon = (m['adJibeon'] ?? '').toString().trim();
     _isDefault = m['adDefault'] == 1;
     _wasDefault = _isDefault;
 
@@ -623,12 +631,12 @@ class _DeliveryAddressChangePopupState extends State<DeliveryAddressChangePopup>
         'adName': _nameController.text.trim(),
         'adTel': _phoneController.text.trim(),
         'adHp': _phoneController.text.trim(),
-        'adZip1': _zipController.text.trim(),
+        'adZip1': _zipController.text.trim().replaceAll(RegExp(r'\D'), ''),
         'adZip2': '',
         'adAddr1': _addr1Controller.text.trim(),
         'adAddr2': _addr2Controller.text.trim(),
-        'adAddr3': '',
-        'adJibeon': '',
+        'adAddr3': _addr3.trim(),
+        'adJibeon': _jibeon.trim(),
         'adMemo': '',
       };
 
@@ -730,6 +738,8 @@ class _DeliveryAddressChangePopupState extends State<DeliveryAddressChangePopup>
       _zipController.text = _formatPostalCodeDisplay(parsed.postalCode);
       _addr1Controller.text = parsed.address;
       _addr2Controller.clear();
+      _addr3 = parsed.addr3;
+      _jibeon = parsed.jibeon;
       if (_pulseFields.contains('address')) {
         _pulseFields = {..._pulseFields}..remove('address');
       }

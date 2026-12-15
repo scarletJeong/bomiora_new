@@ -812,6 +812,8 @@ class _AddressFormDialogState extends State<_AddressFormDialog>
   final _zipController = TextEditingController();
   final _addr1Controller = TextEditingController();
   final _addr2Controller = TextEditingController();
+  String _addr3 = '';
+  String _jibeon = '';
 
   _SubjectPreset _subjectPreset = _SubjectPreset.none;
   bool _isDefault = false;
@@ -858,6 +860,8 @@ class _AddressFormDialogState extends State<_AddressFormDialog>
     _zipController.text = z1.length >= 5 ? z1 : '$z1$z2';
     _addr1Controller.text = (m['adAddr1'] ?? '').toString().trim();
     _addr2Controller.text = (m['adAddr2'] ?? '').toString().trim();
+    _addr3 = (m['adAddr3'] ?? '').toString().trim();
+    _jibeon = (m['adJibeon'] ?? '').toString().trim();
     _isDefault = m['adDefault'] == 1;
 
     final subject = (m['adSubject'] ?? '').toString().trim();
@@ -907,6 +911,8 @@ class _AddressFormDialogState extends State<_AddressFormDialog>
       _zipController.text = _formatPostalCodeDisplay(parsed.postalCode);
       _addr1Controller.text = parsed.address;
       _addr2Controller.clear();
+      _addr3 = parsed.addr3;
+      _jibeon = parsed.jibeon;
       if (_pulseFields.contains('address')) {
         _pulseFields = {..._pulseFields}..remove('address');
       }
@@ -987,12 +993,12 @@ class _AddressFormDialogState extends State<_AddressFormDialog>
         'adName': _nameController.text.trim(),
         'adTel': _phoneController.text.trim(),
         'adHp': _phoneController.text.trim(),
-        'adZip1': _zipController.text.trim(),
+        'adZip1': _zipController.text.trim().replaceAll(RegExp(r'\D'), ''),
         'adZip2': '',
         'adAddr1': _addr1Controller.text.trim(),
         'adAddr2': _addr2Controller.text.trim(),
-        'adAddr3': '',
-        'adJibeon': '',
+        'adAddr3': _addr3.trim(),
+        'adJibeon': _jibeon.trim(),
         'adMemo': '',
       };
 

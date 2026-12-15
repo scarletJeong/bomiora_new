@@ -152,6 +152,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
   final TextEditingController _detailAddressController =
       TextEditingController();
 
+  /// 주문 `od_addr3`(참고항목) / `od_addr_jibeon`(R|N) — UI에는 안 보이지만 결제 시 전달
+  String _addr3ForOrder = '';
+  String _jibeonForOrder = '';
+
   String _deliveryMemo = '';
 
   bool _deliveryMemoCustomSelected = false;

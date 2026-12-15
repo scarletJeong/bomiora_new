@@ -206,7 +206,8 @@ extension _PaymentCheckout on _PaymentScreenState {
               'zip': _zipController.text.trim(),
               'addr1': _addressController.text.trim(),
               'addr2': _detailAddressController.text.trim(),
-              'addr3': '',
+              'addr3': _addr3ForOrder.trim(),
+              'jibeon': _jibeonForOrder.trim(),
               'memo': _deliveryRequestMemo,
             },
             'user_agent': useMobilePay

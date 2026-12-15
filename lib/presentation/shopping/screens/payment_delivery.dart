@@ -24,12 +24,11 @@ extension _PaymentDelivery on _PaymentScreenState {
     _phoneController.text = _phoneDigits11(_safe(ad?['adHp']));
     _zipController.text =
         _formatPostalCodeDisplay(_shippingZipFromAddress(ad));
-    _addressController.text = [
-      _safe(ad?['adAddr1']),
-      _safe(ad?['adAddr2']),
-      _safe(ad?['adAddr3']),
-    ].where((e) => e.isNotEmpty).join(' ');
-    _detailAddressController.clear();
+    // od_addr1=기본주소, od_addr2=상세주소(직접입력) — 합치지 않음
+    _addressController.text = _safe(ad?['adAddr1']);
+    _detailAddressController.text = _safe(ad?['adAddr2']);
+    _addr3ForOrder = _safe(ad?['adAddr3']);
+    _jibeonForOrder = _safe(ad?['adJibeon']);
     final addressMemo = _safe(ad?['adMemo']);
     if (addressMemo.isNotEmpty || !preserveDeliveryMemo) {
       _deliveryMemo = addressMemo;
@@ -136,7 +135,8 @@ extension _PaymentDelivery on _PaymentScreenState {
     base['adZip2'] = zip['zip2'] ?? '';
     base['adAddr1'] = _addressController.text.trim();
     base['adAddr2'] = _detailAddressController.text.trim();
-    base['adAddr3'] = '';
+    base['adAddr3'] = _addr3ForOrder.trim();
+    base['adJibeon'] = _jibeonForOrder.trim();
     base['adMemo'] = _deliveryRequestMemo;
     return base;
   }
@@ -376,8 +376,8 @@ extension _PaymentDelivery on _PaymentScreenState {
       'adZip2': zipParts['zip2'] ?? '',
       'adAddr1': _addressController.text.trim(),
       'adAddr2': _detailAddressController.text.trim(),
-      'adAddr3': '',
-      'adJibeon': '',
+      'adAddr3': _addr3ForOrder.trim(),
+      'adJibeon': _jibeonForOrder.trim(),
       'adMemo': _deliveryRequestMemo,
     });
     if (result['success'] == true) return true;
@@ -864,6 +864,8 @@ extension _PaymentDelivery on _PaymentScreenState {
       _zipController.text = _formatPostalCodeDisplay(parsed.postalCode);
       _addressController.text = parsed.address;
       _detailAddressController.clear();
+      _addr3ForOrder = parsed.addr3;
+      _jibeonForOrder = parsed.jibeon;
     });
     _loadShippingQuote();
   }
