@@ -2,9 +2,9 @@
 <resources>
     <string name="app_name">bomiora</string>
     
-    <!-- Naver Login SDK (웹 운영 키와 동일 — 네이버 개발자센터에 Android 패키지 com.bomiora.app 등록 필요) -->
-    <string name="client_id">Hs4ROpnhwpmaV4762Tu1</string>
-    <string name="client_secret">DrZIaLE5gI</string>
+    <!-- Naver Login SDK (.net / 앱 회사 계정 키. .kr PHP 키는 기존 값을 유지) -->
+    <string name="client_id">9UPAIpSByTOu22WMTV2r</string>
+    <string name="client_secret">dYzmz4aW1l</string>
     <string name="client_name">보미오라</string>
 </resources>
 

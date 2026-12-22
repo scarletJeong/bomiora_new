@@ -168,6 +168,7 @@ class NaverAuthService {
           'gender': _normalizeGender(account.gender),
           'birthday': _formatBirthday(account.birthYear, account.birthday),
           'accessToken': accessToken,
+          'oauthKey': 'new',
         },
       };
     } catch (e) {

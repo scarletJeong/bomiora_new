@@ -28,6 +28,7 @@ class ApiEndpoints {
       '/api/auth/kakao/result/$token';
   static const String socialLogin = '/api/auth/social/login';
   static const String socialRegister = '/api/auth/social/register';
+  static const String socialLinkNaver = '/api/auth/social/link-naver';
   static const String authSession = '/api/auth/session';
   static const String adminLoginToken = '/api/auth/admin-login-token';
   static const String influencerLoginToken = '/api/auth/influencer-login-token';
@@ -40,6 +41,7 @@ class ApiEndpoints {
   static String categoriesWithProducts(String productKind) =>
       '/api/products/categories-with-products?it_kind=${Uri.encodeComponent(productKind)}';
   static const String productDetail = '/api/products/detail';
+
   /// 재입고 SMS 신청
   static const String productStockSms = '/api/products/stock-sms';
   static String productListByCategory(String categoryId,

@@ -19,6 +19,7 @@ import '../../common/widgets/app_toast_overlay.dart';
 import '../../health/health_common/health_responsive_scale.dart';
 import '../widgets/kcp_cert.dart';
 import 'signup_screen.dart';
+import 'social_naver_link_screen.dart';
 import '../../../data/services/pending_product_checkout.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -849,6 +850,7 @@ class _LoginScreenState extends State<LoginScreen> {
     String? profileImageUrl,
     String? identityToken,
     String? authorizationCode,
+    String? oauthKey,
     Map<String, dynamic>? prefill,
   }) async {
     final p = prefill != null ? NodeValueParser.normalizeMap(prefill) : null;
@@ -875,6 +877,7 @@ class _LoginScreenState extends State<LoginScreen> {
         'profileImageUrl': firstText(profileImageUrl, p?['profileImageUrl']),
         'identityToken': identityToken,
         'authorizationCode': authorizationCode,
+        'oauthKey': oauthKey,
       },
     );
   }
@@ -891,6 +894,7 @@ class _LoginScreenState extends State<LoginScreen> {
     String? birthday,
     String? identityToken,
     String? authorizationCode,
+    String? oauthKey,
   }) async {
     if (result['success'] == true) {
       await _completeSocialLogin(
@@ -899,6 +903,33 @@ class _LoginScreenState extends State<LoginScreen> {
             LastLoginViaService.kakao,
       );
       return true;
+    }
+
+    if (result['needLink'] == true) {
+      if (!mounted) return false;
+      final rawCandidates = result['candidates'];
+      final candidates = rawCandidates is List
+          ? rawCandidates
+              .whereType<Map>()
+              .map((row) => Map<String, dynamic>.from(row))
+              .toList()
+          : <Map<String, dynamic>>[];
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => SocialNaverLinkScreen(
+            identifier: result['identifier']?.toString() ?? identifier,
+            email: email,
+            nickname: nickname,
+            name: name,
+            profileImageUrl: profileImageUrl,
+            gender: gender,
+            birthday: birthday,
+            candidates: candidates,
+          ),
+        ),
+      );
+      return false;
     }
 
     if (result['needRegister'] == true) {
@@ -913,6 +944,7 @@ class _LoginScreenState extends State<LoginScreen> {
         profileImageUrl: profileImageUrl,
         identityToken: identityToken,
         authorizationCode: authorizationCode,
+        oauthKey: oauthKey,
         prefill: result['prefill'] is Map
             ? Map<String, dynamic>.from(result['prefill'] as Map)
             : null,
@@ -1191,6 +1223,8 @@ class _LoginScreenState extends State<LoginScreen> {
       gender: naverData['gender']?.toString(),
       birthday: naverData['birthday']?.toString(),
       accessToken: naverData['accessToken']?.toString(),
+      mobile: naverData['mobile']?.toString(),
+      oauthKey: naverData['oauthKey']?.toString() ?? 'new',
     );
 
     return _handleSocialAuthResult(
@@ -1203,6 +1237,7 @@ class _LoginScreenState extends State<LoginScreen> {
       gender: naverData['gender']?.toString(),
       birthday: naverData['birthday']?.toString(),
       profileImageUrl: naverData['profileImageUrl']?.toString(),
+      oauthKey: naverData['oauthKey']?.toString() ?? 'new',
     );
   }
 

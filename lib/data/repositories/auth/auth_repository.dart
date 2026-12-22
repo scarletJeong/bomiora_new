@@ -206,6 +206,8 @@ class AuthRepository {
     String? gender,
     String? birthday,
     String? accessToken,
+    String? mobile,
+    String oauthKey = 'new',
   }) {
     return loginWithSocial(
       provider: 'naver',
@@ -217,6 +219,8 @@ class AuthRepository {
       gender: gender,
       birthday: birthday,
       accessToken: accessToken,
+      mobile: mobile,
+      oauthKey: oauthKey,
     );
   }
 
@@ -250,6 +254,8 @@ class AuthRepository {
     String? birthday,
     String? identityToken,
     String? authorizationCode,
+    String? mobile,
+    String? oauthKey,
   }) async {
     try {
       final endpoint = provider == 'naver'
@@ -279,6 +285,8 @@ class AuthRepository {
           'authorizationCode': authorizationCode,
         if (gender != null && gender.isNotEmpty) 'gender': gender,
         if (birthday != null && birthday.isNotEmpty) 'birthday': birthday,
+        if (mobile != null && mobile.isNotEmpty) 'mobile': mobile,
+        if (oauthKey != null && oauthKey.isNotEmpty) 'oauthKey': oauthKey,
       });
 
       return _parseSocialAuthResponse(response);
@@ -303,6 +311,7 @@ class AuthRepository {
     String? profileImageUrl,
     String? identityToken,
     String? authorizationCode,
+    String? oauthKey,
     Map<String, bool>? agreements,
   }) async {
     try {
@@ -324,6 +333,7 @@ class AuthRepository {
           'identityToken': identityToken,
         if (authorizationCode != null && authorizationCode.isNotEmpty)
           'authorizationCode': authorizationCode,
+        if (oauthKey != null && oauthKey.isNotEmpty) 'oauthKey': oauthKey,
         'agreements': agreements ??
             const {
               'terms': true,
@@ -369,21 +379,56 @@ class AuthRepository {
         decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
     final success = data['success'] == true;
     final needRegister = data['needRegister'] == true;
+    final needLink = data['needLink'] == true;
 
     return {
       'success': success,
       'needRegister': needRegister,
+      'needLink': needLink,
+      'identifier': data['identifier'],
+      'candidates': data['candidates'],
       'data': data,
       'prefill': data['prefill'],
       'error': success
           ? null
-          : needRegister
+          : needRegister || needLink
               ? null
               : _asErrorMessage(
                   data['message'],
                   fallback: '소셜 인증에 실패했습니다.',
                 ),
     };
+  }
+
+  static Future<Map<String, dynamic>> linkNaverAccount({
+    required String identifier,
+    required String phone,
+    required String otpToken,
+    String? email,
+    String? nickname,
+    String? name,
+    String? profileImageUrl,
+  }) async {
+    try {
+      final response = await ApiClient.post(ApiEndpoints.socialLinkNaver, {
+        'identifier': identifier,
+        'naverId': identifier,
+        'phone': phone,
+        'otpToken': otpToken,
+        'oauthKey': 'new',
+        if (email != null && email.isNotEmpty) 'email': email,
+        if (nickname != null && nickname.isNotEmpty) 'nickname': nickname,
+        if (name != null && name.isNotEmpty) 'name': name,
+        if (profileImageUrl != null && profileImageUrl.isNotEmpty)
+          'profileImageUrl': profileImageUrl,
+      });
+      return _parseSocialAuthResponse(response);
+    } catch (e) {
+      return {
+        'success': false,
+        'error': e.toString(),
+      };
+    }
   }
 
   // (구) 카카오 전용 구현 제거 — loginWithSocial 사용

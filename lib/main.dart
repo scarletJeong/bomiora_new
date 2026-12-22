@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
@@ -140,6 +140,7 @@ Route<dynamic>? _socialSignupRoute(RouteSettings settings) {
       profileImageUrl: args?['profileImageUrl']?.toString(),
       identityToken: args?['identityToken']?.toString(),
       authorizationCode: args?['authorizationCode']?.toString(),
+      oauthKey: args?['oauthKey']?.toString(),
     ),
   );
 }
@@ -177,9 +178,7 @@ void main() async {
     try {
       await Firebase.initializeApp();
       await FCMService().initialize();
-    } catch (e) {
-      
-    }
+    } catch (e) {}
   }
 
   // 카카오·네이버 SDK 초기화
@@ -227,30 +226,30 @@ class _BomioraAppState extends State<BomioraApp> {
         return MediaQuery(
           data: media.copyWith(viewInsets: EdgeInsets.zero),
           child: KeyboardFieldLift(
-          child: LayoutScaffoldMessenger(
-            child: ValueListenableBuilder<bool>(
-              valueListenable: AppActionGate.splash,
-              builder: (context, show, _) {
-                return Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    child ?? const SizedBox.shrink(),
-                    if (show) ...[
-                      const ModalBarrier(
-                        dismissible: false,
-                        color: Color(0x33000000),
-                      ),
-                      const Center(
-                        child: CircularProgressIndicator(
-                          color: Color(0xFFFF5A8D),
+            child: LayoutScaffoldMessenger(
+              child: ValueListenableBuilder<bool>(
+                valueListenable: AppActionGate.splash,
+                builder: (context, show, _) {
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      child ?? const SizedBox.shrink(),
+                      if (show) ...[
+                        const ModalBarrier(
+                          dismissible: false,
+                          color: Color(0x33000000),
                         ),
-                      ),
+                        const Center(
+                          child: CircularProgressIndicator(
+                            color: Color(0xFFFF5A8D),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                );
-              },
+                  );
+                },
+              ),
             ),
-          ),
           ),
         );
       },
@@ -509,8 +508,7 @@ class _BomioraAppState extends State<BomioraApp> {
         if (uri.pathSegments.length == 2 &&
             uri.pathSegments[0] == 'order-detail' &&
             uri.pathSegments[1].trim().isNotEmpty) {
-          final orderNumber =
-              Uri.decodeComponent(uri.pathSegments[1].trim());
+          final orderNumber = Uri.decodeComponent(uri.pathSegments[1].trim());
           final args = settings.arguments;
           OrderDetailModel? initialOrder;
           var returnToOrderList = false;
@@ -601,8 +599,8 @@ class _BomioraAppState extends State<BomioraApp> {
         // 검색 결과: /search?q=검색어 (새로고침·공유용)
         if (uri.path == '/search') {
           final args = settings.arguments as Map<String, dynamic>?;
-          final query = uri.queryParameters['q'] ??
-              (args?['query'] ?? '').toString();
+          final query =
+              uri.queryParameters['q'] ?? (args?['query'] ?? '').toString();
           return MaterialPageRoute(
             builder: (context) => SearchListScreen(
               initialQuery: query,
@@ -655,4 +653,3 @@ class MobileLayoutWrapper extends StatelessWidget {
     );
   }
 }
-

@@ -639,14 +639,16 @@ class _MyPageScreenState extends State<MyPageScreen> {
           onTap: onTap,
           borderRadius: BorderRadius.circular(healthDp(context, 8)),
           child: AspectRatio(
-            aspectRatio: 1.1,
+            // 카드가 너무 세로로 길면 아이콘~텍스트 빈 간격이 커진다.
+            aspectRatio: 1.35,
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final cardHeight = constraints.maxHeight;
-                final iconTop = (cardHeight * -0.16).clamp(-18.0, -10.0);
+                final iconTop = (cardHeight * -0.18).clamp(-16.0, -8.0);
                 final contentTop =
-                    (iconTop + iconH + healthDp(context, 4)).clamp(12.0, 28.0);
-                final contentBottom = (cardHeight * 0.10).clamp(6.0, 14.0);
+                    (iconTop + iconH + cardHeight * 0.04).clamp(8.0, 20.0);
+                final contentBottom = (cardHeight * 0.08).clamp(4.0, 10.0);
+                final valueLabelGap = (cardHeight * 0.05).clamp(2.0, 6.0);
                 return Stack(
                   fit: StackFit.expand,
                   clipBehavior: Clip.none,
@@ -707,7 +709,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
                               ],
                             ),
                           ),
-                          SizedBox(height: healthDp(context, 10)),
+                          SizedBox(height: valueLabelGap),
                           Text(
                             label,
                             maxLines: 1,

@@ -30,6 +30,7 @@ class SocialSignupScreen extends StatefulWidget {
   final String? profileImageUrl;
   final String? identityToken;
   final String? authorizationCode;
+  final String? oauthKey;
 
   const SocialSignupScreen({
     super.key,
@@ -43,6 +44,7 @@ class SocialSignupScreen extends StatefulWidget {
     this.profileImageUrl,
     this.identityToken,
     this.authorizationCode,
+    this.oauthKey,
   });
 
   @override
@@ -117,7 +119,8 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
     return '휴대폰 번호를 인증해 주세요.';
   }
 
-  bool get _showEmailField => !_usesDesignedSignup &&
+  bool get _showEmailField =>
+      !_usesDesignedSignup &&
       (_isApple || (widget.email == null || widget.email!.trim().isEmpty));
 
   static final _emailFormat = RegExp(
@@ -222,7 +225,7 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
     _verifyTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
         timer.cancel();
-      return;
+        return;
       }
       if (_secondsLeft <= 1) {
         timer.cancel();
@@ -272,7 +275,7 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
     if (_emailFocus.hasFocus || !_needsManualEmail || !mounted) return;
     final email = _emailController.text.trim();
     setState(() {
-    if (email.isEmpty) {
+      if (email.isEmpty) {
         _emailErrorText = '이메일을 입력해주세요.';
         _emailSuccessText = null;
         _verifiedEmail = null;
@@ -320,7 +323,8 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
     });
 
     try {
-      final result = await AuthRepository.checkEmail(email: email.toLowerCase());
+      final result =
+          await AuthRepository.checkEmail(email: email.toLowerCase());
       if (!mounted || seq != _emailCheckSeq) return;
 
       setState(() {
@@ -329,7 +333,7 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
           _emailErrorText = '이미 있는 아이디입니다. 다른 아이디를 입력해 주세요.';
           _emailSuccessText = null;
           _verifiedEmail = null;
-      return;
+          return;
         }
         if (result['success'] != true) {
           _emailErrorText =
@@ -362,7 +366,7 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
         if (_errorText != _phoneInvalidMessage) _errorText = null;
       }
       if (_phoneReadyToSend && _errorText == _phoneInvalidMessage) {
-      _errorText = null;
+        _errorText = null;
       }
     });
   }
@@ -533,7 +537,9 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
     final providedEmail = (widget.email ?? '').trim();
     final email = _needsManualEmail
         ? _emailController.text.trim()
-        : (providedEmail.isNotEmpty ? providedEmail : _emailController.text.trim());
+        : (providedEmail.isNotEmpty
+            ? providedEmail
+            : _emailController.text.trim());
     if (email.isEmpty) {
       final missingEmail = _isKakao
           ? '카카오 이메일 정보를 가져오지 못했습니다.'
@@ -592,86 +598,88 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
 
     var done = false;
     try {
-    final result = await AuthRepository.registerWithSocial(
-      provider: widget.provider,
-      identifier: widget.identifier,
-      phone: _formatPhone(phoneDigits),
-      email: email,
-      name: name,
-      nickname: widget.nickname,
-      gender: widget.gender,
-      birthday: widget.birthday,
-      profileImageUrl: widget.profileImageUrl,
-      identityToken: widget.identityToken,
-      authorizationCode: widget.authorizationCode,
-      agreements: agreements ??
-          {
-        'terms': _terms,
-        'privacy': _privacy,
-        'marketing': _marketing,
-        'marketingEmail': _marketing,
-        'marketingSms': _marketing,
-        'appPush': _appPush,
-      },
-    );
-
-    if (!mounted) return;
-
-    if (result['success'] == true) {
-      final data = NodeValueParser.normalizeMap(
-        Map<String, dynamic>.from(result['data'] as Map? ?? {}),
-      );
-      final userRaw = data['user'];
-      final userJson = NodeValueParser.normalizeMap(
-        userRaw is Map
-            ? Map<String, dynamic>.from(userRaw)
-            : Map<String, dynamic>.from(data),
-      );
-      final userId = _signupMemberId(userJson);
-      if (userId == null) {
-        await FailureLog.record(
-          code: 'auth.signup',
-          mbId: '',
-          reason: '회원 번호가 없습니다.',
-          detail: {'provider': widget.provider, 'email': email},
-        );
-        if (!mounted) return;
-        const message = '회원가입에 실패했습니다.';
-        setState(() => _errorText = message);
-        if (_usesDesignedSignup && _kakaoStep == _KakaoSignupStep.agreement) {
-          AppToastOverlay.show(context, message);
-        }
-        return;
-      }
-      userJson['id'] = userId;
-
-      await AuthService.saveLoginData(
-        user: UserModel.fromJson(userJson),
-        token: NodeValueParser.asString(data['token']),
-      );
-      await LastLoginViaService.save(
-        LastLoginViaService.normalize(widget.provider) ??
-            LastLoginViaService.kakao,
+      final result = await AuthRepository.registerWithSocial(
+        provider: widget.provider,
+        identifier: widget.identifier,
+        phone: _formatPhone(phoneDigits),
+        email: email,
+        name: name,
+        nickname: widget.nickname,
+        gender: widget.gender,
+        birthday: widget.birthday,
+        profileImageUrl: widget.profileImageUrl,
+        identityToken: widget.identityToken,
+        authorizationCode: widget.authorizationCode,
+        oauthKey: widget.oauthKey ??
+            (widget.provider.toLowerCase() == 'naver' ? 'new' : null),
+        agreements: agreements ??
+            {
+              'terms': _terms,
+              'privacy': _privacy,
+              'marketing': _marketing,
+              'marketingEmail': _marketing,
+              'marketingSms': _marketing,
+              'appPush': _appPush,
+            },
       );
 
       if (!mounted) return;
-      done = true;
-      if (PendingProductCheckout.navigateAfterAuth(context)) return;
-      Navigator.of(context)
-          .pushNamedAndRemoveUntil('/signup-done', (route) => false);
-      return;
-    }
 
-    final message = result['error']?.toString() ?? '회원가입에 실패했습니다.';
-    await _logSocialSignupFailure(message, email: email);
-    if (!mounted) return;
-    setState(() {
-      _isLoading = false;
-      _errorText = message;
-    });
-    if (_usesDesignedSignup && _kakaoStep == _KakaoSignupStep.agreement) {
-      AppToastOverlay.show(context, message);
-    }
+      if (result['success'] == true) {
+        final data = NodeValueParser.normalizeMap(
+          Map<String, dynamic>.from(result['data'] as Map? ?? {}),
+        );
+        final userRaw = data['user'];
+        final userJson = NodeValueParser.normalizeMap(
+          userRaw is Map
+              ? Map<String, dynamic>.from(userRaw)
+              : Map<String, dynamic>.from(data),
+        );
+        final userId = _signupMemberId(userJson);
+        if (userId == null) {
+          await FailureLog.record(
+            code: 'auth.signup',
+            mbId: '',
+            reason: '회원 번호가 없습니다.',
+            detail: {'provider': widget.provider, 'email': email},
+          );
+          if (!mounted) return;
+          const message = '회원가입에 실패했습니다.';
+          setState(() => _errorText = message);
+          if (_usesDesignedSignup && _kakaoStep == _KakaoSignupStep.agreement) {
+            AppToastOverlay.show(context, message);
+          }
+          return;
+        }
+        userJson['id'] = userId;
+
+        await AuthService.saveLoginData(
+          user: UserModel.fromJson(userJson),
+          token: NodeValueParser.asString(data['token']),
+        );
+        await LastLoginViaService.save(
+          LastLoginViaService.normalize(widget.provider) ??
+              LastLoginViaService.kakao,
+        );
+
+        if (!mounted) return;
+        done = true;
+        if (PendingProductCheckout.navigateAfterAuth(context)) return;
+        Navigator.of(context)
+            .pushNamedAndRemoveUntil('/signup-done', (route) => false);
+        return;
+      }
+
+      final message = result['error']?.toString() ?? '회원가입에 실패했습니다.';
+      await _logSocialSignupFailure(message, email: email);
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorText = message;
+      });
+      if (_usesDesignedSignup && _kakaoStep == _KakaoSignupStep.agreement) {
+        AppToastOverlay.show(context, message);
+      }
     } catch (e, stack) {
       await _logSocialSignupFailure(
         e.toString(),
@@ -716,159 +724,159 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
 
   Widget _buildLegacySignup() {
     return SafeArea(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(healthDp(context, 24)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  '전화번호 입력',
-                  style: TextStyle(
-                    fontFamily: 'Gmarket Sans TTF',
-                    fontSize: healthSp(context, 18),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                SizedBox(height: healthDp(context, 8)),
-                Text(
-                  '소셜 로그인 후 서비스 이용을 위해 휴대폰 번호가 필요합니다.',
-                  style: TextStyle(
-                    fontFamily: 'Gmarket Sans TTF',
-                    fontSize: healthSp(context, 13),
-                    color: const Color(0xFF898686),
-                  ),
-                ),
-                SizedBox(height: healthDp(context, 24)),
-                _buildPhoneRow(),
-                if (_showEmailField) ...[
-                  SizedBox(height: healthDp(context, 20)),
-                  TextField(
-                    controller: _emailController,
-                    focusNode: _emailFocus,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.done,
-                    style: TextStyle(
-                      fontFamily: 'Gmarket Sans TTF',
-                      fontSize: healthSp(context, 16),
-                    ),
-                    decoration: InputDecoration(
-                      labelText: '이메일',
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: healthDp(context, 12),
-                        vertical: healthDp(context, 12),
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(healthDp(context, 8)),
-                      ),
-                    ),
-                  ),
-                ],
-                SizedBox(height: healthDp(context, 20)),
-                CheckboxListTile(
-                  value: _terms,
-                  onChanged: _isLoading
-                      ? null
-                      : (v) => setState(() => _terms = v ?? false),
-                  title: Text(
-                    '이용약관 동의 (필수)',
-                    style: TextStyle(
-                      fontFamily: 'Gmarket Sans TTF',
-                      fontSize: healthSp(context, 14),
-                    ),
-                  ),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                  visualDensity: VisualDensity.compact,
-                ),
-                CheckboxListTile(
-                  value: _privacy,
-                  onChanged: _isLoading
-                      ? null
-                      : (v) => setState(() => _privacy = v ?? false),
-                  title: Text(
-                    '개인정보 처리방침 동의 (필수)',
-                    style: TextStyle(
-                      fontFamily: 'Gmarket Sans TTF',
-                      fontSize: healthSp(context, 14),
-                    ),
-                  ),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                  visualDensity: VisualDensity.compact,
-                ),
-                CheckboxListTile(
-                  value: _marketing,
-                  onChanged: _isLoading
-                      ? null
-                      : (v) => setState(() => _marketing = v ?? false),
-                  title: Text(
-                    '마케팅 정보 수신 동의 (선택)',
-                    style: TextStyle(
-                      fontFamily: 'Gmarket Sans TTF',
-                      fontSize: healthSp(context, 14),
-                    ),
-                  ),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                  visualDensity: VisualDensity.compact,
-                ),
-                CheckboxListTile(
-                  value: _appPush,
-                  onChanged: _isLoading
-                      ? null
-                      : (v) => setState(() => _appPush = v ?? false),
-                  title: Text(
-                    '야간 알림 (선택)',
-                    style: TextStyle(
-                      fontFamily: 'Gmarket Sans TTF',
-                      fontSize: healthSp(context, 14),
-                    ),
-                  ),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                  visualDensity: VisualDensity.compact,
-                ),
-                if (_errorText != null) ...[
-                  SizedBox(height: healthDp(context, 12)),
-                  Text(
-                    _errorText!,
-                    style: TextStyle(
-                      color: const Color(0xFFFF5A8D),
-                      fontSize: healthSp(context, 13),
-                    ),
-                  ),
-                ],
-                SizedBox(height: healthDp(context, 24)),
-                FilledButton(
-                  onPressed: _isLoading || !_terms || !_privacy ? null : _submit,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF5A8D),
-                    minimumSize: Size.fromHeight(healthDp(context, 48)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(healthDp(context, 8)),
-                    ),
-                  ),
-                  child: _isLoading
-                      ? SizedBox(
-                          width: healthDp(context, 22),
-                          height: healthDp(context, 22),
-                          child: const CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(
-                          '회원가입',
-                          style: TextStyle(
-                            fontFamily: 'Gmarket Sans TTF',
-                            fontSize: healthSp(context, 16),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                ),
-              ],
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(healthDp(context, 24)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              '전화번호 입력',
+              style: TextStyle(
+                fontFamily: 'Gmarket Sans TTF',
+                fontSize: healthSp(context, 18),
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
+            SizedBox(height: healthDp(context, 8)),
+            Text(
+              '소셜 로그인 후 서비스 이용을 위해 휴대폰 번호가 필요합니다.',
+              style: TextStyle(
+                fontFamily: 'Gmarket Sans TTF',
+                fontSize: healthSp(context, 13),
+                color: const Color(0xFF898686),
+              ),
+            ),
+            SizedBox(height: healthDp(context, 24)),
+            _buildPhoneRow(),
+            if (_showEmailField) ...[
+              SizedBox(height: healthDp(context, 20)),
+              TextField(
+                controller: _emailController,
+                focusNode: _emailFocus,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.done,
+                style: TextStyle(
+                  fontFamily: 'Gmarket Sans TTF',
+                  fontSize: healthSp(context, 16),
+                ),
+                decoration: InputDecoration(
+                  labelText: '이메일',
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: healthDp(context, 12),
+                    vertical: healthDp(context, 12),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(healthDp(context, 8)),
+                  ),
+                ),
+              ),
+            ],
+            SizedBox(height: healthDp(context, 20)),
+            CheckboxListTile(
+              value: _terms,
+              onChanged: _isLoading
+                  ? null
+                  : (v) => setState(() => _terms = v ?? false),
+              title: Text(
+                '이용약관 동의 (필수)',
+                style: TextStyle(
+                  fontFamily: 'Gmarket Sans TTF',
+                  fontSize: healthSp(context, 14),
+                ),
+              ),
+              controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+            ),
+            CheckboxListTile(
+              value: _privacy,
+              onChanged: _isLoading
+                  ? null
+                  : (v) => setState(() => _privacy = v ?? false),
+              title: Text(
+                '개인정보 처리방침 동의 (필수)',
+                style: TextStyle(
+                  fontFamily: 'Gmarket Sans TTF',
+                  fontSize: healthSp(context, 14),
+                ),
+              ),
+              controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+            ),
+            CheckboxListTile(
+              value: _marketing,
+              onChanged: _isLoading
+                  ? null
+                  : (v) => setState(() => _marketing = v ?? false),
+              title: Text(
+                '마케팅 정보 수신 동의 (선택)',
+                style: TextStyle(
+                  fontFamily: 'Gmarket Sans TTF',
+                  fontSize: healthSp(context, 14),
+                ),
+              ),
+              controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+            ),
+            CheckboxListTile(
+              value: _appPush,
+              onChanged: _isLoading
+                  ? null
+                  : (v) => setState(() => _appPush = v ?? false),
+              title: Text(
+                '야간 알림 (선택)',
+                style: TextStyle(
+                  fontFamily: 'Gmarket Sans TTF',
+                  fontSize: healthSp(context, 14),
+                ),
+              ),
+              controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+            ),
+            if (_errorText != null) ...[
+              SizedBox(height: healthDp(context, 12)),
+              Text(
+                _errorText!,
+                style: TextStyle(
+                  color: const Color(0xFFFF5A8D),
+                  fontSize: healthSp(context, 13),
+                ),
+              ),
+            ],
+            SizedBox(height: healthDp(context, 24)),
+            FilledButton(
+              onPressed: _isLoading || !_terms || !_privacy ? null : _submit,
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFFF5A8D),
+                minimumSize: Size.fromHeight(healthDp(context, 48)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(healthDp(context, 8)),
+                ),
+              ),
+              child: _isLoading
+                  ? SizedBox(
+                      width: healthDp(context, 22),
+                      height: healthDp(context, 22),
+                      child: const CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      '회원가입',
+                      style: TextStyle(
+                        fontFamily: 'Gmarket Sans TTF',
+                        fontSize: healthSp(context, 16),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -991,8 +999,8 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
                           style: _kakaoInputStyle(),
                           decoration: _kakaoInputDecoration(
                             hintText: '인증번호를 입력해 주세요',
-                            hasError: hasError &&
-                                _errorText != _phoneInvalidMessage,
+                            hasError:
+                                hasError && _errorText != _phoneInvalidMessage,
                           ),
                         ),
                       ),
@@ -1024,9 +1032,8 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
                       SizedBox(width: healthDp(context, 8)),
                       _kakaoSideButton(
                         label: _otpVerifying ? '확인 중…' : '확인',
-                        enabled: _confirmOtpActive &&
-                            !_otpVerifying &&
-                            !_otpSending,
+                        enabled:
+                            _confirmOtpActive && !_otpVerifying && !_otpSending,
                         onPressed: _confirmKakaoOtp,
                         filledWhenDisabled: _confirmOtpActive,
                       ),
@@ -1429,9 +1436,7 @@ class _SocialSignupScreenState extends State<SocialSignupScreen> {
           focusNode: focusNode,
           keyboardType: TextInputType.number,
           textInputAction: action ??
-              (nextFocus != null
-                  ? TextInputAction.next
-                  : TextInputAction.done),
+              (nextFocus != null ? TextInputAction.next : TextInputAction.done),
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(maxLen),
