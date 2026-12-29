@@ -436,6 +436,13 @@ class _AppBarMenuTapDrawerState extends State<AppBarMenuTapDrawer> {
                 },
               ),
               SizedBox(height: healthDp(context, 10)),
+              _SectionRow(
+                title: '병원예약',
+                titleStyle: _mainMenuTitleStyle(context),
+                titlePadding: _mainMenuTitlePadding(context),
+                onTap: () => _popAndPushNamed(context, '/reserve'),
+              ),
+              SizedBox(height: healthDp(context, 10)),
               Theme(
                 data: theme.copyWith(dividerColor: Colors.transparent),
                 child: Column(
