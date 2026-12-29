@@ -78,6 +78,9 @@ dependencies:
   health: ^13.3.1
   permission_handler: ^12.0.3
   package_info_plus: ^9.0.1
+  flutter_map: ^8.1.1
+  latlong2: ^0.9.1
+  geolocator: ^13.0.4
   
   # URL 런처
   # url_launcher: ^6.2.1  # 현재 사용하지 않음
