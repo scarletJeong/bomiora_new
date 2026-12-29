@@ -6,6 +6,7 @@ import '../../../../data/services/auth_service.dart';
 import '../../../../data/services/delivery_service.dart';
 import '../../../../data/services/coupon_service.dart';
 import '../../../../data/services/point_service.dart';
+import '../../../../data/services/reserve_service.dart';
 import '../../../../data/models/user/user_model.dart';
 import 'profile_settings_screen.dart';
 import 'address_list_screen.dart';
@@ -26,20 +27,25 @@ class MyPageScreen extends StatefulWidget {
 class _MyPageScreenState extends State<MyPageScreen> {
   UserModel? _currentUser;
   bool _orderLoading = false;
+  bool _bookingLoading = false;
   bool _couponLoading = false;
   bool _pointLoading = false;
   bool _orderFailed = false;
+  bool _bookingFailed = false;
   bool _couponFailed = false;
   bool _pointFailed = false;
   int _orderCount = 0;
+  int _bookingCount = 0;
   int _couponCount = 0;
   int _pointBalance = 0;
 
   void _clearStatFailures() {
     _orderLoading = false;
+    _bookingLoading = false;
     _couponLoading = false;
     _pointLoading = false;
     _orderFailed = false;
+    _bookingFailed = false;
     _couponFailed = false;
     _pointFailed = false;
   }
@@ -47,6 +53,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
   Future<void> _loadMyPageStats() async {
     await Future.wait([
       _loadOrderCount(),
+      _loadBookingCount(),
       _loadCouponCount(),
       _loadPointBalance(),
     ]);
@@ -74,6 +81,27 @@ class _MyPageScreenState extends State<MyPageScreen> {
       setState(() {
         _orderFailed = true;
         _orderLoading = false;
+      });
+    }
+  }
+
+  Future<void> _loadBookingCount() async {
+    final u = _currentUser;
+    if (u == null) return;
+    setState(() => _bookingLoading = true);
+    try {
+      final count = await ReserveService.bookingCount();
+      if (!mounted || _currentUser?.id != u.id) return;
+      setState(() {
+        _bookingCount = count;
+        _bookingFailed = false;
+        _bookingLoading = false;
+      });
+    } catch (_) {
+      if (!mounted || _currentUser?.id != u.id) return;
+      setState(() {
+        _bookingFailed = true;
+        _bookingLoading = false;
       });
     }
   }
@@ -186,9 +214,11 @@ class _MyPageScreenState extends State<MyPageScreen> {
     setState(() {
       _currentUser = user;
       _orderLoading = true;
+      _bookingLoading = true;
       _couponLoading = true;
       _pointLoading = true;
       _orderFailed = false;
+      _bookingFailed = false;
       _couponFailed = false;
       _pointFailed = false;
     });
@@ -607,6 +637,13 @@ class _MyPageScreenState extends State<MyPageScreen> {
             : _orderFailed
                 ? '다시 시도'
                 : '$_orderCount';
+    final bookingVal = !loggedIn
+        ? '-'
+        : _bookingLoading
+            ? '…'
+            : _bookingFailed
+                ? '다시 시도'
+                : '$_bookingCount';
     final couponVal = !loggedIn
         ? '-'
         : _couponLoading
@@ -751,7 +788,23 @@ class _MyPageScreenState extends State<MyPageScreen> {
                       ? _loadOrderCount
                       : () => _openStatsDetail('/order'),
         ),
-        SizedBox(width: healthDp(context, 14)),
+        SizedBox(width: healthDp(context, 8)),
+        statCard(
+          icon: AppAssets.bookingMain,
+          iconWidth375: 32,
+          iconHeight375: 32,
+          value: bookingVal,
+          unit: !loggedIn || _bookingFailed ? '' : '건',
+          label: '내 예약',
+          onTap: !loggedIn
+              ? _openLogin
+              : _bookingLoading
+                  ? () {}
+                  : _bookingFailed
+                      ? _loadBookingCount
+                      : () => _openStatsDetail('/my-bookings'),
+        ),
+        SizedBox(width: healthDp(context, 8)),
         statCard(
           icon: AppAssets.couponMain,
           iconWidth375: 32,
@@ -767,7 +820,7 @@ class _MyPageScreenState extends State<MyPageScreen> {
                       ? _loadCouponCount
                       : () => _openStatsDetail('/coupon'),
         ),
-        SizedBox(width: healthDp(context, 14)),
+        SizedBox(width: healthDp(context, 8)),
         statCard(
           icon: AppAssets.pointMain,
           iconWidth375: 32,
