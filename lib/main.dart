@@ -60,6 +60,13 @@ import 'presentation/content/dashboard/screens/content_list_screen.dart';
 import 'presentation/content/dashboard/screens/content_detail_screen.dart';
 import 'presentation/home/search/search_list_screen.dart';
 import 'presentation/review/screens/review_best_screen.dart';
+import 'presentation/reserve/screens/reserve_list_screen.dart';
+import 'presentation/reserve/screens/reserve_map_screen.dart';
+import 'presentation/reserve/screens/reserve_detail_screen.dart';
+import 'presentation/reserve/screens/reserve_book_screen.dart';
+import 'presentation/user/reserve/my_bookings_screen.dart';
+import 'presentation/user/reserve/my_booking_detail_screen.dart';
+import 'presentation/user/reserve/my_booking_cancel_screen.dart';
 import 'presentation/settings/policy/screens/privacy_policy_screen.dart';
 import 'presentation/settings/policy/screens/terms_of_service_screen.dart';
 import 'presentation/common/widgets/dropdown_btn.dart';
@@ -328,6 +335,9 @@ class _BomioraAppState extends State<BomioraApp> {
           );
         },
         '/bomiora-introduce': (context) => const BomioraIntroduceScreen(),
+        '/reserve': (context) => const ReserveListScreen(),
+        '/reserve/map': (context) => const ReserveMapScreen(),
+        '/my-bookings': (context) => const MyBookingsScreen(),
         '/coupon': (context) => const CouponScreen(),
         '/my_reviews': (context) => const MyReviewsScreen(),
         '/profile': (context) => const HealthProfileListScreen(),
@@ -625,6 +635,52 @@ class _BomioraAppState extends State<BomioraApp> {
                 name: routeName,
                 arguments: settings.arguments,
               ),
+            );
+          }
+        }
+
+        // 병원예약 상세·신청, 내 예약 상세·취소
+        if (uri.pathSegments.isNotEmpty && uri.pathSegments[0] == 'reserve') {
+          if (uri.pathSegments.length == 2 &&
+              uri.pathSegments[1] != 'map' &&
+              int.tryParse(uri.pathSegments[1]) != null) {
+            return MaterialPageRoute(
+              builder: (context) => ReserveDetailScreen(
+                clinicId: int.parse(uri.pathSegments[1]),
+              ),
+              settings: settings,
+            );
+          }
+          if (uri.pathSegments.length == 3 &&
+              uri.pathSegments[2] == 'book' &&
+              int.tryParse(uri.pathSegments[1]) != null) {
+            return MaterialPageRoute(
+              builder: (context) => ReserveBookScreen(
+                clinicId: int.parse(uri.pathSegments[1]),
+              ),
+              settings: settings,
+            );
+          }
+        }
+        if (uri.pathSegments.isNotEmpty &&
+            uri.pathSegments[0] == 'my-bookings') {
+          if (uri.pathSegments.length == 2 &&
+              int.tryParse(uri.pathSegments[1]) != null) {
+            return MaterialPageRoute(
+              builder: (context) => MyBookingDetailScreen(
+                bookingId: int.parse(uri.pathSegments[1]),
+              ),
+              settings: settings,
+            );
+          }
+          if (uri.pathSegments.length == 3 &&
+              uri.pathSegments[2] == 'cancel' &&
+              int.tryParse(uri.pathSegments[1]) != null) {
+            return MaterialPageRoute(
+              builder: (context) => MyBookingCancelScreen(
+                bookingId: int.parse(uri.pathSegments[1]),
+              ),
+              settings: settings,
             );
           }
         }
