@@ -235,6 +235,24 @@ class ApiEndpoints {
   static const String getContentDetail = '/api/content';
   static String contentRecommend(int id) => '/api/content/$id/recommend';
 
+  // 병원예약
+  static const String reserveSearch = '/api/reserve/search';
+  static const String reserveFilters = '/api/reserve/filters';
+  static const String reserveConsent = '/api/reserve/consent';
+  static const String reserveQualifyOptions = '/api/reserve/qualify/options';
+  static const String reserveQualify = '/api/reserve/qualify';
+  static const String reserveProfileReady = '/api/reserve/profile-ready';
+  static const String reserveBookings = '/api/reserve/bookings';
+  static const String reserveBookingCount = '/api/reserve/bookings/count';
+  static String reserveDetail(int id) => '/api/reserve/$id';
+  static String reserveSlots(int id) => '/api/reserve/$id/slots';
+  static String reserveConsultOptions(int id) =>
+      '/api/reserve/$id/consult-options';
+  static String reserveFavorite(int id) => '/api/reserve/$id/favorite';
+  static String reserveBookingDetail(int id) => '/api/reserve/bookings/$id';
+  static String reserveBookingCancel(int id) =>
+      '/api/reserve/bookings/$id/cancel';
+
   // 통합 검색
   static const String search = '/api/search';
 
