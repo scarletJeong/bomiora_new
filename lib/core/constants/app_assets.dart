@@ -74,8 +74,6 @@ abstract final class AppAssets {
   // 검색 팝업 닫기 아이콘
   static const String popupCloseIcon = '${_img}popup_close_icon.svg';
 
-
-
   /* 1. 회원가입/로그인 */
   // 간편로그인 아이콘
   static const String loginNaver = '${_img}login_naver.svg';
@@ -185,6 +183,7 @@ abstract final class AppAssets {
 
   // 통계 카드 아이콘 + 테두리
   static const String deliveryMain = '${_img}deliveryMain.svg';
+  static const String bookingMain = '${_img}mypage_booking.svg';
   static const String couponMain = '${_img}couponMain.svg';
   static const String pointMain = '${_img}pointMain.svg';
   static const String mypageMenuBorder = '${_img}mypage_menu_border.svg';
@@ -220,24 +219,27 @@ abstract final class AppAssets {
   static const String heartIcon = '${_img}content_heart_icon.svg';
   static const String heartIconFilled = '${_img}content_heart_icon_filled.svg';
 
-
   /* 8. 1:1 문의 */
-  static const String emptyOrderDeliveryIcon = '${_img}empty_select_order_delivery_icon.svg'; // 주문/배송 상품 없음
-  static const String emptyReturnIcon = '${_img}empty_select_return_icon.svg'; // 반품 상품 없음
-  static const String qaSelectCartIcon = '${_img}empty_select_cart_icon.svg'; // 장바구니 상품 없음
-  static const String qaSelectWishlistIcon = '${_img}empty_select_wishlist_icon.svg'; // 찜한상품 상품 없음
-
-
-
+  static const String emptyOrderDeliveryIcon =
+      '${_img}empty_select_order_delivery_icon.svg'; // 주문/배송 상품 없음
+  static const String emptyReturnIcon =
+      '${_img}empty_select_return_icon.svg'; // 반품 상품 없음
+  static const String qaSelectCartIcon =
+      '${_img}empty_select_cart_icon.svg'; // 장바구니 상품 없음
+  static const String qaSelectWishlistIcon =
+      '${_img}empty_select_wishlist_icon.svg'; // 찜한상품 상품 없음
 
   /* 8. 빈 화면 */
   // 빈 화면 아이콘 — '로그인 후 이용 가능합니다' / '~가 없습니다' 문구 위
-  static const String emptyWishlistIcon = '${_img}empty_wishlist_icon.svg'; // 찜목록
-  static const String emptyAddressIcon = '${_img}empty_address_icon.svg'; // 배송지 관리
+  static const String emptyWishlistIcon =
+      '${_img}empty_wishlist_icon.svg'; // 찜목록
+  static const String emptyAddressIcon =
+      '${_img}empty_address_icon.svg'; // 배송지 관리
   static const String emptyReviewIcon = '${_img}empty_review_icon.svg'; // 내 리뷰
   static const String emptyQAIcon = '${_img}empty_QAicon.svg'; // 1:1 문의
   static const String emptyRefundIcon = '${_img}empty_refund_icon.svg'; // 환불계좌
-  static const String emptyHealthIcon = '${_img}empty_health_icon.svg'; // 문진표 관리
+  static const String emptyHealthIcon =
+      '${_img}empty_health_icon.svg'; // 문진표 관리
 
   static const String emptyAlarmIcon = '${_img}empty_alarm_icon.svg'; // 알림센터
   static const String emptySettingIcon = '${_img}empty_setting_icon.svg'; // 설정
