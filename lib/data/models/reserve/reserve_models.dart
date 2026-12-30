@@ -302,6 +302,43 @@ class ReserveBooking {
   bool get isCancelledGroup =>
       statusKey == 'cancelled' || statusKey == 'noshow';
 
+  ReserveBooking copyWith({
+    String? status,
+    String? statusKey,
+    String? statusLabel,
+    String? statusTitle,
+    String? statusDesc,
+    String? cancelReason,
+    bool? canCancel,
+  }) {
+    return ReserveBooking(
+      id: id,
+      hsId: hsId,
+      hospitalName: hospitalName,
+      hospitalAddress: hospitalAddress,
+      hospitalPhone: hospitalPhone,
+      coverImage: coverImage,
+      status: status ?? this.status,
+      statusKey: statusKey ?? this.statusKey,
+      statusLabel: statusLabel ?? this.statusLabel,
+      statusTitle: statusTitle ?? this.statusTitle,
+      statusDesc: statusDesc ?? this.statusDesc,
+      doctorName: doctorName,
+      scheduleLabel: scheduleLabel,
+      scheduleDot: scheduleDot,
+      date: date,
+      time: time,
+      consultTitle: consultTitle,
+      applicant: applicant,
+      phone: phone,
+      tmAreaLabel: tmAreaLabel,
+      tmSpecialLabel: tmSpecialLabel,
+      cancelReason: cancelReason ?? this.cancelReason,
+      createdAt: createdAt,
+      canCancel: canCancel ?? this.canCancel,
+    );
+  }
+
   factory ReserveBooking.fromJson(Map<String, dynamic> json) {
     final normalized = NodeValueParser.normalizeMap(json);
     return ReserveBooking(
