@@ -242,6 +242,7 @@ class ApiEndpoints {
   static const String reserveQualifyOptions = '/api/reserve/qualify/options';
   static const String reserveQualify = '/api/reserve/qualify';
   static const String reserveProfileReady = '/api/reserve/profile-ready';
+  static const String reserveFavorites = '/api/reserve/favorites';
   static const String reserveBookings = '/api/reserve/bookings';
   static const String reserveBookingCount = '/api/reserve/bookings/count';
   static String reserveDetail(int id) => '/api/reserve/$id';
