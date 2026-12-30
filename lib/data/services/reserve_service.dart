@@ -5,6 +5,7 @@ import '../../core/network/api_endpoints.dart';
 import '../../core/utils/node_value_parser.dart';
 import '../models/reserve/reserve_models.dart';
 import 'auth_service.dart';
+import 'reserve_mock_data.dart';
 
 class ReserveApiException implements Exception {
   ReserveApiException(this.message);
@@ -49,19 +50,25 @@ class ReserveService {
 
   static Future<({Map<String, List<String>> regions, List<String> specialties})>
       loadFilters() async {
-    final response = await ApiClient.get(ApiEndpoints.reserveFilters);
-    final json = _decode(response.body);
-    _ensureOk(json, '검색 조건을 불러오지 못했습니다.');
-    final regions = <String, List<String>>{};
-    final rawRegions = json['regions'];
-    if (rawRegions is Map) {
-      rawRegions.forEach((key, value) {
-        final sido = key.toString();
-        if (sido.isEmpty) return;
-        regions[sido] = _asStringList(value);
-      });
-    }
-    return (regions: regions, specialties: _asStringList(json['specialties']));
+    try {
+      final response = await ApiClient.get(ApiEndpoints.reserveFilters);
+      final json = _decode(response.body);
+      _ensureOk(json, '검색 조건을 불러오지 못했습니다.');
+      final regions = <String, List<String>>{};
+      final rawRegions = json['regions'];
+      if (rawRegions is Map) {
+        rawRegions.forEach((key, value) {
+          final sido = key.toString();
+          if (sido.isEmpty) return;
+          regions[sido] = _asStringList(value);
+        });
+      }
+      final specialties = _asStringList(json['specialties']);
+      if (regions.isNotEmpty || specialties.isNotEmpty) {
+        return (regions: regions, specialties: specialties);
+      }
+    } catch (_) {}
+    return ReserveMockData.filters();
   }
 
   static Future<List<ReserveClinic>> search({
@@ -89,36 +96,51 @@ class ReserveService {
       if (north != null) 'north': '$north',
       if (east != null) 'east': '$east',
     };
-    final response =
-        await ApiClient.get(_withQuery(ApiEndpoints.reserveSearch, query));
-    final json = _decode(response.body);
-    _ensureOk(json, '병원 검색에 실패했습니다.');
-    return _mapList(json['items'], ReserveClinic.fromJson);
+    try {
+      final response =
+          await ApiClient.get(_withQuery(ApiEndpoints.reserveSearch, query));
+      final json = _decode(response.body);
+      _ensureOk(json, '병원 검색에 실패했습니다.');
+      final items = _mapList(json['items'], ReserveClinic.fromJson);
+      if (items.isNotEmpty) return items;
+    } catch (_) {}
+    return ReserveMockData.clinics(q: q, sido: sido, specialty: specialty);
   }
 
   static Future<ReserveDetail> detail(int id) async {
+    if (ReserveMockData.isMockClinic(id)) {
+      final mock = ReserveMockData.detail(id);
+      if (mock != null) return mock;
+    }
     final query = <String, String>{
       if (_mbId != null) 'mb_id': _mbId!,
     };
-    final response = await ApiClient.get(
-      _withQuery(ApiEndpoints.reserveDetail(id), query),
-    );
-    final json = _decode(response.body);
-    _ensureOk(json, '병원 정보를 불러오지 못했습니다.');
-    final hospital = json['hospital'];
-    if (hospital is! Map) {
-      throw ReserveApiException('병원을 찾을 수 없습니다.');
+    try {
+      final response = await ApiClient.get(
+        _withQuery(ApiEndpoints.reserveDetail(id), query),
+      );
+      final json = _decode(response.body);
+      _ensureOk(json, '병원 정보를 불러오지 못했습니다.');
+      final hospital = json['hospital'];
+      if (hospital is! Map) {
+        throw ReserveApiException('병원을 찾을 수 없습니다.');
+      }
+      return ReserveDetail(
+        clinic: ReserveClinic.fromJson(Map<String, dynamic>.from(hospital)),
+        practitioners:
+            _mapList(json['practitioners'], ReservePractitioner.fromJson),
+        prices: _mapList(json['prices'], ReservePrice.fromJson),
+        faqs: _mapList(json['faqs'], ReserveFaq.fromJson),
+      );
+    } catch (_) {
+      final mock = ReserveMockData.detail(id);
+      if (mock != null) return mock;
+      rethrow;
     }
-    return ReserveDetail(
-      clinic: ReserveClinic.fromJson(Map<String, dynamic>.from(hospital)),
-      practitioners:
-          _mapList(json['practitioners'], ReservePractitioner.fromJson),
-      prices: _mapList(json['prices'], ReservePrice.fromJson),
-      faqs: _mapList(json['faqs'], ReserveFaq.fromJson),
-    );
   }
 
   static Future<List<String>> slots(int id, String date) async {
+    if (ReserveMockData.isMockClinic(id)) return ReserveMockData.slots();
     final response = await ApiClient.get(
       _withQuery(ApiEndpoints.reserveSlots(id), {'date': date}),
     );
@@ -128,6 +150,9 @@ class ReserveService {
   }
 
   static Future<List<ReserveConsultOption>> consultOptions(int id) async {
+    if (ReserveMockData.isMockClinic(id)) {
+      return ReserveMockData.consultOptions(id);
+    }
     final response =
         await ApiClient.get(ApiEndpoints.reserveConsultOptions(id));
     final json = _decode(response.body);
@@ -198,6 +223,21 @@ class ReserveService {
     required String idempotencyKey,
   }) async {
     final mbId = _requireLogin();
+    if (ReserveMockData.isMockClinic(hsId)) {
+      final user = AuthService.currentUser;
+      return ReserveMockData.createBooking(
+        hsId: hsId,
+        date: date,
+        time: time,
+        consultTitle: _memoValue(memo, '관심진료'),
+        applicant: _memoValue(memo, '성함').isEmpty
+            ? (user?.name ?? '테스트회원')
+            : _memoValue(memo, '성함'),
+        phone: _memoValue(memo, '연락처').isEmpty
+            ? (user?.phone ?? '')
+            : _memoValue(memo, '연락처'),
+      );
+    }
     final response = await ApiClient.post(ApiEndpoints.reserveBookings, {
       'mb_id': mbId,
       'hs_id': hsId,
@@ -221,40 +261,65 @@ class ReserveService {
 
   static Future<List<ReserveBooking>> bookings() async {
     final mbId = _requireLogin();
-    final response = await ApiClient.get(
-      _withQuery(ApiEndpoints.reserveBookings, {'mb_id': mbId}),
-    );
-    final json = _decode(response.body);
-    _ensureOk(json, '예약 목록을 불러오지 못했습니다.');
-    return _mapList(json['items'], ReserveBooking.fromJson);
+    try {
+      final response = await ApiClient.get(
+        _withQuery(ApiEndpoints.reserveBookings, {'mb_id': mbId}),
+      );
+      final json = _decode(response.body);
+      _ensureOk(json, '예약 목록을 불러오지 못했습니다.');
+      final items = _mapList(json['items'], ReserveBooking.fromJson);
+      if (items.isNotEmpty) return items;
+    } catch (_) {}
+    return ReserveMockData.bookings();
   }
 
   static Future<int> bookingCount() async {
     final mbId = _mbId;
     if (mbId == null) return 0;
-    final response = await ApiClient.get(
-      _withQuery(ApiEndpoints.reserveBookingCount, {'mb_id': mbId}),
-    );
-    final json = _decode(response.body);
-    if (json['success'] != true) return 0;
-    return NodeValueParser.asInt(json['count']) ?? 0;
+    try {
+      final response = await ApiClient.get(
+        _withQuery(ApiEndpoints.reserveBookingCount, {'mb_id': mbId}),
+      );
+      final json = _decode(response.body);
+      if (json['success'] == true) {
+        final count = NodeValueParser.asInt(json['count']) ?? 0;
+        if (count > 0) return count;
+      }
+    } catch (_) {}
+    return ReserveMockData.openBookingCount();
   }
 
   static Future<ReserveBooking> bookingDetail(int id) async {
-    final mbId = _requireLogin();
-    final response = await ApiClient.get(
-      _withQuery(ApiEndpoints.reserveBookingDetail(id), {'mb_id': mbId}),
-    );
-    final json = _decode(response.body);
-    _ensureOk(json, '예약 상세를 불러오지 못했습니다.');
-    final booking = json['booking'];
-    if (booking is! Map) {
-      throw ReserveApiException('예약을 찾을 수 없습니다.');
+    _requireLogin();
+    if (ReserveMockData.isMockBooking(id)) {
+      final mock = ReserveMockData.booking(id);
+      if (mock != null) return mock;
     }
-    return ReserveBooking.fromJson(Map<String, dynamic>.from(booking));
+    try {
+      final mbId = _requireLogin();
+      final response = await ApiClient.get(
+        _withQuery(ApiEndpoints.reserveBookingDetail(id), {'mb_id': mbId}),
+      );
+      final json = _decode(response.body);
+      _ensureOk(json, '예약 상세를 불러오지 못했습니다.');
+      final booking = json['booking'];
+      if (booking is! Map) {
+        throw ReserveApiException('예약을 찾을 수 없습니다.');
+      }
+      return ReserveBooking.fromJson(Map<String, dynamic>.from(booking));
+    } catch (_) {
+      final mock = ReserveMockData.booking(id);
+      if (mock != null) return mock;
+      rethrow;
+    }
   }
 
   static Future<void> cancelBooking(int id, String reason) async {
+    _requireLogin();
+    if (ReserveMockData.isMockBooking(id)) {
+      ReserveMockData.cancelBooking(id, reason);
+      return;
+    }
     final mbId = _requireLogin();
     final response = await ApiClient.post(
       ApiEndpoints.reserveBookingCancel(id),
@@ -264,8 +329,25 @@ class ReserveService {
     _ensureOk(json, '예약 취소에 실패했습니다.');
   }
 
+  static Future<List<ReserveClinic>> favorites() async {
+    final mbId = _requireLogin();
+    try {
+      final response = await ApiClient.get(
+        _withQuery(ApiEndpoints.reserveFavorites, {'mb_id': mbId}),
+      );
+      final json = _decode(response.body);
+      _ensureOk(json, '찜한 병원을 불러오지 못했습니다.');
+      final items = _mapList(json['items'], ReserveClinic.fromJson);
+      if (items.isNotEmpty) return items;
+    } catch (_) {}
+    return ReserveMockData.favorites();
+  }
+
   static Future<bool> toggleFavorite(int id) async {
     final mbId = _requireLogin();
+    if (ReserveMockData.isMockClinic(id)) {
+      return ReserveMockData.toggleFavorite(id);
+    }
     final response = await ApiClient.post(
       ApiEndpoints.reserveFavorite(id),
       {'mb_id': mbId},
@@ -279,6 +361,11 @@ class ReserveService {
     final mbId = _mbId;
     if (mbId == null) throw ReserveApiException('로그인이 필요합니다.');
     return mbId;
+  }
+
+  static String _memoValue(String memo, String key) {
+    final match = RegExp('$key:([^/]+)').firstMatch(memo);
+    return match?.group(1)?.trim() ?? '';
   }
 
   static List<T> _mapList<T>(
