@@ -5,7 +5,9 @@ import '../../../../core/logging/failure_log.dart';
 import '../../../../core/utils/image_url_helper.dart';
 import '../../../../core/utils/node_value_parser.dart';
 import '../../../../data/models/content/content_post.dart';
+import '../../../../data/models/reserve/reserve_models.dart';
 import '../../../../data/services/auth_service.dart';
+import '../../../../data/services/reserve_service.dart';
 import '../../../../data/services/wish_service.dart';
 import '../../../../data/services/content_service.dart';
 import '../../../../data/repositories/product/product_repository.dart';
@@ -35,12 +37,13 @@ class _WishListScreenState extends State<WishListScreen> {
   static const int _pageSize = 5;
 
   List<Map<String, dynamic>> _wishList = [];
+  List<ReserveClinic> _hospitalWishes = [];
   bool _isLoading = true;
   bool _loadFailed = false;
   bool _requiresLogin = false;
   int _visibleCount = _pageSize;
 
-  /// 0: 비대면 진료, 1: 스토어, 2: 콘텐츠
+  /// 0: 상품, 1: 병원, 2: 콘텐츠
   int _selectedTabIndex = 0;
   final ScrollController _scrollController = ScrollController();
 
@@ -71,15 +74,8 @@ class _WishListScreenState extends State<WishListScreen> {
     return wishKind;
   }
 
-  List<Map<String, dynamic>> get _telemedWishes => _wishList
-      .where((e) => !_isContentWish(e) && _itKindLower(e) == 'prescription')
-      .toList();
-
-  /// 스토어: `general` + `it_kind` 비어 있음 + 그 외 prescription·콘텐츠가 아닌 상품(폴백)
-  /// API에 `it_kind`가 없으면 여기로 모여 목록이 비지 않도록 함
-  List<Map<String, dynamic>> get _storeWishes => _wishList
-      .where((e) => !_isContentWish(e) && _itKindLower(e) != 'prescription')
-      .toList();
+  List<Map<String, dynamic>> get _productWishes =>
+      _wishList.where((e) => !_isContentWish(e)).toList();
 
   List<Map<String, dynamic>> get _contentWishes =>
       _wishList.where(_isContentWish).where((item) {
@@ -110,14 +106,17 @@ class _WishListScreenState extends State<WishListScreen> {
   List<Map<String, dynamic>> get _currentTabList {
     switch (_selectedTabIndex) {
       case 0:
-        return _telemedWishes;
-      case 1:
-        return _storeWishes;
+        return _productWishes;
       case 2:
         return _contentWishes;
       default:
         return [];
     }
+  }
+
+  int get _currentTabCount {
+    if (_selectedTabIndex == 1) return _hospitalWishes.length;
+    return _currentTabList.length;
   }
 
   /// 콘텐츠 찜 — `wi_it_kind`·`product_kind` 또는 wish_type / wr_id / content_id
@@ -161,7 +160,7 @@ class _WishListScreenState extends State<WishListScreen> {
   }
 
   void _syncVisibleCount() {
-    final n = _currentTabList.length;
+    final n = _currentTabCount;
     _visibleCount = n < _pageSize ? n : _pageSize;
   }
 
@@ -180,15 +179,13 @@ class _WishListScreenState extends State<WishListScreen> {
   }
 
   void _selectTabIfCurrentEmpty() {
-    if (_currentTabList.isNotEmpty || _wishList.isEmpty) return;
-    final newest = _wishList.first;
-    final kind = _itKindLower(newest);
-    if (kind == 'content') {
-      _selectedTabIndex = 2;
-    } else if (kind == 'prescription') {
+    if (_currentTabCount > 0) return;
+    if (_productWishes.isNotEmpty) {
       _selectedTabIndex = 0;
-    } else {
+    } else if (_hospitalWishes.isNotEmpty) {
       _selectedTabIndex = 1;
+    } else if (_contentWishes.isNotEmpty) {
+      _selectedTabIndex = 2;
     }
   }
 
@@ -217,16 +214,25 @@ class _WishListScreenState extends State<WishListScreen> {
           _requiresLogin = false;
         });
       }
+      Object? productError;
       try {
         final raw = await WishService.getWishList(forceRefresh: true);
         if (!mounted) return;
         await _applyWishRows(raw, showSpinner: true);
       } catch (e) {
+        productError = e;
         if (_wishList.isNotEmpty) {
           await _notifyWishLoadFailure(e);
-          return;
         }
-        rethrow;
+      }
+      await _loadHospitalWishes();
+      if (productError != null &&
+          _wishList.isEmpty &&
+          _hospitalWishes.isEmpty) {
+        throw productError;
+      }
+      if (productError != null && _wishList.isEmpty && mounted) {
+        await _notifyWishLoadFailure(productError);
       }
     } catch (e) {
       if (!mounted) return;
@@ -246,13 +252,28 @@ class _WishListScreenState extends State<WishListScreen> {
       );
       if (!mounted) return;
       setState(() {
-        _loadFailed = _wishList.isEmpty;
+        _loadFailed = _wishList.isEmpty && _hospitalWishes.isEmpty;
         _requiresLogin = false;
         _isLoading = false;
       });
-      if (_wishList.isNotEmpty) {
+      if (_wishList.isNotEmpty || _hospitalWishes.isNotEmpty) {
         AppToastOverlay.showAlert(context, '찜 목록을 불러오지 못했습니다.');
       }
+    }
+  }
+
+  Future<void> _loadHospitalWishes() async {
+    try {
+      final items = await ReserveService.favorites();
+      if (!mounted) return;
+      setState(() {
+        _hospitalWishes = items;
+        _selectTabIfCurrentEmpty();
+        _syncVisibleCount();
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _hospitalWishes = []);
     }
   }
 
@@ -270,11 +291,35 @@ class _WishListScreenState extends State<WishListScreen> {
   void _loadMore() {
     setState(() {
       _visibleCount += _pageSize;
-      final len = _currentTabList.length;
+      final len = _currentTabCount;
       if (_visibleCount > len) {
         _visibleCount = len;
       }
     });
+  }
+
+  Future<void> _removeHospitalWish(int clinicId) async {
+    final index = _hospitalWishes.indexWhere((item) => item.id == clinicId);
+    if (index < 0) return;
+    final removed = _hospitalWishes[index];
+    setState(() {
+      _hospitalWishes.removeAt(index);
+      _syncVisibleCount();
+    });
+    try {
+      await ReserveService.toggleFavorite(clinicId);
+      if (!mounted) return;
+      AppToastOverlay.show(context, '찜을 해제했습니다.');
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        final i =
+            index > _hospitalWishes.length ? _hospitalWishes.length : index;
+        _hospitalWishes.insert(i, removed);
+        _syncVisibleCount();
+      });
+      AppToastOverlay.showAlert(context, '찜을 삭제하지 못했습니다.');
+    }
   }
 
   Future<void> _removeWishItem(String productId) async {
@@ -318,6 +363,14 @@ class _WishListScreenState extends State<WishListScreen> {
     return list.sublist(0, end);
   }
 
+  List<ReserveClinic> get _visibleHospitals {
+    if (_hospitalWishes.isEmpty) return [];
+    final end = _visibleCount > _hospitalWishes.length
+        ? _hospitalWishes.length
+        : _visibleCount;
+    return _hospitalWishes.sublist(0, end);
+  }
+
   @override
   Widget build(BuildContext context) {
     final baseTheme = Theme.of(context);
@@ -347,7 +400,9 @@ class _WishListScreenState extends State<WishListScreen> {
                   )
                 : (_requiresLogin || AuthService.currentUser == null)
                     ? _buildLoginMessage()
-                    : _loadFailed && _wishList.isEmpty
+                    : _loadFailed &&
+                            _wishList.isEmpty &&
+                            _hospitalWishes.isEmpty
                         ? Center(
                             child: LoadFailureNotice(
                               message: '찜 목록을 불러오지 못했습니다.',
@@ -382,9 +437,9 @@ class _WishListScreenState extends State<WishListScreen> {
   String _emptyMessageForTab() {
     switch (_selectedTabIndex) {
       case 0:
-        return '비대면 진료 찜 상품이 없습니다.';
+        return '찜한 상품이 없습니다.';
       case 1:
-        return '스토어 찜 상품이 없습니다.';
+        return '찜한 병원이 없습니다.';
       case 2:
         return '찜한 콘텐츠가 없습니다.';
       default:
@@ -393,8 +448,8 @@ class _WishListScreenState extends State<WishListScreen> {
   }
 
   Widget _buildContent() {
-    final list = _currentTabList;
-    final hasMore = _visibleCount < list.length;
+    final listCount = _currentTabCount;
+    final hasMore = _visibleCount < listCount;
 
     return Stack(
       fit: StackFit.expand,
@@ -410,7 +465,7 @@ class _WishListScreenState extends State<WishListScreen> {
               ),
               child: _buildTabs(),
             ),
-            if (list.isEmpty)
+            if (listCount == 0)
               const Expanded(child: SizedBox.shrink())
             else
               Expanded(
@@ -425,10 +480,16 @@ class _WishListScreenState extends State<WishListScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      for (var i = 0; i < _visibleItems.length; i++) ...[
-                        if (i > 0) SizedBox(height: healthDp(context, 20)),
-                        _buildWishCard(_visibleItems[i]),
-                      ],
+                      if (_selectedTabIndex == 1)
+                        for (var i = 0; i < _visibleHospitals.length; i++) ...[
+                          if (i > 0) SizedBox(height: healthDp(context, 20)),
+                          _buildHospitalWishCard(_visibleHospitals[i]),
+                        ]
+                      else
+                        for (var i = 0; i < _visibleItems.length; i++) ...[
+                          if (i > 0) SizedBox(height: healthDp(context, 20)),
+                          _buildWishCard(_visibleItems[i]),
+                        ],
                       if (hasMore) ...[
                         SizedBox(height: healthDp(context, 20)),
                         _buildLoadMoreButton(),
@@ -439,7 +500,7 @@ class _WishListScreenState extends State<WishListScreen> {
               ),
           ],
         ),
-        if (list.isEmpty)
+        if (listCount == 0)
           PageCenteredEmptyOverlay(
             child: CenteredEmptyState(
               iconWidget: CenteredEmptyState.assetIcon(
@@ -505,15 +566,15 @@ class _WishListScreenState extends State<WishListScreen> {
         Expanded(
           child: tabCell(
             index: 0,
-            label: '비대면 진료',
-            count: _telemedWishes.length,
+            label: '상품',
+            count: _productWishes.length,
           ),
         ),
         Expanded(
           child: tabCell(
             index: 1,
-            label: '스토어',
-            count: _storeWishes.length,
+            label: '병원',
+            count: _hospitalWishes.length,
           ),
         ),
         Expanded(
@@ -723,6 +784,51 @@ class _WishListScreenState extends State<WishListScreen> {
         fontFamily: 'Gmarket Sans TTF',
         fontWeight: FontWeight.w500,
         letterSpacing: healthSp(context, -0.56),
+      ),
+    );
+  }
+
+  Widget _buildHospitalWishCard(ReserveClinic clinic) {
+    void openDetail() => Navigator.pushNamed(context, '/reserve/${clinic.id}');
+    final specialty = clinic.specialty.join(' · ');
+    final address =
+        clinic.fullAddress.isEmpty ? clinic.regionLabel : clinic.fullAddress;
+    return _scaledWishCard(
+      builder: (cardW, imageH) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _wishCardImage(
+            imageUrl: clinic.coverImage,
+            fit: BoxFit.cover,
+            width: cardW,
+            height: imageH,
+            onTap: openDetail,
+          ),
+          _wishCardBody(
+            onTextTap: openDetail,
+            onUnwish: () => _removeHospitalWish(clinic.id),
+            textChildren: [
+              _wishMetaText(specialty.isNotEmpty ? specialty : '병원'),
+              SizedBox(height: healthDp(context, 4)),
+              _wishTitleText(clinic.name.isNotEmpty ? clinic.name : '병원'),
+              if (address.isNotEmpty) ...[
+                SizedBox(height: healthDp(context, 4)),
+                Text(
+                  address,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: _textSub,
+                    fontSize: healthSp(context, 12),
+                    fontFamily: 'Gmarket Sans TTF',
+                    fontWeight: FontWeight.w300,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
       ),
     );
   }
